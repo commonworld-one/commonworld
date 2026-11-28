@@ -150,6 +150,11 @@ class StagingTokens(unittest.TestCase):
     """Staging: the migrate job reads only the D1 token, the deploy job only the Worker token."""
     S = (ROOT / '.github/workflows/deploy-staging.yml').read_text(encoding='utf-8')
 
+    def test_staging_setup_node_has_no_package_manager_cache(self):
+        n = len(re.findall(r'(?m)^\s*(?:- )?uses: actions/setup-node@', self.S))
+        self.assertGreater(n, 0)
+        self.assertEqual(n, len(re.findall(r'(?m)^\s*package-manager-cache: false$', self.S)))
+
     def job(self, name):
         body = self.S[self.S.index('\njobs:\n') + 7:]
         for p in re.split(r'(?m)^(?=  [a-z-]+:\n)', body):
