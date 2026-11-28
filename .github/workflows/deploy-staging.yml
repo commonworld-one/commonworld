@@ -118,6 +118,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
+          package-manager-cache: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
@@ -233,6 +234,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
+          package-manager-cache: false
       - name: Install the pinned Wrangler (lockfile of main, no lifecycle scripts)
         working-directory: trusted/.github/deploy-tools
         run: npm ci --ignore-scripts --no-audit --no-fund
@@ -282,6 +284,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
+          package-manager-cache: false
       - name: Install the pinned Wrangler (lockfile of main, no lifecycle scripts)
         working-directory: trusted/.github/deploy-tools
         run: npm ci --ignore-scripts --no-audit --no-fund
@@ -317,6 +320,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
+          package-manager-cache: false
       - name: Smoke test (staging)
         run: |
           set -u
@@ -389,6 +393,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
+          package-manager-cache: false
       - name: Install
         run: npm ci --no-audit --no-fund
       - name: Install Chromium for Playwright
