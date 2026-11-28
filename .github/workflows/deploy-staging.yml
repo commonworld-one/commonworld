@@ -25,9 +25,9 @@ name: Deploy platform (staging)
 # workflow looks it up to require a green staging deploy + e2e of the exact commit it releases (#145, docs/DEPLOY.md).
 #
 # Secrets of the GitHub environment `staging`: CLOUDFLARE_DEPLOY_TOKEN (job deploy only: Editor on the staging Worker plus Workers
-# Routes on the zone), CLOUDFLARE_API_TOKEN (job migrate only) and CLOUDFLARE_ACCOUNT_ID. The token must NOT be the
-# production token. Intended scope: Workers Scripts Edit on the staging Worker and D1 Edit. The Cloudflare token form
-# offered no per-database scope for D1 Edit when last checked, so unless the token is limited some other way, what it can
+# Routes on the zone), CLOUDFLARE_D1_TOKEN (job migrate only) and CLOUDFLARE_ACCOUNT_ID. The tokens must NOT be the
+# production tokens. Scope of CLOUDFLARE_D1_TOKEN: D1 Edit only (no Workers). The older CLOUDFLARE_API_TOKEN secret is no longer read by this workflow.
+# The Cloudflare token form offered no per-database scope for D1 Edit when last checked, so unless the token is limited some other way, what it can
 # reach beyond staging is decided by its scope in Cloudflare, which this workflow does not check. CW_PRIVATE_TERMS is a repository secret (read only by the job `private-scan`).
 #
 # Jobs (a runner never holds a secret and runs code of the dispatched ref at the same time):
@@ -239,7 +239,7 @@ jobs:
       - name: Migration report (staging has no gate, report only)
         working-directory: ${{ runner.temp }}/deploy
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_D1_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           WRANGLER_SEND_METRICS: 'false'
           SHA: ${{ needs.resolve.outputs.sha }}
@@ -251,7 +251,7 @@ jobs:
       - name: Apply database migrations (staging)
         working-directory: ${{ runner.temp }}/deploy
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_D1_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           WRANGLER_SEND_METRICS: 'false'
         run: node "$GITHUB_WORKSPACE/trusted/.github/deploy-tools/node_modules/wrangler/bin/wrangler.js" d1 migrations apply commonworld-staging --remote --config wrangler.json
