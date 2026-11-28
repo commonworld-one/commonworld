@@ -27,6 +27,8 @@ jobs:
     if: github.event_name != 'pull_request' || github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      tar_sha256: ${{ steps.pack.outputs.tar_sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -108,19 +110,30 @@ jobs:
             echo "::error::atlas/public is stale: run python3 atlas/tools/catalogue_build.py --mode accepted and commit atlas/public"; exit 1
           fi
       - name: Check
+        # No CW_PRIVATE_TERMS here: this job runs the checkout's own code (PR code included). check.py skips only its
+        # forbidden-text rule without the terms; the job `private-scan` applies that rule to the finished site with
+        # trusted scripts of the base branch.
         env:
-          CW_PRIVATE_TERMS: ${{ secrets.CW_PRIVATE_TERMS }}
           CW_SCREENS_REQUIRED: '1'
-          # Actions secrets are not given to pull requests from forks, nor to runs triggered by Dependabot (its weekly
-          # update PRs, .github/dependabot.yml): only there may the forbidden-text check be skipped. github.actor is the
-          # account that triggered this run, so a person pushing to a Dependabot branch gets the secret and the check.
-          SECRETLESS_PR: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.actor == 'dependabot[bot]') }}
+        run: python atlas/site/check.py
+      - name: Pack the built site for the forbidden-text check (data only)
+        id: pack
         run: |
-          if [ -z "$CW_PRIVATE_TERMS" ]; then
-            if [ "$SECRETLESS_PR" = true ]; then echo "::warning::fork or Dependabot pull request: secret CW_PRIVATE_TERMS unavailable, forbidden-text check skipped"
-            else echo "::error::secret CW_PRIVATE_TERMS not set: the forbidden-text check cannot be skipped here"; exit 1; fi
-          fi
-          python atlas/site/check.py
+          set -euo pipefail
+          s="$RUNNER_TEMP/scan"
+          mkdir -p "$s/assets" "$s/meta"
+          cp -r atlas/site/dist/. "$s/assets/"
+          printf '%s\n' "$GITHUB_SHA" > "$s/meta/sha.txt"
+          tar --owner=0 --group=0 --numeric-owner -cf "$RUNNER_TEMP/site-dist.tar" -C "$s" assets meta
+          echo "tar_sha256=$(sha256sum "$RUNNER_TEMP/site-dist.tar" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Built site (artifact for the forbidden-text check)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-site-dist-${{ github.sha }}
+          path: ${{ runner.temp }}/site-dist.tar
+          retention-days: 1
+          if-no-files-found: error
+          overwrite: true
       - name: API v1 files match their JSON Schemas (jsonschema, Draft 2020-12 + formats)
         run: python atlas/site/tools/validate_jsonschema.py atlas/site/dist/api/v1
       - name: Smoke (browser)
@@ -137,3 +150,47 @@ jobs:
           path: atlas/site/screenshots/smoke/
           retention-days: 14
           if-no-files-found: ignore
+  private-scan:
+    # The forbidden-text rule of check.py, applied to the built site by trusted scripts. The scripts come from the BASE
+    # commit of a pull request, or from the main branch on push and on dispatch (a dispatch can run on any branch, so
+    # github.sha is not trusted there): never from the pull request's or the dispatched branch's own checkout.
+    # The built site is data (plain files only). This job runs no install, no cache and no PR code; it is
+    # the only job in this workflow that holds CW_PRIVATE_TERMS. A pull request that edits THIS workflow file runs its own
+    # version of it (GitHub uses the PR's workflow), so that case is covered by review of .github/workflows, not by this job.
+    name: Forbidden-text check (trusted)
+    needs: atlas
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || 'main' }}
+          path: trusted
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ci-site-dist-${{ github.sha }}
+          path: ${{ runner.temp }}/dl
+      - name: Unpack the built site as data
+        env:
+          TAR_SHA256: ${{ needs.atlas.outputs.tar_sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$TAR_SHA256" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::malformed job output"; exit 1; }
+          [ "$(sha256sum "$RUNNER_TEMP/dl/site-dist.tar" | cut -d' ' -f1)" = "$TAR_SHA256" ] || { echo "::error::artifact hash differs from the one the build job reported"; exit 1; }
+          python3 trusted/.github/deploy-tools/safe-extract-site.py "$RUNNER_TEMP/dl/site-dist.tar" "$RUNNER_TEMP/x" "$GITHUB_SHA"
+          # the exempt contact address comes from the trusted checkout, never from the artifact
+          python3 -c "import json;print(json.load(open('trusted/atlas/site/site-config.json'))['contact']['general'])" > "$RUNNER_TEMP/contact.txt"
+      - name: Forbidden-text check of the built site
+        env:
+          CW_PRIVATE_TERMS: ${{ secrets.CW_PRIVATE_TERMS }}
+          # Actions secrets are not given to pull requests from forks, nor to runs triggered by Dependabot (its weekly
+          # update PRs, .github/dependabot.yml): only there may the forbidden-text check be skipped. github.actor is the
+          # account that triggered this run, so a person pushing to a Dependabot branch gets the secret and the check.
+          SECRETLESS_PR: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.actor == 'dependabot[bot]') }}
+        run: |
+          if [ -z "$CW_PRIVATE_TERMS" ] && [ "$SECRETLESS_PR" = true ]; then
+            echo "::warning::fork or Dependabot pull request: secret CW_PRIVATE_TERMS unavailable, forbidden-text check skipped"
+            exit 0
+          fi
+          python3 trusted/.github/deploy-tools/scan-private-terms.py "$RUNNER_TEMP/x/assets" "$RUNNER_TEMP/contact.txt" --require
