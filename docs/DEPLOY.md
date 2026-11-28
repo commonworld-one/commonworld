@@ -67,7 +67,10 @@ access who can start the workflow can use that token: keep it staging-scoped.
 
 | Secret | Where | Who sets it | What it is for |
 |---|---|---|---|
-| `CLOUDFLARE_API_TOKEN` | GitHub → Settings → Environments → `production` → Environment secrets | owner | Production-only Cloudflare token. Scopes: Account → Workers Scripts: Edit, Account → D1: Edit, Zone `commonworld.one` → Workers Routes: Edit. Nothing else. Separate from the staging token. |
+| `CLOUDFLARE_DEPLOY_TOKEN` | GitHub → Settings → Environments → `production` → Environment secrets | owner | Production Workers token (account API token). Used by the steps *version before* and *Deploy the Worker* only. Scopes: Account → Workers Scripts: Edit on the Worker `commonworld-api` (Individual Workers Editor), Zone `commonworld.one` → Workers Routes: Edit. Nothing else. |
+| `CLOUDFLARE_D1_TOKEN` | same place | owner | Production D1 token (account API token). Used by the steps *Migration gate*, *Time Travel bookmark* and *Apply database migrations* only. Scope: Account → D1: Edit (account-wide: the token form offers no per-database scope). Nothing else. |
+
+The values of `CLOUDFLARE_DEPLOY_TOKEN` and `CLOUDFLARE_D1_TOKEN` exist only in the owner's vault and the GitHub environment `production`; both are write-only, so nobody can read or copy them back. Owner-side manual rollback or restore uses the old token while it is valid, or a fresh token the owner creates; it does not copy a value out of the vault or GitHub.
 | `CLOUDFLARE_ACCOUNT_ID` | same place | owner | Which Cloudflare account to deploy to. Not secret on its own, kept next to the token. |
 | `CW_PRIVATE_TERMS` | GitHub → repository secrets (already used by CI) | owner | Forbidden-text check of the Atlas build. Required: CI on `main` and on same-repo PRs, and the production deploy, stop without it; only PRs from forks and Dependabot update PRs (GitHub gives neither Actions secrets) skip the check with a warning. |
 | `KEY_PEPPER` | **only in Cloudflare**, as a secret of the Worker `commonworld-api` | owner | Hashes API keys, login links, sessions and IPs. **Never in GitHub**, never in a commit, issue, log or chat. The workflow neither needs nor sees it. |

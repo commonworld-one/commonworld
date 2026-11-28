@@ -6,8 +6,9 @@ name: Deploy platform (production)
 #
 # Only started by hand (Actions -> Deploy platform (production) -> Run workflow, branch main) with the full commit
 # sha to release. That commit must already be on main. The deploy job uses the GitHub environment `production`:
-# it waits for a required reviewer's approval, and only then receives CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID
-# (environment secrets). Never runs on pull_request, push or schedule.
+# it waits for a required reviewer's approval, and only then receives CLOUDFLARE_DEPLOY_TOKEN (Workers: version check and deploy) /
+# CLOUDFLARE_D1_TOKEN (D1: migration gate, Time Travel bookmark, migrations) / CLOUDFLARE_ACCOUNT_ID (environment secrets).
+# Each step gets one of the two tokens, never both. Never runs on pull_request, push or schedule.
 #
 # Jobs (same split as the staging deploy): gate (github.token only) -> build (the released commit's code: npm install, tests, Atlas
 # build, Worker bundle; NO environment, NO secrets) -> private-scan (CW_PRIVATE_TERMS, trusted code of main only, the build as
@@ -470,7 +471,7 @@ jobs:
         # `rollback [version-id] --env production -m ... -y`.
         working-directory: ${{ runner.temp }}/deploy
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
@@ -495,7 +496,7 @@ jobs:
               echo '```'
               echo "$versions"
               echo '```'
-              echo "Roll the Worker back to it (in platform/, production token):"
+              echo "Roll the Worker back to it (in platform/, with the production Workers token, CLOUDFLARE_DEPLOY_TOKEN):"
               echo
               echo '```sh'
               echo "npx wrangler rollback $prev --env production -m \"rollback from $SHA\" -y"
@@ -517,7 +518,7 @@ jobs:
         # The gate script is the one of main (trusted); the migration files are the release's, read as data.
         working-directory: ${{ runner.temp }}/deploy
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_D1_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
@@ -536,7 +537,7 @@ jobs:
       - name: Time Travel bookmark before migrations (for a database restore)
         working-directory: ${{ runner.temp }}/deploy
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_D1_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
@@ -548,20 +549,20 @@ jobs:
             cat "$RUNNER_TEMP/bookmark.txt"
             echo '```'
             cat <<'MD'
-          Restore (owner decision only, overwrites the live database), in platform/ with the production token:
+          Restore (owner decision only, overwrites the live database), in platform/ with the production D1 token (CLOUDFLARE_D1_TOKEN):
           `npx wrangler d1 time-travel restore commonworld-prod --env production --bookmark=<bookmark above>`
           MD
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Apply database migrations
         working-directory: ${{ runner.temp }}/deploy
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_D1_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node "$W" d1 migrations apply commonworld-prod --remote --config wrangler.toml --env production
       - name: Deploy the Worker
         working-directory: ${{ runner.temp }}/deploy
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node "$W" deploy bundle/index.js --no-bundle --config wrangler.toml --env production --message "commonworld $SHA"
   verify:
