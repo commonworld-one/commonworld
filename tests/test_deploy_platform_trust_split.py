@@ -146,6 +146,33 @@ CHK = load_check()
 CFG = tomllib.loads((ROOT / 'platform' / 'wrangler.toml').read_text(encoding='utf-8'))
 
 
+class StagingTokens(unittest.TestCase):
+    """Staging: the migrate job reads only the D1 token, the deploy job only the Worker token."""
+    S = (ROOT / '.github/workflows/deploy-staging.yml').read_text(encoding='utf-8')
+
+    def job(self, name):
+        body = self.S[self.S.index('\njobs:\n') + 7:]
+        for p in re.split(r'(?m)^(?=  [a-z-]+:\n)', body):
+            if p.startswith('  %s:\n' % name):
+                return p
+        self.fail('job %s missing' % name)
+
+    def test_migrate_uses_only_the_d1_token(self):
+        j = self.job('migrate')
+        self.assertEqual(re.findall(r'secrets\.(CLOUDFLARE_[A-Z0-9_]+)', j).count('CLOUDFLARE_D1_TOKEN'), 2)
+        self.assertNotIn('secrets.CLOUDFLARE_API_TOKEN', j)
+        self.assertNotIn('secrets.CLOUDFLARE_DEPLOY_TOKEN', j)
+
+    def test_deploy_uses_only_the_worker_token(self):
+        j = self.job('deploy')
+        self.assertIn('secrets.CLOUDFLARE_DEPLOY_TOKEN', j)
+        self.assertNotIn('secrets.CLOUDFLARE_D1_TOKEN', j)
+        self.assertNotIn('secrets.CLOUDFLARE_API_TOKEN', j)
+
+    def test_old_staging_secret_is_not_read_anywhere(self):
+        self.assertNotIn('secrets.CLOUDFLARE_API_TOKEN', self.S)
+
+
 class ProductionConfig(unittest.TestCase):
     def refused(self, mutate, part):
         import copy

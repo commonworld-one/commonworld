@@ -59,8 +59,8 @@ replaces it; a re-run that deployed a different commit (the `ref` was a branch t
 `staging-deployed-*` name to the run, and such a run then counts for neither commit.
 
 One-time setup (owner): GitHub → Settings → Environments → New environment `staging`; deployment branches: `main`
-only; environment secrets `CLOUDFLARE_API_TOKEN` (a staging-only token, never the production one) and
-`CLOUDFLARE_ACCOUNT_ID`. The code from the chosen `ref` runs in the same job as the token, so anyone with write
+only; environment secrets `CLOUDFLARE_DEPLOY_TOKEN` (job `deploy`: Editor on the staging Worker plus Workers Routes), `CLOUDFLARE_D1_TOKEN` (job `migrate`: D1 Edit only, account-wide because the token form has no per-database scope) and
+`CLOUDFLARE_ACCOUNT_ID`. Never use the production tokens here. The older `CLOUDFLARE_API_TOKEN` staging secret is no longer read by the workflow and can be deleted by the owner when retired. The code from the chosen `ref` runs in the same job as the token, so anyone with write
 access who can start the workflow can use that token: keep it staging-scoped.
 
 ## Secrets: what lives where
