@@ -95,6 +95,30 @@ class Split(unittest.TestCase):
         for s in ('check-migrations.py', '--allow "$ALLOW_DESTRUCTIVE"', 'wrangler rollback', 'time-travel restore', 'code: 10007'):
             self.assertIn(s, d)
 
+    def test_each_privileged_step_gets_exactly_one_scoped_token(self):
+        c = code(J['deploy'])
+        self.assertNotIn('secrets.CLOUDFLARE_API_TOKEN', c)
+        steps = re.split(r'(?m)^(?=      - name: )', c)
+        want = {'Production version before this deploy': 'CLOUDFLARE_DEPLOY_TOKEN', 'Migration gate': 'CLOUDFLARE_D1_TOKEN',
+                'Time Travel bookmark': 'CLOUDFLARE_D1_TOKEN', 'Apply database migrations': 'CLOUDFLARE_D1_TOKEN',
+                'Deploy the Worker': 'CLOUDFLARE_DEPLOY_TOKEN'}
+        seen = set()
+        for st in steps:
+            used = set(re.findall(r'secrets\.(CLOUDFLARE_(?:DEPLOY|D1)_TOKEN)', st))
+            if not used:
+                continue
+            name = re.match(r'      - name: (.*)', st).group(1)
+            key = next(k for k in want if name.startswith(k))
+            self.assertEqual(used, {want[key]}, name)
+            self.assertIn(f'CLOUDFLARE_API_TOKEN: ${{{{ secrets.{want[key]} }}}}', st, name)
+            seen.add(key)
+        self.assertEqual(seen, set(want))
+
+    def test_cache_stays_off(self):
+        self.assertRegex(WF, r'(?m)^cache-mode: none$')
+        self.assertNotRegex(code(WF), r'(?m)uses:\s*actions/cache')
+        self.assertEqual(len(re.findall(r'(?m)^\s*(?:- )?uses: actions/setup-node@', WF)), len(re.findall(r'(?m)^\s*package-manager-cache: false$', WF)))
+
     def test_every_action_is_pinned_to_a_sha(self):
         for line in re.findall(r'(?m)^\s*(?:- )?uses: (\S+)', WF):
             self.assertRegex(line, r'@[0-9a-f]{40}$')
