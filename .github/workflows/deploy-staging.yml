@@ -203,7 +203,7 @@ jobs:
       - name: Forbidden-text check of the built assets
         env:
           CW_PRIVATE_TERMS: ${{ secrets.CW_PRIVATE_TERMS }}
-        run: python3 trusted/.github/deploy-tools/scan-private-terms.py "$RUNNER_TEMP/x/assets" "$RUNNER_TEMP/x/meta/contact.txt"
+        run: python3 trusted/.github/deploy-tools/scan-private-terms.py "$RUNNER_TEMP/x/assets" "$RUNNER_TEMP/x/meta/contact.txt" --require
   migrate:
     name: Apply migrations (trusted)
     needs: [resolve, build, private-scan]
