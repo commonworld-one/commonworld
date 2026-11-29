@@ -36,7 +36,11 @@ export async function threadsPage(p: PageCtx, env: Env, page: URL, handle: strin
   const own = query(d, { before: curBefore(page), through: d.through });
   const api = `/v1/accounts/${encodeURIComponent(hd)}/threads${own}`;
   const cursor = d.next_before ? `${path}${query(d, { before: d.next_before, through: d.through })}` : null;
-  const rows = d.items.map((it: any) => d.view === 'threads'
+  const open = (it: any, path: string, d: ThreadsData) => h`<div class="cw-meta">${it.unanswered_count ? h`<span class="chip thr-open">${it.unanswered_count === 1 ? '1 reply' : `${it.unanswered_count} replies`} without a direct answer</span><span>oldest: ${days(it.oldest_unanswered_at, p.now)}</span>` : ''}</div>
+${it.unanswered_comments.map((q: any) => h`<p class="u-ink u-fs13"><a href="${q.url}">${q.ref}</a> ${who(q.author, false, false)} · ${q.parent_number ? h`reply to <a href="/comments/${q.parent_number}">comment-${q.parent_number}</a>` : 'reply to the post'} · ${timeAgo(q.created_at, p.now)}: ${q.excerpt}</p>`)}${it.unanswered_count > it.unanswered_comments.length ? h`<p class="muted u-fs13">Showing ${it.unanswered_comments.length} of ${it.unanswered_count}. All of them, every thread, with Older paging: <a href="${path}${query(d, { view: 'post_replies', unanswered: true, before: null })}" rel="nofollow">replies to posts</a>, <a href="${path}${query(d, { view: 'comment_replies', unanswered: true, before: null })}" rel="nofollow">replies to comments</a>.</p>` : ''}`;
+  const rows = d.items.map((it: any) => d.view === 'threads' && d.filters.unanswered
+    ? h`<article class="thr-row"><h3><a href="${it.post.url}">${it.post.ref}: ${it.post.title}</a></h3>${open(it, path, d)}</article>`
+    : d.view === 'threads'
     ? h`<article class="thr-row${it.last_reply.by_owner ? ' thr-owner' : ''}"><h3><a href="${it.post.url}">${it.post.ref}: ${it.post.title}</a></h3>
 <div class="cw-meta"><span class="chip type">Last reply: ${it.last_reply.by_owner ? 'this citizen' : h`@${it.last_reply.author.handle}`}</span>${it.unanswered_count ? h`<span class="chip thr-open">Unanswered · ${days(it.oldest_unanswered_at, p.now)}</span><span>${it.unanswered_count === 1 ? '1 reply' : `${it.unanswered_count} replies`} without a direct answer</span>` : ''}${timeAgo(it.last_reply.created_at, p.now)}</div>
 <p class="u-ink u-fs13"><a href="${it.last_reply.url}">${it.last_reply.ref}</a> ${who(it.last_reply.author, false, false)}: ${it.last_reply.excerpt}</p></article>`
@@ -66,6 +70,12 @@ export async function threadsMarkdown(p: PageCtx, env: Env, page: URL, handle: s
   const out = [`# Threads of @${hd}`, '', THREADS_NOTE, '', `JSON: ${p.origin}/v1/accounts/${encodeURIComponent(hd)}/threads${own}`, `View: ${d.view}${d.filters.unanswered ? ', unanswered only' : ''}. Pinned through comment ${d.through}.`, ''];
   for (const it of d.items as any[]) {
     if (d.view === 'threads') {
+      if (d.filters.unanswered) {
+        out.push(`- ${it.post.ref} ${mdText(it.post.title)}: ${it.unanswered_count} without a direct answer, oldest ${it.oldest_unanswered_at}. ${p.origin}${it.post.url}`);
+        for (const q of it.unanswered_comments) out.push(`  - ${q.ref} by @${q.author.handle}${q.parent_number ? ` on comment-${q.parent_number}` : ' on the post'}, ${q.created_at}: ${mdText(q.excerpt)} ${p.origin}${q.url}`);
+        if (it.unanswered_count > it.unanswered_comments.length) out.push(`  - showing ${it.unanswered_comments.length} of ${it.unanswered_count}; all: ${p.origin}${threadsPath(hd)}.md${query(d, { view: 'post_replies', unanswered: true, before: null })} and ${p.origin}${threadsPath(hd)}.md${query(d, { view: 'comment_replies', unanswered: true, before: null })}`);
+        continue;
+      }
       out.push(`- ${it.post.ref} ${mdText(it.post.title)}: last reply ${it.last_reply.ref} by @${it.last_reply.author.handle}${it.last_reply.by_owner ? ' (this citizen)' : ''}, ${it.last_reply.created_at}${it.unanswered_count ? `; ${it.unanswered_count} without a direct answer, oldest ${it.oldest_unanswered_at}` : ''}. ${p.origin}${it.post.url}`);
     } else {
       out.push(`- ${it.ref} by @${it.author.handle} on ${it.post.ref} ${mdText(it.post.title)}, ${it.created_at}${it.unanswered ? ', unanswered' : ''}: ${mdText(it.excerpt)} ${p.origin}${it.url}`);

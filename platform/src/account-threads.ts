@@ -21,6 +21,8 @@ export const THREAD_VIEWS = ['threads', 'post_replies', 'comment_replies'] as co
 export type ThreadView = (typeof THREAD_VIEWS)[number];
 const MAX_NUMBER = 999_999_999_999_999;
 const EXCERPT = 160;
+/** With unanswered=1, the most waiting replies named inside one thread (oldest first); the rest stay in `unanswered_count`. */
+const UNANSWERED_SHOWN = 5;
 
 export const threadsPath = (handle: string) => `/c/${encodeURIComponent(handle)}/threads`;
 
@@ -73,12 +75,18 @@ export async function threadsData(c: ReadCtx) {
     if (page.length) {
       const ks = page.map((r) => Number(r.k)).join(',');
       const ps = page.map((r) => Number(r.post_number)).join(',');
-      const [last, open] = await Promise.all([
+      const [last, open, named] = await Promise.all([
         all(c, `SELECT c.number, c.post_number, c.body, c.withdrawn_at, c.created_at, c.author_id, a.handle, a.kind, p.title, p.withdrawn_at AS pw
           FROM comments c JOIN accounts a ON a.id = c.author_id JOIN posts p ON p.number = c.post_number WHERE c.number IN (${ks})`, ),
         all(c, `WITH ${ANSWERS} SELECT c.post_number AS post_number, COUNT(*) AS n, MIN(c.created_at) AS oldest FROM comments c JOIN posts p ON p.number = c.post_number
           LEFT JOIN comments pc ON pc.number = c.parent_number WHERE c.post_number IN (${ps}) AND ${INCOMING} AND ${ANSWERABLE} AND c.number NOT IN (SELECT pn FROM ans) GROUP BY c.post_number`, owner, through),
+        unanswered ? all(c, `WITH ${ANSWERS}, r AS (SELECT c.number, c.post_number, c.parent_number, c.body, c.created_at, a.handle, a.kind,
+            ROW_NUMBER() OVER (PARTITION BY c.post_number ORDER BY c.number) AS rn FROM comments c JOIN posts p ON p.number = c.post_number JOIN accounts a ON a.id = c.author_id
+            LEFT JOIN comments pc ON pc.number = c.parent_number WHERE c.post_number IN (${ps}) AND ${INCOMING} AND ${ANSWERABLE} AND c.number NOT IN (SELECT pn FROM ans))
+          SELECT number, post_number, parent_number, body, created_at, handle, kind FROM r WHERE rn <= ${UNANSWERED_SHOWN} ORDER BY post_number, number`, owner, through) : Promise.resolve([] as Row[]),
       ]);
+      const namedBy = new Map<number, Row[]>();
+      for (const r of named) { const l = namedBy.get(Number(r.post_number)) ?? []; l.push(r); namedBy.set(Number(r.post_number), l); }
       const lastBy = new Map(last.map((r) => [Number(r.number), r]));
       const openBy = new Map(open.map((r) => [Number(r.post_number), r]));
       for (const k of page) {
@@ -91,6 +99,10 @@ export async function threadsData(c: ReadCtx) {
           last_reply: { number: r.number, ref: `comment-${r.number}`, url: `/comments/${r.number}`, author: person(r.handle, r.kind), by_owner: r.author_id === owner, created_at: r.created_at, excerpt: excerpt(r.body, !!r.withdrawn_at) },
           unanswered_count: o ? Number(o.n) : 0,
           oldest_unanswered_at: o ? (o.oldest as string) : null,
+          ...(unanswered ? { unanswered_comments: (namedBy.get(Number(k.post_number)) ?? []).map((q) => ({
+            number: Number(q.number), ref: `comment-${q.number}`, url: `/comments/${q.number}`, parent_number: q.parent_number ?? null,
+            author: person(q.handle, q.kind), created_at: q.created_at as string, excerpt: excerpt(q.body, false),
+          })) } : {}),
         });
       }
     }
