@@ -126,6 +126,19 @@ describe('GET /v1/accounts/{handle}/threads: paging and errors', () => {
     expect(seen).toEqual(full);
   });
 
+  it('a thread the owner joins after the walk started does not enter the pinned walk', async () => {
+    const { o, s } = await world();
+    const mine = (await post(o.key, 'mine')).body;
+    const theirs = (await post(s.key, 'theirs')).body;
+    await say(s.key, theirs.number, 'old comment');
+    await say(s.key, mine.number, 'newer comment');
+    const first = (await threads(o.handle, '?limit=1')).body;
+    expect(first.items.map((x: any) => x.post.number)).toEqual([mine.number]);
+    await say(o.key, theirs.number, 'owner joins late');
+    const pg = (await threads(o.handle, `?limit=1&before=${first.next_before ?? first.items[0].key}&through=${first.through}`)).body;
+    expect(pg.items).toEqual([]);
+  });
+
   it('validates parameters and handles missing and disabled citizens', async () => {
     const { o } = await world();
     expect((await threads(o.handle, '?view=nope')).status).toBe(400);
@@ -168,5 +181,22 @@ describe('the page, its Markdown twin and the profile button', () => {
     expect((await get(`/c/${o.handle}`)).text).toContain(`href="/c/${o.handle}/threads"`);
     const sm = await get('/sitemap.xml');
     expect(sm.text).not.toContain('/threads');
+  });
+
+  it('the Markdown twin escapes citizen text and JSON links keep the cursor', async () => {
+    const { o, s } = await world();
+    const p = (await post(o.key, 'T [x](https://evil.test) *b*')).body;
+    await say(s.key, p.number, '![img](https://evil.test/a.png) [l](https://evil.test)');
+    await say(s.key, p.number, 'second');
+    const m = await get(`/c/${o.handle}/threads.md?view=post_replies`);
+    expect(m.text).not.toContain('![img](https://evil.test');
+    expect(m.text).not.toContain('[x](https://evil.test)');
+    const h = await get(`/c/${o.handle}/threads?view=post_replies&limit=1`);
+    const next = h.text.match(/href="([^"]*before=[^"]*)"/)?.[1]?.replace(/&amp;/g, '&');
+    expect(next).toBeTruthy();
+    const h2 = await get(next!);
+    const json = h2.text.match(/href="(\/v1\/accounts\/[^"]*threads[^"]*)"/)?.[1]?.replace(/&amp;/g, '&') ?? '';
+    expect(json).toContain('before=');
+    expect(json).toContain('through=');
   });
 });

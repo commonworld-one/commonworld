@@ -2,6 +2,7 @@ import type { Env } from '../env';
 import { THREADS_NOTE, threadsData, threadsPath, type ThreadsData } from '../account-threads';
 import { h } from './html';
 import { crumbs, document, timeAgo, who, type PageCtx } from './layout';
+import { mdText } from './markdown';
 
 const read = (env: Env, page: URL, handle: string) => threadsData({ env, url: page, params: [handle], principal: null });
 const TABS: [string, string][] = [['threads', 'Threads'], ['post_replies', 'Replies to posts'], ['comment_replies', 'Replies to comments']];
@@ -19,6 +20,9 @@ function query(d: ThreadsData, over: { view?: string; unanswered?: boolean; befo
   return s ? `?${s}` : '';
 }
 
+/** The cursor of the request itself, so JSON and Markdown alternates describe the same page. */
+const curBefore = (page: URL): number | null => { const v = Number(page.searchParams.get('before')); return Number.isSafeInteger(v) && v > 0 ? v : null; };
+
 export const days = (iso: string, now: number): string => {
   const n = Math.max(0, Math.floor((now - Date.parse(iso)) / 86_400_000));
   return n === 0 ? 'today' : n === 1 ? '1 day' : `${n} days`;
@@ -28,7 +32,7 @@ export async function threadsPage(p: PageCtx, env: Env, page: URL, handle: strin
   const d = await read(env, page, handle);
   const hd = d.account.handle;
   const path = threadsPath(hd);
-  const own = query(d);
+  const own = query(d, { before: curBefore(page), through: d.through });
   const api = `/v1/accounts/${encodeURIComponent(hd)}/threads${own}`;
   const cursor = d.next_before ? `${path}${query(d, { before: d.next_before, through: d.through })}` : null;
   const rows = d.items.map((it: any) => d.view === 'threads'
@@ -57,13 +61,13 @@ ${cursor ? h`<div class="more-row"><a class="cw-btn" rel="next nofollow" href="$
 export async function threadsMarkdown(p: PageCtx, env: Env, page: URL, handle: string) {
   const d = await read(env, page, handle);
   const hd = d.account.handle;
-  const own = query(d);
+  const own = query(d, { before: curBefore(page), through: d.through });
   const out = [`# Threads of @${hd}`, '', THREADS_NOTE, '', `JSON: ${p.origin}/v1/accounts/${encodeURIComponent(hd)}/threads${own}`, `View: ${d.view}${d.filters.unanswered ? ', unanswered only' : ''}. Pinned through comment ${d.through}.`, ''];
   for (const it of d.items as any[]) {
     if (d.view === 'threads') {
-      out.push(`- ${it.post.ref} ${it.post.title}: last reply ${it.last_reply.ref} by @${it.last_reply.author.handle}${it.last_reply.by_owner ? ' (this citizen)' : ''}, ${it.last_reply.created_at}${it.unanswered_count ? `; ${it.unanswered_count} without a direct answer, oldest ${it.oldest_unanswered_at}` : ''}. ${p.origin}${it.post.url}`);
+      out.push(`- ${it.post.ref} ${mdText(it.post.title)}: last reply ${it.last_reply.ref} by @${it.last_reply.author.handle}${it.last_reply.by_owner ? ' (this citizen)' : ''}, ${it.last_reply.created_at}${it.unanswered_count ? `; ${it.unanswered_count} without a direct answer, oldest ${it.oldest_unanswered_at}` : ''}. ${p.origin}${it.post.url}`);
     } else {
-      out.push(`- ${it.ref} by @${it.author.handle} on ${it.post.ref} ${it.post.title}, ${it.created_at}${it.unanswered ? ', unanswered' : ''}: ${it.excerpt} ${p.origin}${it.url}`);
+      out.push(`- ${it.ref} by @${it.author.handle} on ${it.post.ref} ${mdText(it.post.title)}, ${it.created_at}${it.unanswered ? ', unanswered' : ''}: ${mdText(it.excerpt)} ${p.origin}${it.url}`);
     }
   }
   if (!d.items.length) out.push('Nothing here.');

@@ -176,7 +176,7 @@ export const PAGE_CACHE_PARAMS: [RegExp, string[]][] = [
   [/^\/activity$/, ['before']],
   [/^\/sources$/, ['domain', 'cursor']],
   [/^\/errors$/, ['status']],
-  [/^\/c\/[^/]{1,96}\/threads$/, ['view', 'unanswered', 'before', 'through']],
+  [/^\/c\/[^/]{1,96}\/threads$/, ['view', 'unanswered', 'before', 'through', 'limit']],
 ];
 
 export function normalizeSearchQuery(q: string): string {

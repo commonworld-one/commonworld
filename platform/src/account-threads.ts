@@ -62,7 +62,7 @@ export async function threadsData(c: ReadCtx) {
   };
 
   if (view === 'threads') {
-    const involved = `SELECT p.number FROM posts p WHERE p.author_id = ?1 AND ${shownPostSql('p')} UNION SELECT c.post_number FROM comments c WHERE c.author_id = ?1 AND ${shownCommentSql('c')}`;
+    const involved = `SELECT p.number FROM posts p WHERE p.author_id = ?1 AND ${shownPostSql('p')} UNION SELECT c.post_number FROM comments c WHERE c.author_id = ?1 AND c.number <= ?2 AND ${shownCommentSql('c')}`;
     const only = unanswered ? `AND c.post_number IN (SELECT c.post_number FROM comments c JOIN posts p ON p.number = c.post_number LEFT JOIN comments pc ON pc.number = c.parent_number WHERE ${INCOMING} AND ${ANSWERABLE} AND c.number NOT IN (SELECT pn FROM ans))` : '';
     const keys = await all(c, `WITH ${ANSWERS} SELECT c.post_number AS post_number, MAX(c.number) AS k FROM comments c
       WHERE c.post_number IN (${involved}) AND ${shownCommentSql('c')} AND c.number <= ?2 ${only}
