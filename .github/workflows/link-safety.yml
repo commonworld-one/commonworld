@@ -20,6 +20,11 @@ concurrency:
   cancel-in-progress: false
 jobs:
   check:
+    # The rebuild step below holds CW_PRIVATE_TERMS and runs the checked-out code, and the job pushes to main. Only the
+    # main branch's own workflow and code may do that: a manual run on another branch is skipped, not run without the secret.
+    # Limit: a manual run uses the workflow file of the ref it is started on, so an older branch that lacks this line is not
+    # stopped by it. This guards refs that carry the guard; it is not a repository-wide rule.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
