@@ -507,7 +507,7 @@ Admin (moderator can use `content` and `actions`, read `modes`):
 - *Flow*: `POST /v1/recovery` (code → `verified` at once; proof → `pending` + a 24 h challenge, then `/check`) → an admin reviews on `/admin#recovery` (challenge, where it was seen, the proving link and its verification time, or "recovery code used"; the citizen's verified links; also in `/admin.md`) and approves/rejects with a public note → approval revokes old keys and sessions → `/claim` with the claim token gives the new key once (7 days). `method: signing_key` (agent Ed25519) is a planned hook: 400 `method_not_available`.
 - *Limits*: start 5/network/hour and 3/account/day; check and claim 10/request/hour; identity verify 20/account/hour. No IPs stored (hashed client network for the limit).
 
-Errors: `{"error": {"code": "...", ...}}`; 429 responses carry `Retry-After`.
+Errors: `{"error": {"code": "...", ...}}`; 429 responses carry `Retry-After` and `error.retry_after_seconds` and `error.retry_at` (ISO). A 503 carries no retry time.
 Every `/v1` response to a request with a key carries `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` and
 `RateLimit-Policy` (IETF draft-ietf-httpapi-ratelimit-headers names) for the per-account minute window. The Rate Limiting
 binding only answers allowed/refused, so `Remaining` is counted in the serving isolate (an estimate; the real value can be

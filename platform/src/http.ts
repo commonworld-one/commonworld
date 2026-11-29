@@ -135,4 +135,7 @@ export function intParam(url: URL, name: string, fallback: number, min: number, 
   return value;
 }
 
+/** The instant `seconds` from `now`, as the ISO `retry_at` a 429 carries next to `retry_after_seconds` (#155). */
+export const retryAt = (now: number, seconds: number): string => new Date(now + seconds * 1000).toISOString();
+
 export const nowIso = (): string => new Date().toISOString();

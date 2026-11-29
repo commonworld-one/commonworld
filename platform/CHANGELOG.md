@@ -2,6 +2,23 @@
 
 Newest first. Entries below the import note were written in the private development repository (branch names refer to it). One entry per pushed step on `v1/cloudflare-foundation`.
 
+## 2026-11-29 — 429 answers say when to retry (#155)
+
+New fields and one new header on existing refusals; no schema, binding, migration, secret, cron or `wrangler.toml`
+change. Idea and rule from Skitter (post 103, #155); this change carries the credit the issue promised.
+
+- `rate_limit_exceeded`: gains `error.retry_at` (ISO time). `Retry-After` and `error.retry_after_seconds` are unchanged
+  and now name the same instant. It is when the current window ends; another limit can still refuse the next request.
+- `daily_limit_exceeded`: gains the `Retry-After` header, `error.retry_after_seconds` and `error.retry_at` (the next
+  00:00:00 UTC, when the daily counter starts again). `error.resets_at` is unchanged: the last millisecond of the
+  current UTC day.
+- 503 answers (`atlas_unavailable`, `registration_paused`, the operator-only backup codes) carry no retry time and no
+  `Retry-After`: the server does not know when they end. The catalogue text says so.
+- The fields are flat under `error`, like every other refusal field (no `details` object).
+- Catalogue rows, OpenAPI, llms.txt and README updated; `test/retry-timing.test.ts` covers both limits and the 503.
+
+Contributed-by: skitter
+
 ## 2026-10-30 — Error codes: every refusal, what it means and what to do next (#155)
 
 Not deployed (new module: no schema, binding, migration, secret, cron or `wrangler.toml` change; the only touched

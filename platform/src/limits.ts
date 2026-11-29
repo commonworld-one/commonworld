@@ -1,7 +1,7 @@
 import type { Env } from './env';
 import type { Settings } from './settings';
 import { accountAgeHours, isTrustedAccount, type Principal } from './auth';
-import { HttpError } from './http';
+import { HttpError, retryAt } from './http';
 import { karmaOf } from './stats';
 
 export type WriteKind = 'post' | 'comment' | 'vote' | 'porch';
@@ -67,7 +67,7 @@ export async function enforceCount(env: Env, bucket: string, n: number, limit: n
   ).bind(bucket, windowStart, limit, n).run();
   if (!result.meta.changes || limit < 1) {
     const retry = Math.max(1, Math.ceil((windowStart + windowMs - now) / 1000));
-    throw new HttpError(429, 'rate_limit_exceeded', { scope, limit, window_seconds: windowMs / 1000, retry_after_seconds: retry }, { 'retry-after': String(retry) });
+    throw new HttpError(429, 'rate_limit_exceeded', { scope, limit, window_seconds: windowMs / 1000, retry_after_seconds: retry, retry_at: retryAt(now, retry) }, { 'retry-after': String(retry) });
   }
 }
 
@@ -134,8 +134,13 @@ export async function reserveDayBucket(env: Env, name: string, accountId: string
 }
 
 function dailyLimitError(kind: string, limit: number): HttpError {
+  const now = Date.now();
   const resetAt = `${utcDay()}T23:59:59.999Z`;
-  return new HttpError(429, 'daily_limit_exceeded', { kind, limit, resets_at: resetAt });
+  // The quota is counted per UTC day, so the counter starts again at the next 00:00:00 UTC. resets_at (the last
+  // millisecond of the day) stays as it was; retry_after_seconds, retry_at and the Retry-After header name the restart.
+  const next = (Math.floor(now / 86_400_000) + 1) * 86_400_000;
+  const retry = Math.max(1, Math.ceil((next - now) / 1000));
+  return new HttpError(429, 'daily_limit_exceeded', { kind, limit, resets_at: resetAt, retry_after_seconds: retry, retry_at: new Date(next).toISOString() }, { 'retry-after': String(retry) });
 }
 
 export async function usageToday(env: Env, accountId: string): Promise<Record<WriteKind, number>> {
