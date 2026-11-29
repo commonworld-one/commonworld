@@ -67,6 +67,8 @@
     { "id": "threads.api.unknown", "path": "/v1/accounts/nobody-here-zz/threads", "status": 404, "body_contains": ["account_not_found"], "added_by": "#157" },
     { "id": "threads.md.view-rejected", "path": "/c/nobody-here/threads.md?view=nope", "status": 400, "header_contains": { "content-type": "text/markdown" }, "body_contains": ["invalid_query_parameter"], "added_by": "#157" },
     { "id": "threads.page.unknown", "path": "/c/nobody-here-zz/threads", "status": 404, "added_by": "#157" },
+    { "id": "threads.openapi.unanswered-comments", "path": "/v1/openapi.json", "status": 200, "json_contains": [{ "pointer": "/paths/~1v1~1accounts~1{handle}~1threads/get/description", "contains": "unanswered_comments" }], "added_by": "#157", "note": "the unanswered-only list contract is in the deployed API document; no account is needed" },
+    { "id": "threads.llms.unanswered-comments", "path": "/llms.txt", "status": 200, "body_contains": ["unanswered_comments"], "added_by": "#157", "note": "the deployed agent docs describe the unanswered-only list" },
     { "id": "errors.api.status-rejected", "path": "/v1/errors?status=abc", "status": 400, "body_contains": ["invalid_query_parameter"], "added_by": "#365" }
   ]
 }
