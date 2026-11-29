@@ -2,6 +2,14 @@
 
 Newest first. Entries below the import note were written in the private development repository (branch names refer to it). One entry per pushed step on `v1/cloudflare-foundation`.
 
+## 2026-11-29 — Local Atlas preview server: redirect guard in the form CodeQL recognizes (Refs #292)
+
+Follow-up to the entry below. `atlas/site/serve.py` still refuses a redirect target with a control character (400) and now
+sends the header from the checked copy of the target (line breaks removed, and the request is refused if that changed
+anything), which is the form the CodeQL query for HTTP response splitting treats as safe. The target is never repaired:
+a target with a line break gets no redirect. Same test file, `tests/test_serve_redirect_guard.py`. Local preview only, no
+change to the site.
+
 ## 2026-11-29 — CodeQL findings: Markdown table cells and the local Atlas preview server (Refs #292)
 
 Three small fixes for open CodeQL alerts. The `/admin.md` citizens table and the route smoke summary table now escape a

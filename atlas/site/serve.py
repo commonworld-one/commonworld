@@ -138,11 +138,13 @@ class H(http.server.SimpleHTTPRequestHandler):
         return super().send_head()
 
     def _redirect(self, loc, code):
-        if any(ord(ch) < 0x20 or ord(ch) == 0x7f for ch in loc):  # never put a control character (CR, LF) into a header value
+        # never put a control character (CR, LF) into a header value: a target that holds one is refused, not repaired
+        safe = loc.replace('\n', '').replace('\r', '')
+        if safe != loc or any(ord(ch) < 0x20 or ord(ch) == 0x7f for ch in safe):
             self.send_error(400)
             return None
         self.send_response(code)
-        self.send_header('Location', loc)
+        self.send_header('Location', safe)
         if code == 302:  # a vanished list page may come back: like the Worker and _headers, its redirect is never stored
             self.send_header('Cache-Control', 'no-store')
         self.send_header('Content-Length', '0')
