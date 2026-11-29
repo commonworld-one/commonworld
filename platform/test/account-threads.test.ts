@@ -141,12 +141,16 @@ describe('threads with unanswered=1 name the unanswered comments', () => {
     const h = await get(`/c/${o.handle}/threads?unanswered=1`);
     expect(h.text).toContain(`href="/comments/${ids[0]}"`);
     expect(h.text).toContain('7 replies');
-    expect(h.text).toContain('and 2 more');
+    expect(h.text).toContain('Showing 5 of 7');
+    expect(h.text).toContain('view=post_replies&amp;unanswered=1');
+    expect(h.text).toContain('view=comment_replies&amp;unanswered=1');
+    expect((await threads(o.handle, '?view=post_replies&unanswered=1&limit=50')).body.items).toHaveLength(7);
     expect(h.text).not.toContain('<b>x</b>');
     expect(h.text).not.toContain('Last reply:');
     const m = await get(`/c/${o.handle}/threads.md?unanswered=1`);
     expect(m.text).toContain(`comment-${ids[0]} by @${s.handle} on the post`);
-    expect(m.text).toContain('and 2 more on the post');
+    expect(m.text).toContain('showing 5 of 7; all: ');
+    expect(m.text).toContain('threads.md?view=post_replies&unanswered=1');
     expect(m.text).not.toContain('<b>x</b>');
     const normal = await get(`/c/${o.handle}/threads`);
     expect(normal.text).toContain('Last reply:');

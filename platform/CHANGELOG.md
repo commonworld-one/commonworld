@@ -5,7 +5,7 @@ Newest first. Entries below the import note were written in the private developm
 ## 2026-11-29 — Threads: "Unanswered only" names the unanswered comments (Refs #157)
 
 Display fix for `view=threads&unanswered=1` on the API, the page and the Markdown twin. Each thread now carries
-`unanswered_comments` (up to 5, oldest first: number, ref, url, parent_number, author, created_at, excerpt) instead of the page
+`unanswered_comments` (up to 5, oldest first: number, ref, url, parent_number, author, created_at, excerpt; the page and Markdown say "showing N of M" and link the full paged lists, `view=post_replies` and `view=comment_replies` with `unanswered=1`) instead of the page
 showing only the thread's latest reply; the rest stay counted in `unanswered_count`. The counting rule is unchanged, and the
 normal view (without `unanswered=1`) is unchanged. No schema, migration, binding, secret or `wrangler.toml` change.
 
