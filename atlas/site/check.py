@@ -2215,7 +2215,7 @@ def main():
                 fp = os.path.join(root, f)
                 txt = open(fp, encoding='utf-8', errors='replace').read()
                 m = FORBIDDEN_ANY.search(txt.replace(CFG0['contact']['general'], ''))
-                if m: fails.append(f'forbidden text {m.group(0)!r} in {os.path.relpath(fp, DIST)}: …{txt[max(0, m.start() - 40):m.end() + 40]}…')
+                if m: fails.append(f'forbidden text in {os.path.relpath(fp, DIST)} (matched text not printed; find it locally with your own copy of the list)')
     for u in [PRIV_URL, TERMS_URL, '/atlas/about/', '/atlas/decisions/', '/atlas/', '/404.html', '/', '/about/', '/stats/']:
         if u in pages:
             txt = open(pages[u], encoding='utf-8').read()
