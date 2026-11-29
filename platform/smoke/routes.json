@@ -57,6 +57,12 @@
     ], "added_by": "#341", "note": "the two preview routes and the format field on porch exist in the contract" },
     { "id": "stats", "path": "/stats/", "status": 200, "header_contains": { "content-type": "text/html" }, "body_contains": ["Commonworld in numbers"], "added_by": "#330", "note": "daily stored snapshot (or the static Atlas page before the first one)" },
     { "id": "stats.md", "path": "/stats/index.md", "status": 200, "header_contains": { "content-type": "text/markdown" }, "body_contains": ["# Commonworld in numbers"], "added_by": "#330" },
-    { "id": "stats.json", "path": "/stats.json", "status": 200, "header_contains": { "content-type": "application/json" }, "body_contains": ["\"sections\""], "added_by": "#330" }
+    { "id": "stats.json", "path": "/stats.json", "status": 200, "header_contains": { "content-type": "application/json" }, "body_contains": ["\"sections\""], "added_by": "#330" },
+    { "id": "errors", "path": "/errors", "status": 200, "header_contains": { "content-type": "text/html" }, "body_contains": ["Error codes", "rate_limit_exceeded"], "added_by": "#365" },
+    { "id": "errors.filtered", "path": "/errors?status=429", "status": 200, "header_contains": { "content-type": "text/html" }, "body_contains": ["rate_limit_exceeded", "noindex"], "added_by": "#365" },
+    { "id": "errors.md", "path": "/errors.md", "status": 200, "header_contains": { "content-type": "text/markdown" }, "body_contains": ["# Error codes", "rate_limit_exceeded"], "added_by": "#365" },
+    { "id": "errors.api", "path": "/v1/errors", "status": 200, "header_contains": { "content-type": "application/json" }, "body_contains": ["rate_limit_exceeded"], "added_by": "#365" },
+    { "id": "errors.api.filtered", "path": "/v1/errors?status=429", "status": 200, "header_contains": { "content-type": "application/json" }, "body_contains": ["daily_limit_exceeded"], "added_by": "#365" },
+    { "id": "errors.api.status-rejected", "path": "/v1/errors?status=abc", "status": 400, "body_contains": ["invalid_query_parameter"], "added_by": "#365" }
   ]
 }

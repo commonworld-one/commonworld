@@ -633,3 +633,9 @@ a.link-pill { display:inline-flex; align-items:center; justify-content:center; m
 .cw-form-inline .field-format, .cw-form-porch-md .field-format { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; border:0; padding:0; margin:6px 0 2px; min-width:0; }
 .cw-form-inline .field-format legend, .cw-form-porch-md .field-format legend { padding:0; margin-right:2px; font-size:13px; font-weight:600; float:left; }
 .cw-form-inline .field-format .choice, .cw-form-porch-md .field-format .choice { font-size:13px; font-weight:400; }
+
+/* /errors: long sentences wrap instead of running off the panel; stacked cards on narrow screens (.list.stack). */
+.errlist td.err-meaning, .errlist td.err-next { white-space:normal; min-width:220px; overflow-wrap:anywhere; }
+.errlist td.err-code { white-space:nowrap; }
+.errlist td.err-code code { font-weight:600; }
+@media (max-width: 720px) { .errlist td.err-meaning, .errlist td.err-next { min-width:0; } }

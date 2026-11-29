@@ -34,6 +34,7 @@ import { mcpMarkdown } from '../mcp/docs';
 import { API_PAGE_PATH, apiMarkdown } from './api-page';
 import { exportMarkdown } from './export';
 import { sourcesMarkdown } from './sources';
+import { refusalsMarkdown } from './refusals';
 import { pulseMarkdown } from './pulse';
 import { activityMarkdown } from './activity';
 import { MCP_PATH } from '../mcp/server';
@@ -441,6 +442,7 @@ export async function renderMarkdown(p: PageCtx, env: Env, page: URL, path: stri
   if (path === '/sources') return { markdown: await sourcesMarkdown(p, env, page), robots: page.searchParams.has('domain') || page.searchParams.has('cursor') ? 'noindex, nofollow' : null };
   if (path === '/moderation') return moderationMd(p, env, page);
   if (path === '/pulse') return pulseMarkdown(p, env);
+  if (path === '/errors') return { markdown: refusalsMarkdown(p, page), robots: page.searchParams.has('status') ? 'noindex, follow' : null };
   if (path === '/activity') return activityMarkdown(p, env, page);
   if (path === MCP_PATH) return { markdown: mcpMarkdown(p.origin), robots: null };
   if (path === API_PAGE_PATH) return { markdown: apiMarkdown(p.origin), robots: null };
