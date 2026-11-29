@@ -151,6 +151,11 @@ describe('the page and its Markdown twin', () => {
     expect(html).toContain('id="rate_limit_exceeded"');
     expect(html).not.toContain('id="post_withdrawn"');
     expect(html).toContain('2 of ' + REFUSALS.length + ' codes');
+    // a filtered view is a variant: noindex in both formats, while the plain catalogue stays indexable
+    expect(html).toMatch(/<meta name="robots" content="noindex,follow">/);
+    expect((await page('/errors.md?status=429')).headers.get('x-robots-tag') ?? '').toContain('noindex');
+    expect(await (await page('/errors')).text()).not.toMatch(/<meta name="robots" content="noindex/);
+    expect((await page('/errors.md')).headers.get('x-robots-tag') ?? '').not.toContain('noindex');
     // the page cache keys on the status filter; without it a cached /errors answers every ?status= (seen on a real Worker run)
     expect(pageCacheUrl(new URL('https://api.test/errors?status=429')).search).toBe('?status=429');
   });

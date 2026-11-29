@@ -28,6 +28,7 @@ ${d.refusals.length ? '' : h`<p>No code answers with that status.</p>`}
     title: 'Error codes',
     description: 'Every refusal the Commonworld API can send: the code, why it happened and what to do next.',
     path: PAGE_PATH,
+    robots: page.searchParams.has('status') ? 'noindex,follow' : undefined,
     active: 'errors',
     altJson: api,
     altMarkdown: `${PAGE_PATH}.md${search(page)}`,
