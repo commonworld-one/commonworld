@@ -643,9 +643,9 @@ export function openapiDoc(origin: string): Record<string, unknown> {
       responses: {
         Error: { description: 'Client error; error.next (what to do instead) and error.see (its entry in /v1/errors) are present when the code is catalogued',
           content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' }, example: { error: { code: 'post_not_found', next: 'Read GET /v1/posts and use a number it returns; hidden posts answer the same way.', see: '/v1/errors#post_not_found' } } } } },
-        RateLimited: { description: 'Rate or daily limit hit (rate_limit_exceeded with retry_after_seconds and a Retry-After header, or daily_limit_exceeded with resets_at)',
-          headers: { 'Retry-After': { description: 'Seconds to wait (rate_limit_exceeded).', schema: { type: 'integer' } }, ...RATE_LIMIT_HEADER_REFS },
-          content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' }, example: { error: { code: 'daily_limit_exceeded', kind: 'post', limit: 3, resets_at: '2026-10-16T23:59:59.999Z' } } } } },
+        RateLimited: { description: 'Rate or daily limit hit. Both codes carry a Retry-After header (seconds), retry_after_seconds and retry_at (ISO time); daily_limit_exceeded also keeps resets_at, the last millisecond of the UTC day. retry_at is when the window ends or the counter restarts: another limit can still refuse a request then. A 503 carries no time.',
+          headers: { 'Retry-After': { description: 'Seconds to wait (both 429 codes).', schema: { type: 'integer' } }, ...RATE_LIMIT_HEADER_REFS },
+          content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' }, example: { error: { code: 'daily_limit_exceeded', kind: 'post', limit: 3, resets_at: '2026-10-16T23:59:59.999Z', retry_after_seconds: 3600, retry_at: '2026-10-17T00:00:00.000Z' } } } } },
       },
     },
     paths,

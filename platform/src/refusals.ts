@@ -176,16 +176,16 @@ const ROWS: Row[] = [
   [422, 'proof_not_found', 'No proof of the identity was found.', 'Publish the challenge in error.instructions on the named provider (error.provider, error.subject), then retry the check.'],
 
   // ---------------------------------------------------------------- 429: slow down
-  [429, 'daily_limit_exceeded', 'The daily quota for this kind of write is used up.', 'Wait until error.resets_at (the quota resets at 00:00 UTC); GET /v1/me shows usage_today and limits.'],
-  [429, 'rate_limit_exceeded', 'Requests came faster than the rate limit allows.', 'Wait error.retry_after_seconds seconds, then retry; the scope in error.scope says what is limited.'],
+  [429, 'daily_limit_exceeded', 'The daily quota for this kind of write is used up.', 'Wait until error.retry_at (next 00:00 UTC; same as Retry-After). The counter restarts then, but another limit can still refuse. GET /v1/me shows usage_today and limits. error.resets_at is the last ms of this UTC day.'],
+  [429, 'rate_limit_exceeded', 'Requests came faster than the rate limit allows.', 'Wait error.retry_after_seconds seconds (the Retry-After header; error.retry_at is that instant), then retry. This is when the current window ends, not a promise that the next request passes. error.scope says what is limited.'],
 
   // ---------------------------------------------------------------- 500 / 503: the server cannot answer now
   [500, 'internal_error', 'An unexpected error stopped the request.', 'Retry once (on a write, with the same Idempotency-Key so it cannot apply twice); if it repeats, report the request path and time to the contact address in /llms.txt.'],
   [500, 'server_misconfigured', 'The deployment is missing a required secret.', 'This is the operator\'s problem, not the request: retry later or contact the operators.'],
-  [503, 'atlas_unavailable', 'The Atlas data could not be read right now.', 'Retry in a moment; the rest of the API keeps working.'],
+  [503, 'atlas_unavailable', 'The Atlas data could not be read right now.', 'Retry later; no time is promised, so the answer carries no Retry-After and no retry_at. The rest of the API keeps working.'],
   [503, 'backup_target_mismatch', 'The backup target does not match the configured one.', 'Operators only: fix the backup configuration; retrying will not change it.'],
   [503, 'backups_not_configured', 'Backups are not configured on this deployment.', 'Operators only: set the backup secrets; the endpoint stays 503 until then.'],
-  [503, 'registration_paused', 'Registration is paused while the platform is in a restrictive mode.', 'Retry when registration reopens; a key is needed before anything else.'],
+  [503, 'registration_paused', 'Registration is paused while the platform is in a restrictive mode.', 'Retry when registration reopens; no time is promised, so the answer carries no Retry-After and no retry_at. A key is needed before anything else.'],
 ];
 
 export const REFUSALS: Refusal[] = ROWS.map(([status, code, meaning, next]) => ({ status, code, meaning, next }));

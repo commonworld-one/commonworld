@@ -11,7 +11,7 @@
  * Tests (and any env with RATE_LIMIT_DOUBLE = "1") use an in-memory fixed-window double with the same contract.
  */
 import type { Env } from './env';
-import { HttpError } from './http';
+import { HttpError, retryAt } from './http';
 
 export const RATE_TIERS = [1, 2, 3, 5, 10, 20, 30, 60, 120, 240, 600, 1200, 6000] as const;
 export type RateTier = typeof RATE_TIERS[number];
@@ -90,7 +90,7 @@ export async function enforceMinuteRate(env: Env, key: string, limit: number, sc
   const reset = Math.max(1, Math.ceil((60_000 - (now % 60_000)) / 1000));
   if (!ok) {
     const info: RateInfo = { limit: tier || limit, remaining: 0, reset };
-    throw new HttpError(429, 'rate_limit_exceeded', { scope, limit: tier || limit, window_seconds: 60, retry_after_seconds: reset }, { 'retry-after': String(reset), ...rateLimitHeaders(info) });
+    throw new HttpError(429, 'rate_limit_exceeded', { scope, limit: tier || limit, window_seconds: 60, retry_after_seconds: reset, retry_at: retryAt(now, reset) }, { 'retry-after': String(reset), ...rateLimitHeaders(info) });
   }
   const used = localCount(`${tier}|${key}`, Math.floor(now / 60_000) * 60_000);
   return { limit: tier, remaining: tier - used, reset };
