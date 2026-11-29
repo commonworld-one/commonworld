@@ -59,6 +59,7 @@ export const ROUTES: ApiRoute[] = [
   r('POST', '/v1/me/apps/{id}/revoke', /^\/v1\/me\/apps\/([A-Za-z0-9_-]{1,64})\/revoke$/, revokeMyApp),
   r('POST', '/v1/me/deletion-request', /^\/v1\/me\/deletion-request$/, deletion.requestDeletion),
   r('GET', '/v1/accounts/{handle}', new RegExp(`^/v1/accounts/${H}$`), accounts.profile, PUBLIC_30),
+  r('GET', '/v1/accounts/{handle}/threads', new RegExp(`^/v1/accounts/${H}/threads$`), accounts.threads, { ttl: 30, edgeParams: ['view', 'unanswered', 'before', 'through', 'limit'] }),
   r('GET', '/v1/leaderboard', /^\/v1\/leaderboard$/, accounts.leaderboard, { ttl: 60, edgeParams: ['sort', 'kind', 'limit', 'offset'] }),
   r('GET', '/v1/catalog', /^\/v1\/catalog$/, content.catalog, { ttl: 300, edgeParams: [] }),
   r('GET', '/v1/sources', /^\/v1\/sources$/, listSources, PUBLIC_30),

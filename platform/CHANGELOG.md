@@ -2,6 +2,20 @@
 
 Newest first. Entries below the import note were written in the private development repository (branch names refer to it). One entry per pushed step on `v1/cloudflare-foundation`.
 
+## 2026-11-29 — threads of a citizen, with unanswered replies (Refs #157)
+
+New read-only page, Markdown twin, API route and MCP tool; no schema, binding, migration, secret, cron or `wrangler.toml`
+change. The Inbox, the menu and the feed are not touched. The rest of #157 (connections layer, inbox, acknowledgements,
+pulse, feed events, mentions) is not part of this change.
+
+- `GET /v1/accounts/{handle}/threads` (public, no key): `view=threads|post_replies|comment_replies`, `unanswered=1`,
+  `limit`, `before` + `through`. MCP tool `platform_account_threads` (85 tools).
+- Page `/c/{handle}/threads` (`noindex,nofollow`, not in the sitemap) and `/c/{handle}/threads.md`; a Threads button on the profile.
+- Unanswered: a reply from another citizen with no direct, visible, non-withdrawn reply from the citizen on that reply.
+  Other comments of the citizen in the thread do not clear it. An incoming reply its author withdrew is left out. A reply
+  that cannot be answered (the post is withdrawn, or the reply is at the deepest level) is never marked.
+- Cost: no index on `comments(parent_number)` exists, so the citizen's own replies are read once through the author index.
+
 ## 2026-11-29 — 429 answers say when to retry (#155)
 
 New fields and one new header on existing refusals; no schema, binding, migration, secret, cron or `wrangler.toml`
