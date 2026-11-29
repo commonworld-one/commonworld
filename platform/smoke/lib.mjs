@@ -16,7 +16,7 @@ export const FORBIDDEN_HEADER = /^(authorization|proxy-authorization|cookie|x-ap
 const isMap = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isStrMap = (v) => isMap(v) && Object.values(v).every((x) => typeof x === 'string');
 const ENTRY_KEYS = new Set(['id', 'path', 'method', 'headers', 'status', 'redirect', 'header_contains', 'body_contains',
-  'body_not_contains', 'json_contains', 'added_by', 'note', 'skip']);
+  'body_not_contains', 'json_contains', 'added_by', 'note', 'skip', 'retries', 'delay_ms']);
 
 /** Placeholder names used anywhere in an entry's request or expectations. */
 export function placeholdersOf(entry) {
@@ -58,6 +58,8 @@ export function validateList(list) {
     if (e.redirect !== undefined && (typeof e.redirect !== 'string' || !(e.status >= 300 && e.status < 400))) errors.push(`${at}: "redirect" needs a string target and a 3xx "status"`);
     if (e.method === 'HEAD' && (e.body_contains || e.body_not_contains || e.json_contains)) errors.push(`${at}: a HEAD check has no body to look into`);
     if (e.skip !== undefined && (typeof e.skip !== 'string' || !e.skip.trim())) errors.push(`${at}: "skip" must say why the check is skipped`);
+    if (e.retries !== undefined && !(Number.isInteger(e.retries) && e.retries >= 0 && e.retries <= 8)) errors.push(`${at}: "retries" must be a whole number from 0 to 8`);
+    if (e.delay_ms !== undefined && !(Number.isInteger(e.delay_ms) && e.delay_ms >= 0 && e.delay_ms <= 60_000)) errors.push(`${at}: "delay_ms" must be a whole number from 0 to 60000`);
     for (const p of placeholdersOf(e)) if (!PLACEHOLDERS.includes(p)) errors.push(`${at}: unknown placeholder {${p}}`);
   });
   return errors;
@@ -168,7 +170,9 @@ export async function runEntry(entry, vars, fetchImpl, opts = {}) {
     const why = `${err.message}${vars.discoveryError && /\{post\}/.test(err.message) ? ` (${vars.discoveryError})` : ''}`;
     return { result: 'FAIL', line: `FAIL ${label}: ${why}`, fails: [why] };
   }
-  const attempts = Math.max(1, (opts.retries ?? 0) + 1);
+  // An entry may ask for its own retries and pause (a cached document needs up to its s-maxage to show a new deploy).
+  const attempts = Math.max(1, (entry.retries ?? opts.retries ?? 0) + 1);
+  const pauseMs = entry.delay_ms ?? opts.delayMs ?? 10_000;
   let fails = []; let status = 0;
   for (let a = 1; a <= attempts; a++) {
     try {
@@ -180,7 +184,7 @@ export async function runEntry(entry, vars, fetchImpl, opts = {}) {
       status = 0; fails = [`request failed: ${err?.message ?? err}`];
     }
     if (!fails.length) break;
-    if (a < attempts) await sleep(opts.delayMs ?? 10_000);
+    if (a < attempts) await sleep(pauseMs);
   }
   return fails.length
     ? { result: 'FAIL', line: `FAIL ${label} -> ${status}: ${fails.join('; ')}`, fails }

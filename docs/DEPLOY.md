@@ -139,6 +139,9 @@ a write method or a credential header (`Authorization`, `Proxy-Authorization`, `
 - **An entry** is `id`, `path`, optional `method` (`GET`/`HEAD`) and `headers` (e.g. `Accept`), expected `status`,
   and optional `redirect` (Location target), `header_contains`, `body_contains`, `body_not_contains`,
   `json_contains` (`{pointer, contains}`, JSON Pointer), plus `added_by` (the PR or issue, e.g. `"#224"`) and `note`.
+  `retries` (0 to 8) and `delay_ms` (0 to 60000) override the run-wide retries and pause for one entry: use them only for a
+  document the edge caches (`/llms.txt`, up to 300 s) and a check that needs the text of the release just deployed, so the
+  check waits for the fresh copy and still fails if the text never shows.
   `skip` (with the reason) keeps an entry documented without running it, e.g. when no fixture exists on either
   environment yet. Placeholders: `{base}` (the target origin), `{environment}`, `{post}` (the newest public post,
   read from `/v1/posts?limit=1` at run time).
