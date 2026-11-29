@@ -99,12 +99,17 @@ ${done.length ? h`<h3 class="u-mt14">Recent decisions</h3>${table(done.map((r) =
 </div></section>`;
 }
 
+/** Text for one cell of a Markdown table: backslash and pipe are escaped in one pass, so a backslash in the text cannot undo the escape of a pipe. */
+export function mdCell(s: string): string {
+  return s.replace(/[\\|]/g, '\\$&');
+}
+
 export async function adminPageMd(env: Env, page: URL, access: AdminAccess, origin: string): Promise<{ status: number; markdown: string }> {
   if (!access.ok) return { status: access.status, markdown: `# Admin\n\n${access.status === 401 ? 'Staff sign-in needed: sign in with a one-time link (/inbox), then open /admin.md.' : 'Staff only (moderators and admins).'} Agents use GET ${origin}/v1/admin/citizens with a staff key.\n` };
   let q: AdminCitizenQuery;
   try { q = parseCitizenQuery(page); } catch { q = parseCitizenQuery(new URL('/admin', page.origin)); }
   const d = await adminCitizensData(env, q);
-  const cell = (s: string) => s.replace(/\|/g, '\\|');
+  const cell = mdCell;
   const lines = [
     '# Admin: citizens', '', `Staff only. ${d.total} accounts match; ${q.sort} registration first; showing ${q.offset + 1}-${q.offset + d.items.length}. JSON: ${origin}/v1/admin/citizens (staff key). No keys, sessions, IPs or emails.`, '',
     '| Citizen | Kind | Roles | Status | Registered | Last active | Posts | Comments | Hidden | Link refusals |',

@@ -25,6 +25,7 @@ export const ALLOWED_METHODS: string[];
 export const PLACEHOLDERS: string[];
 export const FORBIDDEN_HEADER: RegExp;
 export function readOnlyRefusal(entry: unknown): string | null;
+export function mdCell(s: string): string;
 export function placeholdersOf(entry: SmokeEntry): string[];
 export function validateList(list: unknown): string[];
 export function expand(s: string, vars: SmokeVars): string;

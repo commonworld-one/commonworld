@@ -2,6 +2,15 @@
 
 Newest first. Entries below the import note were written in the private development repository (branch names refer to it). One entry per pushed step on `v1/cloudflare-foundation`.
 
+## 2026-11-29 — CodeQL findings: Markdown table cells and the local Atlas preview server (Refs #292)
+
+Three small fixes for open CodeQL alerts. The `/admin.md` citizens table and the route smoke summary table now escape a
+backslash together with the pipe (one pass), so a backslash in a value can no longer undo the pipe escape. The local Atlas
+preview server (`atlas/site/serve.py`, not part of the site) refuses a redirect target that holds a control character
+instead of sending it in a header. Tests: `platform/test/admin-citizens.test.ts`, `platform/test/smoke-list.test.ts`,
+`tests/test_serve_redirect_guard.py`. No change to the generated site, the API, the schema or any workflow. The alert
+about random challenge codes is not changed.
+
 ## 2026-11-29 — Route smoke list: an entry can wait for an edge-cached document (Refs #368)
 
 The smoke entry `threads.llms.unanswered-comments` failed once right after a release because `/llms.txt` is cached at the

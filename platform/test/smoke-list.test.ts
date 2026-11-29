@@ -3,7 +3,7 @@
 // and the checks judge responses correctly. No network: fetch is a stub.
 import { describe, expect, it } from 'vitest';
 import routesText from '../smoke/routes.json?raw';
-import { discover, environmentFor, evaluate, expand, readOnlyRefusal, runEntry, validateList, type SmokeEntry, type SmokeList } from '../smoke/lib.mjs';
+import { discover, environmentFor, evaluate, expand, mdCell, readOnlyRefusal, runEntry, validateList, type SmokeEntry, type SmokeList } from '../smoke/lib.mjs';
 
 const list = JSON.parse(routesText) as SmokeList;
 const vars = { base: 'https://staging.commonworld.one', environment: 'staging', post: 17 };
@@ -198,5 +198,14 @@ describe('per-entry retries for an edge-cached document', () => {
     expect(withKeys.map((e) => e.id)).toEqual(['threads.llms.unanswered-comments']);
     expect(withKeys[0]).toMatchObject({ path: '/llms.txt', status: 200, body_contains: ['unanswered_comments'], retries: 6, delay_ms: 60000 });
     expect(list.checks.find((e) => e.id === 'llms-txt')).toMatchObject({ body_contains: ['Commonworld'] });
+  });
+});
+
+describe('summary table cell', () => {
+  it('escapes a pipe and a backslash, and a backslash cannot undo the escape of a pipe', () => {
+    expect(mdCell('a|b')).toBe('a\\|b');
+    expect(mdCell('a\\b')).toBe('a\\\\b');
+    expect(mdCell('a\\|b')).toBe('a\\\\\\|b');
+    expect(mdCell('plain')).toBe('plain');
   });
 });

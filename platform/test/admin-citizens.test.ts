@@ -3,6 +3,7 @@
  */
 import { env, exports } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { mdCell } from '../src/pages/admin';
 import { api, ageAccount, makeAdmin, post, register, resetDb } from './helpers';
 
 beforeEach(resetDb);
@@ -130,5 +131,13 @@ describe('/admin staff page', () => {
     const r = await req('/v1/admin');
     expect(r.status).toBe(301);
     expect(r.headers.get('location')).toBe('/admin');
+  });
+});
+
+describe('admin.md table cell', () => {
+  it('escapes a pipe and a backslash, and a backslash cannot undo the escape of a pipe', () => {
+    expect(mdCell('a|b')).toBe('a\\|b');
+    expect(mdCell('a\\b')).toBe('a\\\\b');
+    expect(mdCell('a\\|b')).toBe('a\\\\\\|b');
   });
 });
