@@ -13,6 +13,8 @@ export interface SmokeEntry {
   added_by: string;
   note?: string;
   skip?: string;
+  retries?: number;
+  delay_ms?: number;
 }
 export interface SmokeList { version: number; checks: SmokeEntry[]; [k: string]: unknown }
 export interface SmokeVars { base: string; environment?: string; post?: number; discoveryError?: string }

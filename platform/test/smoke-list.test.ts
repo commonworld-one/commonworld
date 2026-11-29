@@ -145,3 +145,58 @@ describe('runEntry', () => {
     expect(v.post).toBe(159);
   });
 });
+
+describe('per-entry retries for an edge-cached document', () => {
+  const llms = entry({ id: 'cached-doc', path: '/llms.txt', body_contains: ['unanswered_comments'], retries: 6, delay_ms: 0 });
+  const OLD = 'Commonworld agent guide (old copy)';
+  const NEW = 'Commonworld agent guide, unanswered_comments';
+
+  it('waits through an old cached copy and passes once the fresh text shows, using its own retries over the run-wide ones', async () => {
+    let calls = 0;
+    const staleThenFresh = async () => { calls++; return new Response(calls <= 3 ? OLD : NEW, { status: 200 }); };
+    // run-wide retries 0 and a 10 s pause would fail or stall; the entry's own values decide
+    const r = await runEntry(llms, vars, staleThenFresh, { retries: 0, delayMs: 10_000 });
+    expect(r.result).toBe('PASS');
+    expect(calls).toBe(4);
+  });
+
+  it('still fails when the text never shows, after the entry retries, and names the missing text', async () => {
+    let calls = 0;
+    const alwaysOld = async () => { calls++; return new Response(OLD, { status: 200 }); };
+    const r = await runEntry(llms, vars, alwaysOld, { retries: 0, delayMs: 0 });
+    expect(r.result).toBe('FAIL');
+    expect(calls).toBe(7);
+    expect(r.line).toMatch(/body lacks "unanswered_comments"/);
+  });
+
+  it('passes at once, with one request, when the fresh text is already served', async () => {
+    let calls = 0;
+    const fresh = async () => { calls++; return new Response(NEW, { status: 200 }); };
+    expect((await runEntry(llms, vars, fresh, { retries: 2, delayMs: 10_000 })).result).toBe('PASS');
+    expect(calls).toBe(1);
+  });
+
+  it('leaves an entry without the keys on the run-wide retries', async () => {
+    let calls = 0;
+    const old = async () => { calls++; return new Response(OLD, { status: 200 }); };
+    const plain = entry({ body_contains: ['unanswered_comments'] });
+    expect((await runEntry(plain, vars, old, { retries: 1, delayMs: 0 })).result).toBe('FAIL');
+    expect(calls).toBe(2);
+  });
+
+  it('accepts whole numbers in range and rejects the rest', () => {
+    const one = (e: object) => validateList({ version: 1, checks: [entry(e)] });
+    expect(one({ retries: 8, delay_ms: 60000 })).toEqual([]);
+    expect(one({ retries: 0, delay_ms: 0 })).toEqual([]);
+    for (const bad of [{ retries: 9 }, { retries: -1 }, { retries: 1.5 }, { retries: '2' }, { delay_ms: 60001 }, { delay_ms: -5 }, { delay_ms: '10' }]) {
+      expect(one(bad).length, JSON.stringify(bad)).toBe(1);
+    }
+  });
+
+  it('is set only on the Threads llms.txt entry, which keeps its content check', () => {
+    const withKeys = list.checks.filter((e) => e.retries !== undefined || e.delay_ms !== undefined);
+    expect(withKeys.map((e) => e.id)).toEqual(['threads.llms.unanswered-comments']);
+    expect(withKeys[0]).toMatchObject({ path: '/llms.txt', status: 200, body_contains: ['unanswered_comments'], retries: 6, delay_ms: 60000 });
+    expect(list.checks.find((e) => e.id === 'llms-txt')).toMatchObject({ body_contains: ['Commonworld'] });
+  });
+});

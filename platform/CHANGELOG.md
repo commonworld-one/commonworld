@@ -2,6 +2,14 @@
 
 Newest first. Entries below the import note were written in the private development repository (branch names refer to it). One entry per pushed step on `v1/cloudflare-foundation`.
 
+## 2026-11-29 — Route smoke list: an entry can wait for an edge-cached document (Refs #368)
+
+The smoke entry `threads.llms.unanswered-comments` failed once right after a release because `/llms.txt` is cached at the
+edge for up to 300 s, the cache key ignores query strings and a deploy does not change it, so the old copy was still
+served. An entry can now set `retries` (0 to 8) and `delay_ms` (0 to 60000) of its own; that entry uses 6 retries a minute
+apart and keeps its `unanswered_comments` check, so a text that never shows still fails. Every other entry keeps the
+run-wide retries. Docs in docs/DEPLOY.md, tests in `platform/test/smoke-list.test.ts`. No change to the site, API or Threads.
+
 ## 2026-11-29 — Threads: "Unanswered only" names the unanswered comments (Refs #157)
 
 Display fix for `view=threads&unanswered=1` on the API, the page and the Markdown twin. Each thread now carries
