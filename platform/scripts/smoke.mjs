@@ -15,7 +15,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { discover, environmentFor, runEntry, validateList } from '../smoke/lib.mjs';
+import { discover, environmentFor, mdCell, runEntry, validateList } from '../smoke/lib.mjs';
 
 const usage = 'usage: smoke.mjs <BASE_URL> [--list file] [--environment name] [--retries n] [--delay ms] [--only id,id] | smoke.mjs --validate [--list file]';
 const args = process.argv.slice(2);
@@ -71,7 +71,7 @@ const count = (k) => results.filter((r) => r.result === k).length;
 const summary = `${count('PASS')} passed, ${count('FAIL')} failed, ${count('SKIP')} skipped (${vars.base})`;
 console.log(summary);
 if (gha && process.env.GITHUB_STEP_SUMMARY) {
-  const esc = (s) => s.replace(/\|/g, '\\|');
+  const esc = mdCell;
   const rows = results.map((r) => `| ${r.result} | \`${esc(r.entry.id)}\` | ${r.entry.added_by} | ${esc(r.line.replace(/^\w+ \S+ /, ''))} |`);
   fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, [`## Route smoke list: ${summary}`, '', '| Result | Check | Added by | Detail |', '|---|---|---|---|', ...rows, ''].join('\n'));
 }

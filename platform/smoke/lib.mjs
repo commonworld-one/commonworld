@@ -18,6 +18,11 @@ const isStrMap = (v) => isMap(v) && Object.values(v).every((x) => typeof x === '
 const ENTRY_KEYS = new Set(['id', 'path', 'method', 'headers', 'status', 'redirect', 'header_contains', 'body_contains',
   'body_not_contains', 'json_contains', 'added_by', 'note', 'skip', 'retries', 'delay_ms']);
 
+/** Text for one cell of a Markdown table: backslash and pipe are escaped in one pass, so a backslash in the text cannot undo the escape of a pipe. */
+export function mdCell(s) {
+  return String(s).replace(/[\\|]/g, '\\$&');
+}
+
 /** Placeholder names used anywhere in an entry's request or expectations. */
 export function placeholdersOf(entry) {
   const found = new Set();
