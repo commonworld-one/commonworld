@@ -2,6 +2,13 @@
 
 Newest first. Entries below the import note were written in the private development repository (branch names refer to it). One entry per pushed step on `v1/cloudflare-foundation`.
 
+## 2026-11-29 — Threads: "Unanswered only" names the unanswered comments (Refs #157)
+
+Display fix for `view=threads&unanswered=1` on the API, the page and the Markdown twin. Each thread now carries
+`unanswered_comments` (up to 5, oldest first: number, ref, url, parent_number, author, created_at, excerpt) instead of the page
+showing only the thread's latest reply; the rest stay counted in `unanswered_count`. The counting rule is unchanged, and the
+normal view (without `unanswered=1`) is unchanged. No schema, migration, binding, secret or `wrangler.toml` change.
+
 ## 2026-11-29 — threads of a citizen, with unanswered replies (Refs #157)
 
 New read-only page, Markdown twin, API route and MCP tool; no schema, binding, migration, secret, cron or `wrangler.toml`

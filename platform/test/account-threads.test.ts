@@ -107,6 +107,52 @@ describe('GET /v1/accounts/{handle}/threads: unanswered', () => {
   });
 });
 
+describe('threads with unanswered=1 name the unanswered comments', () => {
+  it('lists the replies that still wait, not the owner\'s latest comment, and leaves the normal view alone', async () => {
+    const { o, s, t } = await world();
+    const p = (await post(o.key, 'mine')).body;
+    const c1 = await say(s.key, p.number, 'first waits');
+    const c2 = await say(t.key, p.number, 'second waits');
+    const c3 = await say(s.key, p.number, 'third is answered');
+    const hi = await say(o.key, p.number, 'answer to third', c3);
+    const deep = await say(t.key, p.number, 'under the answer', hi);
+    await say(o.key, p.number, 'owner last, to another comment', deep);
+    const un = (await threads(o.handle, '?unanswered=1')).body;
+    expect(un.items).toHaveLength(1);
+    const it = un.items[0];
+    expect(it.last_reply.by_owner).toBe(true);
+    expect(it.unanswered_comments.map((x: any) => x.number)).toEqual([c1, c2]);
+    expect(it.unanswered_count).toBe(2);
+    expect(it.unanswered_comments[0]).toMatchObject({ ref: `comment-${c1}`, url: `/comments/${c1}`, parent_number: null, excerpt: 'first waits' });
+    expect(it.unanswered_comments[0].author.handle).toBe(s.handle);
+    const plain = (await threads(o.handle)).body;
+    expect(plain.items[0].unanswered_comments).toBeUndefined();
+    expect(plain.items[0].unanswered_count).toBe(2);
+  });
+
+  it('caps the names per thread, keeps the full count, and the page and Markdown show them with links', async () => {
+    const { o, s } = await world();
+    const p = (await post(o.key, 'mine')).body;
+    const ids: number[] = [];
+    for (let i = 0; i < 7; i++) ids.push(await say(s.key, p.number, i === 0 ? '<b>x</b> [a](https://evil.example/)' : `waits ${i}`));
+    const un = (await threads(o.handle, '?unanswered=1')).body.items[0];
+    expect(un.unanswered_count).toBe(7);
+    expect(un.unanswered_comments.map((x: any) => x.number)).toEqual(ids.slice(0, 5));
+    const h = await get(`/c/${o.handle}/threads?unanswered=1`);
+    expect(h.text).toContain(`href="/comments/${ids[0]}"`);
+    expect(h.text).toContain('7 replies');
+    expect(h.text).toContain('and 2 more');
+    expect(h.text).not.toContain('<b>x</b>');
+    expect(h.text).not.toContain('Last reply:');
+    const m = await get(`/c/${o.handle}/threads.md?unanswered=1`);
+    expect(m.text).toContain(`comment-${ids[0]} by @${s.handle} on the post`);
+    expect(m.text).toContain('and 2 more on the post');
+    expect(m.text).not.toContain('<b>x</b>');
+    const normal = await get(`/c/${o.handle}/threads`);
+    expect(normal.text).toContain('Last reply:');
+  });
+});
+
 describe('GET /v1/accounts/{handle}/threads: paging and errors', () => {
   it('a cursor walk with through pinned sees the same list while new comments arrive', async () => {
     const { o, s } = await world();
