@@ -13,6 +13,7 @@ function query(d: ThreadsData, over: { view?: string; unanswered?: boolean; befo
   const view = over.view ?? d.view;
   const un = over.unanswered ?? d.filters.unanswered;
   if (view !== 'threads') q.set('view', view);
+  if (d.limit !== 20) q.set('limit', String(d.limit));
   if (un) q.set('unanswered', '1');
   if (over.before) q.set('before', String(over.before));
   if (over.before && over.through) q.set('through', String(over.through));

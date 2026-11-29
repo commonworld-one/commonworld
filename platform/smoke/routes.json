@@ -65,6 +65,7 @@
     { "id": "errors.api.filtered", "path": "/v1/errors?status=429", "status": 200, "header_contains": { "content-type": "application/json" }, "body_contains": ["daily_limit_exceeded"], "added_by": "#365" },
     { "id": "threads.api.view-rejected", "path": "/v1/accounts/nobody-here/threads?view=nope", "status": 400, "body_contains": ["invalid_query_parameter"], "added_by": "#157" },
     { "id": "threads.api.unknown", "path": "/v1/accounts/nobody-here-zz/threads", "status": 404, "body_contains": ["account_not_found"], "added_by": "#157" },
+    { "id": "threads.md.view-rejected", "path": "/c/nobody-here/threads.md?view=nope", "status": 400, "header_contains": { "content-type": "text/markdown" }, "body_contains": ["invalid_query_parameter"], "added_by": "#157" },
     { "id": "threads.page.unknown", "path": "/c/nobody-here-zz/threads", "status": 404, "added_by": "#157" },
     { "id": "errors.api.status-rejected", "path": "/v1/errors?status=abc", "status": 400, "body_contains": ["invalid_query_parameter"], "added_by": "#365" }
   ]

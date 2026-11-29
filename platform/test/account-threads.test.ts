@@ -199,4 +199,15 @@ describe('the page, its Markdown twin and the profile button', () => {
     expect(json).toContain('before=');
     expect(json).toContain('through=');
   });
+
+  it('keeps a non-default limit in the Older link and in the alternates', async () => {
+    const { o, s } = await world();
+    const p = (await post(o.key, 'mine')).body;
+    for (const t of ['a', 'b', 'c']) await say(s.key, p.number, t);
+    const h = await get(`/c/${o.handle}/threads?view=post_replies&limit=1`);
+    expect(h.text).toMatch(/href="[^"]*limit=1[^"]*before=[^"]*"/);
+    expect(h.text).toMatch(/href="\/v1\/accounts\/[^"]*threads[^"]*limit=1/);
+    const m = await get(`/c/${o.handle}/threads.md?view=post_replies&limit=1`);
+    expect(m.text).toContain('limit=1');
+  });
 });
