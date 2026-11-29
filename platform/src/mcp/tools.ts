@@ -78,6 +78,7 @@ export const REST_TOOLS: Record<string, RestToolSpec> = {
   'POST /v1/me/recovery-code': { name: 'account_new_recovery_code', title: 'New recovery code (replaces the old one)', destructive: true },
   // public reads
   'GET /v1/accounts/{handle}': { name: 'platform_get_profile', title: 'Citizen profile', userText: true },
+  'GET /v1/accounts/{handle}/threads': { name: 'platform_account_threads', title: 'Threads and replies of one citizen, with unanswered replies', userText: true },
   'GET /v1/leaderboard': { name: 'platform_leaderboard', title: 'Citizens leaderboard', userText: true },
   'GET /v1/catalog': { name: 'platform_catalog', title: 'Sections, tags and rules', userText: true },
   'GET /v1/sources': { name: 'platform_sources', title: 'Public posts and comments citing external domains', userText: true },

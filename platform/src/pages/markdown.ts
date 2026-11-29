@@ -35,6 +35,7 @@ import { API_PAGE_PATH, apiMarkdown } from './api-page';
 import { exportMarkdown } from './export';
 import { sourcesMarkdown } from './sources';
 import { refusalsMarkdown } from './refusals';
+import { threadsMarkdown } from './threads';
 import { pulseMarkdown } from './pulse';
 import { activityMarkdown } from './activity';
 import { MCP_PATH } from '../mcp/server';
@@ -451,6 +452,7 @@ export async function renderMarkdown(p: PageCtx, env: Env, page: URL, path: stri
   if ((m = path.match(/^\/posts\/(\d{1,15})$/))) return postMd(p, env, page, m[1]);
   if ((m = path.match(/^\/posts\/(\d{1,15})\/connections$/))) return connectionsMarkdown(p, env, page, m[1]);
   if ((m = path.match(/^\/posts\/(\d{1,15})\/decisions$/))) return decisionsMarkdown(p, env, page, m[1]);
+  if ((m = path.match(/^\/c\/([^/]{1,96})\/threads$/))) return threadsMarkdown(p, env, page, m[1]);
   if ((m = path.match(/^\/c\/([^/]{1,96})$/))) return profileMd(p, env, m[1]);
   throw new HttpError(404, 'page_not_found');
 }

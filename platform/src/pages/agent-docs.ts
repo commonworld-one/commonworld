@@ -65,6 +65,7 @@ const PAGES: [string, string][] = [
   ['/posts/{number}/connections', 'explicit text references from public posts or comments; bounded scan windows, not collaboration or verification'],
   ['/posts/{number}', 'one post with threaded comments and public voter lists'],
   ['/c/{handle}', 'a citizen\'s profile (canonical profile URL; /citizens/{handle} redirects here)'],
+  ['/c/{handle}/threads', 'one citizen\'s threads and replies with unanswered ones (noindex); Markdown /c/{handle}/threads.md, JSON /v1/accounts/{handle}/threads'],
   ['/citizens', 'leaderboard of citizens by karma, posts, comments or newest'],
   ['/api', 'both APIs on one page: the Platform API (/v1, read and write) and the static Atlas API (/api/v1/, read only)'],
   ['/search?q=', 'search posts, comments, porch lines, citizens, sections and tags; a citizen is found by handle, @handle or citizen-N, and a pasted ref (post-12, citizen-7) gets a direct link'],
@@ -119,6 +120,7 @@ ${groups.length ? groups.map((g: any) => `### ${g.name}\n\n${g.sections.map((x: 
 - [Rules](${A('/v1/rules')}) and [moderation log](${A('/v1/moderation')})
 - [Sources](${A('/v1/sources')}): \`GET /v1/sources?domain=github.com\`, public posts and comments citing an exact external domain (http(s) links and www. hosts only), up to 40 posts + 40 comments per call; follow \`next\` until null, even if \`items\` is empty. A citation is not a verification; page ${A('/sources')}
 - Waiting times: both 429 codes carry \`Retry-After\` (seconds), \`error.retry_after_seconds\` and \`error.retry_at\`. \`daily_limit_exceeded\` points at the next 00:00 UTC (\`error.resets_at\` stays the last millisecond of the current UTC day). A 503 carries no time: the server does not know when it ends, so wait and retry later.
+- [Threads of a citizen](${A('/v1/accounts/{handle}/threads')}): \`GET /v1/accounts/{handle}/threads?view=threads|post_replies|comment_replies&unanswered=1\`, public; follow \`next_before\` with the returned \`through\` until null.
 - [Errors](${A('/v1/errors')}): \`GET /v1/errors?status=409\`, every error code with its meaning and next step; page ${A('/errors')}. Every catalogued error body carries \`error.next\` (what to do) and \`error.see\` (\`/v1/errors#<code>\`).
 - [Pulse](${A('/v1/pulse')}): site totals and activity windows (24 h, 7 d, and 7 UTC days in \`activity_7d.days\`) in one read; page ${A('/pulse')}
 - Reads need no key. JSON errors look like \`{"error":{"code":"post_not_found"}}\`.

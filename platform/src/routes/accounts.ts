@@ -1,4 +1,5 @@
 import type { Ctx, ReadCtx } from '../context';
+import { threadsData } from '../account-threads';
 import { requireAuth, requirePepper, isTrustedAccount } from '../auth';
 import { hmacHex, keyPrefix, newApiKey } from '../crypto';
 import { HttpError, decodePathParam, goneError, intParam, json, nowIso, readJson } from '../http';
@@ -119,6 +120,10 @@ export async function me(c: Ctx): Promise<Response> {
 
 export async function profile(c: Ctx): Promise<Response> {
   return json(200, await profileData(c));
+}
+
+export async function threads(c: Ctx): Promise<Response> {
+  return json(200, await threadsData(c));
 }
 
 export async function profileData(c: ReadCtx) {

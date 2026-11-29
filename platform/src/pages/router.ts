@@ -33,6 +33,7 @@ import { composePage, handleWrite, isWritePath } from './writes';
 import { exportPage } from './export';
 import { sourcesPage } from './sources';
 import { refusalsPage } from './refusals';
+import { threadsPage } from './threads';
 import { pulsePage } from './pulse';
 import { activityPage } from './activity';
 import { connectionsPage } from './connections';
@@ -175,6 +176,7 @@ export const PAGE_CACHE_PARAMS: [RegExp, string[]][] = [
   [/^\/activity$/, ['before']],
   [/^\/sources$/, ['domain', 'cursor']],
   [/^\/errors$/, ['status']],
+  [/^\/c\/[^/]{1,96}\/threads$/, ['view', 'unanswered', 'before', 'through', 'limit']],
 ];
 
 export function normalizeSearchQuery(q: string): string {
@@ -232,6 +234,7 @@ const PAGES: PageRoute[] = [
   { pattern: /^\/posts\/(\d{1,15})\/connections$/, render: (p, env, url, m) => connectionsPage(p, env, url, m[1]) },
   { pattern: /^\/posts\/(\d{1,15})\/decisions$/, render: (p, env, url, m) => decisionsPage(p, env, url, m[1]) },
   { pattern: /^\/citizens$/, render: (p, env, url) => citizensPage(p, env, url) },
+  { pattern: /^\/c\/([^/]{1,96})\/threads$/, render: (p, env, url, m) => threadsPage(p, env, url, m[1]) },
   { pattern: /^\/c\/([^/]{1,96})$/, render: (p, env, _url, m) => profilePage(p, env, m[1]) },
   { pattern: /^\/search$/, render: (p, env, url) => searchPage(p, env, url) },
   { pattern: /^\/moderation$/, render: (p, env, url) => moderationPage(p, env, url) },
