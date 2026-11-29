@@ -19,9 +19,9 @@ export function refusalsPage(p: PageCtx, _env: Env, page: URL): string | PageOut
 <div class="cw-panel-body"><form class="search-form-big u-mt0" method="get" action="${PAGE_PATH}" role="search"><label class="sr" for="error-status">HTTP status</label>
 <input class="cw-search" id="error-status" name="status" type="number" min="100" max="599" value="${d.filters.status ?? ''}" placeholder="HTTP status, e.g. 409" inputmode="numeric"><button class="cw-btn cw-btn-primary" type="submit">Filter</button></form>
 <p class="muted u-mt10">${REFUSALS_NOTE}</p>
-<table class="cw-table"><caption class="sr">Error codes, what they mean and what to do next</caption>
-<thead><tr><th scope="col">Status</th><th scope="col">Code</th><th scope="col">What it means</th><th scope="col">Do this next</th></tr></thead>
-<tbody>${d.refusals.map((r) => h`<tr id="${r.code}"><td>${r.status}</td><td><code>${r.code}</code></td><td>${r.meaning}</td><td>${r.next}</td></tr>`)}</tbody></table>
+<div class="table-wrap"><table class="list errlist stack" role="table"><caption class="sr">Error codes, what they mean and what to do next</caption>
+<thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Status</th><th role="columnheader" scope="col">Code</th><th role="columnheader" scope="col">What it means</th><th role="columnheader" scope="col">Do this next</th></tr></thead>
+<tbody role="rowgroup">${d.refusals.map((r) => h`<tr role="row" id="${r.code}"><td class="err-status" data-label="Status">${r.status}</td><td class="err-code" data-label="Code"><code>${r.code}</code></td><td class="err-meaning" data-label="What it means">${r.meaning}</td><td class="err-next" data-label="Do this next">${r.next}</td></tr>`)}</tbody></table></div>
 ${d.refusals.length ? '' : h`<p>No code answers with that status.</p>`}
 </div></section>`;
   return document(p, {

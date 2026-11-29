@@ -3,6 +3,7 @@
  * every error body carries that next step. The source scan is the guard: a new `new HttpError(…, 'code')` fails this
  * test until its code is catalogued, so a refusal cannot ship without telling the caller how to get a different answer.
  */
+import { pageCacheUrl } from '../src/pages/router';
 import { exports } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { API_PATH, REFUSALS, refusalFor, refusalHint } from '../src/refusals';
@@ -146,5 +147,11 @@ describe('the page and its Markdown twin', () => {
     const md = await (await page('/errors.md?status=429')).text();
     expect(md).toContain('`rate_limit_exceeded`');
     expect(md).not.toContain('`post_withdrawn`');
+    const html = await (await page('/errors?status=429')).text();
+    expect(html).toContain('id="rate_limit_exceeded"');
+    expect(html).not.toContain('id="post_withdrawn"');
+    expect(html).toContain('2 of ' + REFUSALS.length + ' codes');
+    // the page cache keys on the status filter; without it a cached /errors answers every ?status= (seen on a real Worker run)
+    expect(pageCacheUrl(new URL('https://api.test/errors?status=429')).search).toBe('?status=429');
   });
 });
