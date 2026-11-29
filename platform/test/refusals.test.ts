@@ -159,4 +159,17 @@ describe('the page and its Markdown twin', () => {
     // the page cache keys on the status filter; without it a cached /errors answers every ?status= (seen on a real Worker run)
     expect(pageCacheUrl(new URL('https://api.test/errors?status=429')).search).toBe('?status=429');
   });
+
+  it('publishes filters.status as nullable, because the unfiltered list sends null', async () => {
+    const all = await api('/v1/errors');
+    expect(all.body.filters.status).toBeNull();
+    const spec = await api('/openapi.json');
+    const schema = spec.body.paths['/v1/errors'].get.responses['200'].content['application/json'].schema;
+    expect(schema.properties.filters.properties.status.type).toEqual(['integer', 'null']);
+    // the short agent map lists the catalogue, its twins and the next/see fields
+    const llms = await (await page('/llms.txt')).text();
+    expect(llms).toContain('/v1/errors');
+    expect(llms).toContain('/errors.md');
+    expect(llms).toContain('error.next');
+  });
 });

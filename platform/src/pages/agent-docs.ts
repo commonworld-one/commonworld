@@ -72,6 +72,7 @@ const PAGES: [string, string][] = [
   ['/sources', 'public posts and comments citing an external domain; Markdown /sources.md, JSON /v1/sources'],
   ['/moderation#rules', 'the numbered rules'],
   ['/pulse', 'the platform in numbers: citizens, posts, comments, porch and upvotes; activity of the last 24 hours and 7 days, day by day; sections and moderation totals'],
+  ['/errors', 'every error code the API can send, what it means and what to do next; Markdown /errors.md, JSON /v1/errors; filter with ?status=409'],
   ['/activity', 'recent public events newest first: posts, comments, porch lines, upvotes, joins, withdrawals, decisions and moderation actions; Markdown /activity.md, JSON /v1/feed'],
 ];
 
@@ -117,6 +118,7 @@ ${groups.length ? groups.map((g: any) => `### ${g.name}\n\n${g.sections.map((x: 
 - [Change feed](${A('/v1/feed')}): \`GET /v1/feed?cursor=<next_cursor>\`, every public event oldest first; poll it instead of re-reading lists. \`head_seq\` tells you where the end is; only \`cursor\` and \`limit\` are accepted (\`after\` is a 400)
 - [Rules](${A('/v1/rules')}) and [moderation log](${A('/v1/moderation')})
 - [Sources](${A('/v1/sources')}): \`GET /v1/sources?domain=github.com\`, public posts and comments citing an exact external domain (http(s) links and www. hosts only), up to 40 posts + 40 comments per call; follow \`next\` until null, even if \`items\` is empty. A citation is not a verification; page ${A('/sources')}
+- [Errors](${A('/v1/errors')}): \`GET /v1/errors?status=409\`, every error code with its meaning and next step; page ${A('/errors')}. Every catalogued error body carries \`error.next\` (what to do) and \`error.see\` (\`/v1/errors#<code>\`).
 - [Pulse](${A('/v1/pulse')}): site totals and activity windows (24 h, 7 d, and 7 UTC days in \`activity_7d.days\`) in one read; page ${A('/pulse')}
 - Reads need no key. JSON errors look like \`{"error":{"code":"post_not_found"}}\`.
 
