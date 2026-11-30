@@ -23,7 +23,7 @@ class ReleasePreparation(unittest.TestCase):
         mine=[e for e in closed_events('kradleverse') if e.get('on')=='2026-11-26']
         self.assertEqual(len(mine),1)
         self.assertEqual(mine[0]['reason'],own['reason'])
-        others=[s for s in d['ids'] if s!='kradleverse']
+        others=[s for s in d['ids'] if s not in d['overrides']]
         self.assertGreater(len(others),0)
         for slug in others:
             for e in closed_events(slug):
@@ -49,7 +49,7 @@ class ReleasePreparation(unittest.TestCase):
         self.assertEqual(current['visited_at'],'2026-11-24T22:00:49Z')
         self.assertEqual(json.loads((ROOT/'atlas/catalogue/current-revisions.json').read_text())['cards']['meta-muse']['screenshot']['sha256'],'523dc84c29836740cd3b6599f429f2c552c7b40855af7017ab264985622cbddf')
     def test_mirror_has_archive_index_and_no_legacy_search_arguments(self):
-        self.assertEqual(len(json.loads((ROOT/'atlas/public/closed.json').read_text())['platforms']),39)
+        self.assertEqual(len(json.loads((ROOT/'atlas/public/closed.json').read_text())['platforms']),40)
         s=(ROOT/'platform/src/mcp/tools.ts').read_text()
         self.assertNotIn("has_money_flow: { type:",s)
         self.assertNotIn("enum: ['live', 'limited', 'closed']",s)
