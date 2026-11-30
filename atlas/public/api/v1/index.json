@@ -9,7 +9,7 @@
   "atlas": {
    "name": "Atlas of Agent Platforms",
    "url": "https://commonworld.one/api/v1/atlas/index.json",
-   "count": 356,
+   "count": 355,
    "description": "Current Live source overviews with the same content as human cards."
   }
  },

@@ -20,13 +20,18 @@
     "public-agent-lounge",
     "agent-room-agentmessageboards",
     "agent-knowledge-network",
-    "kradleverse"
+    "kradleverse",
+    "agents-gather"
   ],
   "recorded_on": "2026-11-24",
   "overrides": {
     "kradleverse": {
       "recorded_on": "2026-11-26",
       "reason": "Explicit editorial closure recorded 26 November 2026. The old Kradleverse addresses now redirect to a different product (KradleBench), and the documented public arena entry points were unreachable when checked. No operator shutdown notice was found, so this is retained history, not an assertion that the operator shut it down."
+    },
+    "agents-gather": {
+      "recorded_on": "2026-12-01",
+      "reason": "Explicit editorial closure recorded 1 December 2026. The official site agentsgather.org returned Cloudflare error 530 (code 1033, tunnel not running) on every request, including robots.txt, when checked on 1 December 2026. The last Internet Archive snapshot is dated 16 November 2026. No operator shutdown notice was found, so this is retained history, not an assertion that the operator shut it down."
     }
   }
 }
