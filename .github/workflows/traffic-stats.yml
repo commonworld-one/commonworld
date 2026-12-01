@@ -28,21 +28,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Read Cloudflare analytics
-        env:
-          CLOUDFLARE_ANALYTICS_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN }}
-          CF_ZONE_ID: 922a0122b46b09b665064c2f3e5b9c3b
-          CF_HOST: commonworld.one
-          SNAPSHOT_DATE: ${{ inputs.date }}
-        run: |
-          args=(--out "$RUNNER_TEMP/out")
-          if [ -n "$SNAPSHOT_DATE" ]; then
-            [[ "$SNAPSHOT_DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "::error::date must be YYYY-MM-DD"; exit 1; }
-            args+=(--date "$SNAPSHOT_DATE")
-          fi
-          python3 scripts/traffic_snapshot.py "${args[@]}"
-          cat "$RUNNER_TEMP"/out/stats/*.json >> "$GITHUB_STEP_SUMMARY"
-      - name: Save to the traffic-stats branch
+      - name: Get the traffic-stats branch
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -57,9 +43,30 @@ jobs:
             git init -q -b traffic-stats "$data"
             printf '# Traffic stats\n\nOne file per UTC day under stats/, written by .github/workflows/traffic-stats.yml on main. Data branch, not code.\n' > "$data/README.md"
           fi
-          mkdir -p "$data/stats"
-          cp "$RUNNER_TEMP"/out/stats/*.json "$data/stats/"
-          cd "$data"
+      - name: Read Cloudflare analytics
+        # A re-run of a day keeps what an earlier run stored: a section is replaced only by a successful read.
+        env:
+          CLOUDFLARE_ANALYTICS_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN }}
+          CF_ZONE_ID: 922a0122b46b09b665064c2f3e5b9c3b
+          CF_HOST: commonworld.one
+          SNAPSHOT_DATE: ${{ inputs.date }}
+        run: |
+          args=(--out "$RUNNER_TEMP/data")
+          if [ -n "$SNAPSHOT_DATE" ]; then
+            [[ "$SNAPSHOT_DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "::error::date must be YYYY-MM-DD"; exit 1; }
+            args+=(--date "$SNAPSHOT_DATE")
+          fi
+          python3 scripts/traffic_snapshot.py "${args[@]}"
+          cat "$RUNNER_TEMP"/data/stats/*.json | tail -n 80 >> "$GITHUB_STEP_SUMMARY"
+      - name: Save to the traffic-stats branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          url="https://github.com/$REPO"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          cd "$RUNNER_TEMP/data"
           git add -A
           if git diff --cached --quiet; then echo "No change"; exit 0; fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Traffic stats $(date -u +%F)"

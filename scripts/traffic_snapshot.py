@@ -11,6 +11,8 @@ What is stored (aggregates only, no IPs, no paths, no visitor data):
 Env: CLOUDFLARE_ANALYTICS_TOKEN (Zone Analytics Read), CF_ZONE_ID, optional CF_HOST (default commonworld.one).
 Usage: traffic_snapshot.py --out DIR [--date YYYY-MM-DD]   (date = the UTC day to snapshot, default yesterday)
 A failing query is recorded as an error string in the file (never the token) and the exit code is 1 only when nothing was read.
+Re-running a date keeps what an earlier run already stored: a section is replaced only by a successful new read, so a transient failure
+never removes metrics that were captured before.
 """
 import argparse
 import datetime as dt
@@ -22,7 +24,7 @@ import urllib.request
 API = 'https://api.cloudflare.com/client/v4/graphql'
 
 HOST_QUERY = """
-query($zone: String!, $since: Time!, $until: Time!, $host: String!) {
+query($zone: string!, $since: Time!, $until: Time!, $host: string!) {
   viewer { zones(filter: {zoneTag: $zone}) {
     byCache: httpRequestsAdaptiveGroups(limit: 1000, filter: {datetime_geq: $since, datetime_lt: $until, clientRequestHTTPHost: $host}) {
       count
@@ -37,7 +39,7 @@ query($zone: String!, $since: Time!, $until: Time!, $host: String!) {
 """
 
 DAY_QUERY = """
-query($zone: String!, $day: Date!) {
+query($zone: string!, $day: Date!) {
   viewer { zones(filter: {zoneTag: $zone}) {
     httpRequests1dGroups(limit: 1, filter: {date: $day}) {
       sum { requests cachedRequests bytes cachedBytes threats }
@@ -75,8 +77,18 @@ def main():
     day = dt.date.fromisoformat(a.date) if a.date else dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(days=1)
     since = dt.datetime.combine(day, dt.time(0, 0), dt.timezone.utc)
     until = since + dt.timedelta(days=1)
-    out = {'date': day.isoformat(), 'host': host, 'source': 'Cloudflare GraphQL Analytics (adaptive groups are sampled by Cloudflare)',
-           'generated_at': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'errors': []}
+    path = os.path.join(a.out, 'stats', f'{day.isoformat()}.json')
+    out = {}
+    if os.path.exists(path):  # keep earlier successful sections of a re-run date
+        try:
+            with open(path) as f:
+                prev = json.load(f)
+            if isinstance(prev, dict):
+                out = prev
+        except (OSError, ValueError):
+            out = {}
+    out.update({'date': day.isoformat(), 'host': host, 'source': 'Cloudflare GraphQL Analytics (adaptive groups are sampled by Cloudflare)',
+                'generated_at': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'errors': []})
     ok = 0
     try:
         z = gql(token, HOST_QUERY, {'zone': zone, 'since': since.strftime('%Y-%m-%dT%H:%M:%SZ'),
@@ -106,7 +118,6 @@ def main():
     except Exception as e:  # noqa: BLE001
         out['errors'].append(f'zone day query: {str(e)[:300]}')
     os.makedirs(os.path.join(a.out, 'stats'), exist_ok=True)
-    path = os.path.join(a.out, 'stats', f'{day.isoformat()}.json')
     with open(path, 'w') as f:
         json.dump(out, f, indent=2, sort_keys=True)
         f.write('\n')
