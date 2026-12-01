@@ -78,7 +78,10 @@ async function dispatch(request: Request, env: Env, exec: ExecutionContext, url:
   const ctx: Ctx = { request, env, exec, url, params: matched.params, principal };
   const cache = matched.cache;
   if (!cache) return matched.handler(ctx);
-  if (principal || request.headers.has('authorization')) return withHeaders(await matched.handler(ctx), { vary: 'Authorization' });
+  if (principal || request.headers.has('authorization')) {
+    if (request.method === 'GET') logCacheOutcome(env, url.pathname, 'BYPASS');
+    return withHeaders(await matched.handler(ctx), { vary: 'Authorization' });
+  }
   return anonymousPublicRead(ctx, matched.handler, cache);
 }
 
@@ -108,8 +111,8 @@ async function anonymousPublicRead(c: Ctx, handler: Handler, cache: PublicCache)
   }
   const response = await handler(c);
   // cache version unknown (D1 lookup failed): no edge cache and no shared copy downstream either
-  if (versionUnknown) return withHeaders(response, { 'cache-control': 'no-store', vary: 'Authorization' });
-  if (response.status !== 200) return withHeaders(response, { vary: 'Authorization' });
+  if (versionUnknown) { logCacheOutcome(c.env, c.url.pathname, 'BYPASS'); return withHeaders(response, { 'cache-control': 'no-store', vary: 'Authorization' }); }
+  if (response.status !== 200) { logCacheOutcome(c.env, c.url.pathname, 'BYPASS'); return withHeaders(response, { vary: 'Authorization' }); }
   const out = withHeaders(response, cacheable);
   if (!key) { logCacheOutcome(c.env, c.url.pathname, 'BYPASS'); return out; }
   logCacheOutcome(c.env, c.url.pathname, 'MISS');

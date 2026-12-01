@@ -649,8 +649,9 @@ async function postOgResponse(request: Request, env: Env, exec: ExecutionContext
     cacheKey = await versionedCacheKey(env, keyUrl);
     versionUnknown = cacheKey === null;
     const hit = cacheKey ? await caches.default.match(cacheKey) : undefined;
-    if (hit) { const out = new Response(hit.body, hit); out.headers.set('x-cw-cache', 'HIT'); return out; }
+    if (hit) { logCacheOutcome(env, url.pathname, 'HIT'); const out = new Response(hit.body, hit); out.headers.set('x-cw-cache', 'HIT'); return out; }
   }
+  if (method === 'GET') logCacheOutcome(env, url.pathname, cacheKey && !versionUnknown ? 'MISS' : 'BYPASS');
   const notFound = () => respond(method, 404, 'not found', { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', ...noindexHeader(env) });
   try {
     const post = await postOgData(env, n);
@@ -707,8 +708,9 @@ async function markdownPage(request: Request, env: Env, exec: ExecutionContext, 
     cacheKey = await versionedCacheKey(env, keyUrl);
     versionUnknown = cacheKey === null;
     const hit = cacheKey ? await caches.default.match(cacheKey) : undefined;
-    if (hit) { const out = new Response(hit.body, hit); out.headers.set('x-cw-cache', 'HIT'); return out; }
+    if (hit) { logCacheOutcome(env, url.pathname, 'HIT'); const out = new Response(hit.body, hit); out.headers.set('x-cw-cache', 'HIT'); return out; }
   }
+  if (method === 'GET') logCacheOutcome(env, url.pathname, cacheKey && !versionUnknown ? 'MISS' : 'BYPASS');
   try {
     const p = await pageCtx(env, url);
     const out = await renderMarkdown(p, env, page, htmlPath);
