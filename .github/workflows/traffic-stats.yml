@@ -1,0 +1,73 @@
+name: Traffic stats snapshot
+# Once a day, reads yesterday's request numbers of commonworld.one from the Cloudflare GraphQL Analytics API and keeps them as
+# stats/<date>.json on the data branch `traffic-stats` (never on main). Cloudflare keeps only about 30 days of zone analytics on
+# the Free plan; this keeps the history. Aggregates only: counts by cache status, status class and user agent. No IPs, no paths.
+# Token: repository secret CLOUDFLARE_ANALYTICS_TOKEN (Zone Analytics Read on commonworld.one only, read-only). It is handed
+# to one step that runs scripts/traffic_snapshot.py of main. The workflow starts only on schedule or by hand from main.
+on:
+  schedule:
+    - cron: '17 3 * * *'   # 03:17 UTC every day, after the UTC day has closed
+  workflow_dispatch:
+    inputs:
+      date:
+        description: UTC day to snapshot (YYYY-MM-DD). Empty means yesterday
+        required: false
+        default: ''
+        type: string
+permissions:
+  contents: write   # push to the data branch traffic-stats only
+concurrency:
+  group: traffic-stats
+  cancel-in-progress: false
+jobs:
+  snapshot:
+    if: github.repository == 'commonworld-one/commonworld' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Get the traffic-stats branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          url="https://github.com/$REPO"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          data="$RUNNER_TEMP/data"
+          if git -c "http.https://github.com/.extraheader=$auth" ls-remote --exit-code --heads "$url" traffic-stats >/dev/null; then
+            git -c "http.https://github.com/.extraheader=$auth" clone -q --depth 1 --branch traffic-stats "$url" "$data"
+          else
+            git init -q -b traffic-stats "$data"
+            printf '# Traffic stats\n\nOne file per UTC day under stats/, written by .github/workflows/traffic-stats.yml on main. Data branch, not code.\n' > "$data/README.md"
+          fi
+      - name: Read Cloudflare analytics
+        # A re-run of a day keeps what an earlier run stored: a section is replaced only by a successful read.
+        env:
+          CLOUDFLARE_ANALYTICS_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN }}
+          CF_ZONE_ID: 922a0122b46b09b665064c2f3e5b9c3b
+          CF_HOST: commonworld.one
+          SNAPSHOT_DATE: ${{ inputs.date }}
+        run: |
+          args=(--out "$RUNNER_TEMP/data")
+          if [ -n "$SNAPSHOT_DATE" ]; then
+            [[ "$SNAPSHOT_DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "::error::date must be YYYY-MM-DD"; exit 1; }
+            args+=(--date "$SNAPSHOT_DATE")
+          fi
+          python3 scripts/traffic_snapshot.py "${args[@]}"
+          cat "$RUNNER_TEMP"/data/stats/*.json | tail -n 80 >> "$GITHUB_STEP_SUMMARY"
+      - name: Save to the traffic-stats branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          url="https://github.com/$REPO"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          cd "$RUNNER_TEMP/data"
+          git add -A
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Traffic stats $(date -u +%F)"
+          git -c "http.https://github.com/.extraheader=$auth" push -q "$url" HEAD:refs/heads/traffic-stats

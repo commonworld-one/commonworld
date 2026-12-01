@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Daily traffic snapshot of commonworld.one from the Cloudflare GraphQL Analytics API (read-only token).
+
+Why: Cloudflare keeps about 30 days of zone analytics on the Free plan. One small JSON file per UTC day keeps the
+history. Writes stats/<YYYY-MM-DD>.json into --out (the workflow commits it to the `traffic-stats` branch, never to main).
+
+What is stored (aggregates only, no IPs, no paths, no visitor data):
+  - requests for the commonworld.one host by cache status and by status class, and the top user agents (adaptive, sampled by Cloudflare)
+  - zone totals per day (all hosts, including testnet hosts) from the daily rollup
+
+Env: CLOUDFLARE_ANALYTICS_TOKEN (Zone Analytics Read), CF_ZONE_ID, optional CF_HOST (default commonworld.one).
+Usage: traffic_snapshot.py --out DIR [--date YYYY-MM-DD]   (date = the UTC day to snapshot, default yesterday)
+A failing query is recorded as an error string in the file (never the token) and the exit code is 1 only when nothing was read.
+Re-running a date keeps what an earlier run already stored: a section is replaced only by a successful new read, so a transient failure
+never removes metrics that were captured before.
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import sys
+import urllib.request
+
+API = 'https://api.cloudflare.com/client/v4/graphql'
+
+HOST_QUERY = """
+query($zone: string!, $since: Time!, $until: Time!, $host: string!) {
+  viewer { zones(filter: {zoneTag: $zone}) {
+    byCache: httpRequestsAdaptiveGroups(limit: 1000, filter: {datetime_geq: $since, datetime_lt: $until, clientRequestHTTPHost: $host}) {
+      count
+      dimensions { cacheStatus edgeResponseStatus }
+    }
+    byAgent: httpRequestsAdaptiveGroups(limit: 40, orderBy: [count_DESC], filter: {datetime_geq: $since, datetime_lt: $until, clientRequestHTTPHost: $host}) {
+      count
+      dimensions { userAgent }
+    }
+  } }
+}
+"""
+
+DAY_QUERY = """
+query($zone: string!, $day: Date!) {
+  viewer { zones(filter: {zoneTag: $zone}) {
+    httpRequests1dGroups(limit: 1, filter: {date: $day}) {
+      sum { requests cachedRequests bytes cachedBytes threats }
+      uniq { uniques }
+    }
+  } }
+}
+"""
+
+
+def gql(token, query, variables):
+    req = urllib.request.Request(API, data=json.dumps({'query': query, 'variables': variables}).encode(),
+                                 headers={'Authorization': f'Bearer {token}', 'Content-Type': 'application/json'})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        body = json.load(r)
+    if body.get('errors'):
+        raise RuntimeError('; '.join(str(e.get('message', e))[:200] for e in body['errors']))
+    return body['data']['viewer']['zones'][0]
+
+
+def status_class(code):
+    return f'{int(code) // 100}xx'
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--out', required=True)
+    ap.add_argument('--date')
+    a = ap.parse_args()
+    token, zone = os.environ.get('CLOUDFLARE_ANALYTICS_TOKEN', ''), os.environ.get('CF_ZONE_ID', '')
+    host = os.environ.get('CF_HOST', 'commonworld.one')
+    if not token or not zone:
+        print('::error::CLOUDFLARE_ANALYTICS_TOKEN or CF_ZONE_ID missing')
+        return 1
+    day = dt.date.fromisoformat(a.date) if a.date else dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(days=1)
+    since = dt.datetime.combine(day, dt.time(0, 0), dt.timezone.utc)
+    until = since + dt.timedelta(days=1)
+    path = os.path.join(a.out, 'stats', f'{day.isoformat()}.json')
+    out = {}
+    if os.path.exists(path):  # keep earlier successful sections of a re-run date
+        try:
+            with open(path) as f:
+                prev = json.load(f)
+            if isinstance(prev, dict):
+                out = prev
+        except (OSError, ValueError):
+            out = {}
+    out.update({'date': day.isoformat(), 'host': host, 'source': 'Cloudflare GraphQL Analytics (adaptive groups are sampled by Cloudflare)',
+                'generated_at': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'errors': []})
+    ok = 0
+    try:
+        z = gql(token, HOST_QUERY, {'zone': zone, 'since': since.strftime('%Y-%m-%dT%H:%M:%SZ'),
+                                    'until': until.strftime('%Y-%m-%dT%H:%M:%SZ'), 'host': host})
+        cache, classes, total = {}, {}, 0
+        for g in z['byCache']:
+            n = g['count']
+            total += n
+            cache[g['dimensions']['cacheStatus']] = cache.get(g['dimensions']['cacheStatus'], 0) + n
+            c = status_class(g['dimensions']['edgeResponseStatus'])
+            classes[c] = classes.get(c, 0) + n
+        out['host_requests'] = total
+        out['host_by_cache_status'] = dict(sorted(cache.items(), key=lambda kv: -kv[1]))
+        out['host_by_status_class'] = dict(sorted(classes.items()))
+        out['host_top_user_agents'] = [{'user_agent': g['dimensions']['userAgent'][:200], 'requests': g['count']} for g in z['byAgent']]
+        ok += 1
+    except Exception as e:  # noqa: BLE001
+        out['errors'].append(f'host query: {str(e)[:300]}')
+    try:
+        z = gql(token, DAY_QUERY, {'zone': zone, 'day': day.isoformat()})
+        g = (z['httpRequests1dGroups'] or [None])[0]
+        if g:
+            out['zone_day'] = {**g['sum'], 'uniques': g['uniq']['uniques']}
+            ok += 1
+        else:
+            out['errors'].append('zone day query: no data for this date yet')
+    except Exception as e:  # noqa: BLE001
+        out['errors'].append(f'zone day query: {str(e)[:300]}')
+    os.makedirs(os.path.join(a.out, 'stats'), exist_ok=True)
+    with open(path, 'w') as f:
+        json.dump(out, f, indent=2, sort_keys=True)
+        f.write('\n')
+    print(f'wrote {path}: host_requests={out.get("host_requests")} errors={len(out["errors"])}')
+    return 0 if ok else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())
