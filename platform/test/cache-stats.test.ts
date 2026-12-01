@@ -110,6 +110,12 @@ describe('cache outcome log on real requests', () => {
     expect(lines(log).map((l: any) => `${l.route}:${l.outcome}`)).toContain('v1:BYPASS');
   });
 
+  it('an anonymous /v1 read whose handler throws (missing post) logs BYPASS and still answers 404', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    await call('/v1/posts/999999');
+    expect(lines(log).map((l: any) => `${l.route}:${l.outcome}`)).toEqual(['v1:BYPASS']);
+  });
+
   it('a signed-in /v1 read of a public route logs BYPASS', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     const { key } = await register('stats');

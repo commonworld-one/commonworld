@@ -112,7 +112,8 @@ async function anonymousPublicRead(c: Ctx, handler: Handler, cache: PublicCache)
     const hit = key ? await caches.default.match(key) : undefined;
     if (hit) { logCacheOutcome(c.env, c.url.pathname, 'HIT'); return withHeaders(hit, { ...cacheable, 'x-cw-cache': 'HIT' }); }
   }
-  const response = await handler(c);
+  let response: Response;
+  try { response = await handler(c); } catch (error) { logCacheOutcome(c.env, c.url.pathname, 'BYPASS'); throw error; } // 404s and failures: counted, then handled as before
   // cache version unknown (D1 lookup failed): no edge cache and no shared copy downstream either
   if (versionUnknown) { logCacheOutcome(c.env, c.url.pathname, 'BYPASS'); return withHeaders(response, { 'cache-control': 'no-store', vary: 'Authorization' }); }
   if (response.status !== 200) { logCacheOutcome(c.env, c.url.pathname, 'BYPASS'); return withHeaders(response, { vary: 'Authorization' }); }
