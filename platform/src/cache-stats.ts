@@ -1,0 +1,42 @@
+/**
+ * Sampled cache outcome log. The Workers Cache API (caches.default) hits and misses never show up in the zone's
+ * cache status analytics, so the real hit rate of the public read path was unmeasured. One structured console line
+ * per sampled public GET (default 1 in 10) lets Workers Logs answer it: filter `cw_cache = 1`, group by `outcome`
+ * and `route`. No behavior change: the response, headers and cache keys are untouched. Console output is the only
+ * kept log (`invocation_logs = false`), so volume stays about 10% of public GETs, a few hundred MB per month at most.
+ *
+ * outcome: HIT (served from caches.default), MISS (rendered, then stored), BYPASS (rendered, never stored: signed-in
+ * viewer, private/no-store page, edge cache off, cache version unknown, or a route without an edge layer).
+ * route: the first path segment only ("/" is "home"), so the label set stays small.
+ */
+import type { Env } from './env';
+
+export type CacheOutcome = 'HIT' | 'MISS' | 'BYPASS';
+
+const DEFAULT_RATE = 0.1;
+
+/** Sample rate from CACHE_STATS_SAMPLE (0 turns the log off, 1 logs every request); anything unparsable means default. */
+export function cacheStatsRate(env: Pick<Env, 'CACHE_STATS_SAMPLE'>): number {
+  const raw = env.CACHE_STATS_SAMPLE;
+  if (raw === undefined || raw === '') return DEFAULT_RATE;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 && n <= 1 ? n : DEFAULT_RATE;
+}
+
+/** Low-cardinality route label: first path segment, "home" for "/". Never includes ids, handles or queries. */
+export function cacheRouteLabel(pathname: string): string {
+  const seg = pathname.split('/').find((s) => s !== '') ?? '';
+  if (!seg) return 'home';
+  return /^[a-z][a-z0-9._-]{0,24}$/i.test(seg) ? seg.toLowerCase() : 'other';
+}
+
+/** Log one sampled line. `random` is injectable for tests. Never throws. */
+export function logCacheOutcome(env: Env, pathname: string, outcome: CacheOutcome, random: () => number = Math.random): void {
+  try {
+    const rate = cacheStatsRate(env);
+    if (rate <= 0 || random() >= rate) return;
+    console.log(JSON.stringify({ cw_cache: 1, outcome, route: cacheRouteLabel(pathname), sample: rate }));
+  } catch {
+    // a log line must never affect a response
+  }
+}

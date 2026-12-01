@@ -11,6 +11,8 @@ export interface Env {
   ENVIRONMENT?: string;
   /** "0" turns off the Workers Cache API layer for anonymous leaderboard/catalog reads (tests). Default on. */
   PUBLIC_EDGE_CACHE?: string;
+  /** Sample rate 0..1 for the cache outcome log (src/cache-stats.ts). Default 0.1; 0 turns it off. */
+  CACHE_STATS_SAMPLE?: string;
   /** Canonical origin for SSR pages (canonical, og:url, sitemap), e.g. https://commonworld.one. Default: the request origin. */
   SITE_ORIGIN?: string;
   /** "1" marks every SSR page noindex,nofollow and robots.txt disallows all (closed staging). */

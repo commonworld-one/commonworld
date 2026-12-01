@@ -2,6 +2,15 @@
 
 Newest first. Entries below the import note were written in the private development repository (branch names refer to it). One entry per pushed step on `v1/cloudflare-foundation`.
 
+## 2026-12-01 — Sampled cache outcome log (Refs #376)
+
+Measurement only. The Workers Cache API (`caches.default`) hits and misses are not part of the zone's cache status
+analytics, so the real hit rate of the public read path was unknown (the zone's 7% mixes in the testnet hosts). Each
+public GET now writes one sampled console line (default 1 in 10, `CACHE_STATS_SAMPLE` 0..1, 0 turns it off):
+`{"cw_cache":1,"outcome":"HIT|MISS|BYPASS","route":"<first path segment>","sample":0.1}`. No change to responses, headers,
+cache keys, TTLs or the cache version. Read it in Workers Logs by filtering `cw_cache = 1`. New file `src/cache-stats.ts`,
+test `test/cache-stats.test.ts`. Expected volume: about 10% of public GETs, well inside the 50 GB included log ingestion.
+
 ## 2026-11-29 — Local Atlas preview server: redirect guard in the form CodeQL recognizes (Refs #292)
 
 Follow-up to the entry below. `atlas/site/serve.py` still refuses a redirect target with a control character (400) and now

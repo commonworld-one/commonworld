@@ -24,6 +24,7 @@ import { API_PAGE_PATH, apiPage } from './api-page';
 import { mcpDescription, mcpWellKnown } from '../mcp/docs';
 import { MCP_DOC_JSON, MCP_WELL_KNOWN } from '../mcp/server';
 import { versionedCacheKey, withoutSharedCache } from '../cache-version';
+import { logCacheOutcome } from '../cache-stats';
 import { ATLAS_SLASH_REDIRECT, atlasOrigin, atlasText, cleanAtlasDoc, isAtlasPath, proxyAtlas } from '../atlas-proxy';
 import { atlasAssetText, atlasAssetsOn, serveAtlasAsset } from '../atlas-assets';
 import { STATS_PATHS, serveStats } from '../stats-snapshot';
@@ -529,10 +530,11 @@ async function handlePageInner(request: Request, env: Env, exec: ExecutionContex
   const versionUnknown = edge && cacheKey === null;
   if (cacheKey) {
     const hit = await caches.default.match(cacheKey);
-    if (hit) { const out = new Response(hit.body, hit); out.headers.set('x-cw-cache', 'HIT'); return withSession(out); }
+    if (hit) { logCacheOutcome(env, url.pathname, 'HIT'); const out = new Response(hit.body, hit); out.headers.set('x-cw-cache', 'HIT'); return withSession(out); }
   }
 
   const done = (res: Response): Response => {
+    if (method === 'GET') logCacheOutcome(env, url.pathname, cacheKey && !versionUnknown && res.status === 200 && EDGE_CACHEABLE.has(res.headers.get('cache-control') ?? '') && !res.headers.has('set-cookie') ? 'MISS' : 'BYPASS');
     if (versionUnknown) return withoutSharedCache(res);
     if (cacheKey && res.status === 200 && EDGE_CACHEABLE.has(res.headers.get('cache-control') ?? '') && !res.headers.has('set-cookie')) exec.waitUntil(caches.default.put(cacheKey, res.clone()).catch(() => undefined));
     return res;
