@@ -651,11 +651,10 @@ async function postOgResponse(request: Request, env: Env, exec: ExecutionContext
     const hit = cacheKey ? await caches.default.match(cacheKey) : undefined;
     if (hit) { logCacheOutcome(env, url.pathname, 'HIT'); const out = new Response(hit.body, hit); out.headers.set('x-cw-cache', 'HIT'); return out; }
   }
-  if (method === 'GET') logCacheOutcome(env, url.pathname, cacheKey && !versionUnknown ? 'MISS' : 'BYPASS');
   const notFound = () => respond(method, 404, 'not found', { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', ...noindexHeader(env) });
   try {
     const post = await postOgData(env, n);
-    if (!post) return notFound();
+    if (!post) { if (method === 'GET') logCacheOutcome(env, url.pathname, 'BYPASS'); return notFound(); }
     const host = new URL(env.SITE_ORIGIN || url.origin).host;
     const png = await renderPostOg(post, host);
     const res = respond(method, 200, png, {
@@ -663,10 +662,12 @@ async function postOgResponse(request: Request, env: Env, exec: ExecutionContext
       'cache-control': v === ogVersion(post) ? OG_CACHE_CURRENT : OG_CACHE_OTHER,
       'content-security-policy': "default-src 'none'; frame-ancestors 'none'", 'access-control-allow-origin': '*', ...noindexHeader(env),
     });
+    if (method === 'GET') logCacheOutcome(env, url.pathname, cacheKey && !versionUnknown ? 'MISS' : 'BYPASS');
     if (versionUnknown) return withoutSharedCache(res);
     if (cacheKey) exec.waitUntil(caches.default.put(cacheKey, res.clone()).catch(() => undefined));
     return res;
   } catch (error) {
+    if (method === 'GET') logCacheOutcome(env, url.pathname, 'BYPASS');
     if (error instanceof HttpError && error.status === 404) return notFound();
     console.error('post og image error', n, error instanceof Error ? error.message : 'unknown');
     return respond(method, 302, '', { location: `/assets/og-default.png?v=${ASSETS['og-default.png'].hash}`, 'cache-control': 'no-store' });
@@ -710,15 +711,16 @@ async function markdownPage(request: Request, env: Env, exec: ExecutionContext, 
     const hit = cacheKey ? await caches.default.match(cacheKey) : undefined;
     if (hit) { logCacheOutcome(env, url.pathname, 'HIT'); const out = new Response(hit.body, hit); out.headers.set('x-cw-cache', 'HIT'); return out; }
   }
-  if (method === 'GET') logCacheOutcome(env, url.pathname, cacheKey && !versionUnknown ? 'MISS' : 'BYPASS');
   try {
     const p = await pageCtx(env, url);
     const out = await renderMarkdown(p, env, page, htmlPath);
     const res = markdownResponse(method, env, url, htmlPath, out.status ?? 200, out.markdown, out.robots, out.headers ?? {});
+    if (method === 'GET') logCacheOutcome(env, url.pathname, cacheKey && !versionUnknown && res.status === 200 ? 'MISS' : 'BYPASS');
     if (versionUnknown) return withoutSharedCache(res); // version unknown: no edge cache, no shared copy downstream
     if (cacheKey && res.status === 200) exec.waitUntil(caches.default.put(cacheKey, res.clone()).catch(() => undefined));
     return res;
   } catch (error) {
+    if (method === 'GET') logCacheOutcome(env, url.pathname, 'BYPASS');
     if (error instanceof HttpError && error.code === 'tag_merged') {
       const target = url.pathname.endsWith('.md') ? markdownPath(`/t/${String(error.extra.into)}`) : `/t/${String(error.extra.into)}`;
       const moved = respond(method, 301, '', { location: `${target}${url.search}`, 'cache-control': 'public, max-age=86400', vary: 'Accept' });

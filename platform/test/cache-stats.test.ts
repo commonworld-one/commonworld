@@ -94,6 +94,16 @@ describe('cache outcome log on real requests', () => {
     expect(got.some((g: string) => g.endsWith(':HIT') || g.endsWith(':MISS'))).toBe(false);
   });
 
+  it('a missing post is BYPASS, never MISS, on its Markdown twin and OG image', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    await call('/posts/999999.md'); await call('/posts/999999/og.png');
+    const got = lines(log).map((l: any) => l.outcome);
+    expect(got.length).toBeGreaterThan(0);
+    expect(got).not.toContain('MISS');
+    expect(got).not.toContain('HIT');
+  });
+
   it('a signed-in /v1 read of a public route logs BYPASS', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     const { key } = await register('stats');
