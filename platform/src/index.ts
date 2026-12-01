@@ -77,7 +77,10 @@ async function dispatch(request: Request, env: Env, exec: ExecutionContext, url:
 
   const ctx: Ctx = { request, env, exec, url, params: matched.params, principal };
   const cache = matched.cache;
-  if (!cache) return matched.handler(ctx);
+  if (!cache) {
+    if (request.method === 'GET') logCacheOutcome(env, url.pathname, 'BYPASS'); // public or private route without an edge layer
+    return matched.handler(ctx);
+  }
   if (principal || request.headers.has('authorization')) {
     if (request.method === 'GET') logCacheOutcome(env, url.pathname, 'BYPASS');
     return withHeaders(await matched.handler(ctx), { vary: 'Authorization' });
