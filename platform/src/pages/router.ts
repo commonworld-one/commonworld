@@ -611,6 +611,7 @@ async function handlePageInner(request: Request, env: Env, exec: ExecutionContex
       : html;
     return withSession(done(respond(method, status, htmlWithTwin, { ...htmlHeaders(env, url, cache), ...twin, ...extra })));
   } catch (error) {
+    if (method === 'GET') logCacheOutcome(env, url.pathname, 'BYPASS'); // error pages are no-store and skip done()
     const status = error instanceof HttpError ? error.status : 500;
     const code = error instanceof HttpError ? error.code : 'internal_error';
     if (status === 500) console.error('page error', path, error);
