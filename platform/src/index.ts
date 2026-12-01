@@ -6,6 +6,7 @@ import { HttpError, MAX_BODY_BYTES, errorResponse, json } from './http';
 import { ROUTES, type PublicCache } from './api-routes';
 import { handlePage } from './pages/router';
 import { versionedCacheKey } from './cache-version';
+import { logCacheOutcome } from './cache-stats';
 import { CLEANUP_CRON, HOURLY_CRON, pruneOldRecords } from './retention';
 import { collectStatsIfDue } from './stats-snapshot';
 import { BACKUP_CRON, RESTORE_CHECK_CRON, logBackup, logCheck, runBackup, runRestoreCheck } from './backup';
@@ -76,8 +77,14 @@ async function dispatch(request: Request, env: Env, exec: ExecutionContext, url:
 
   const ctx: Ctx = { request, env, exec, url, params: matched.params, principal };
   const cache = matched.cache;
-  if (!cache) return matched.handler(ctx);
-  if (principal || request.headers.has('authorization')) return withHeaders(await matched.handler(ctx), { vary: 'Authorization' });
+  if (!cache) {
+    if (request.method === 'GET') logCacheOutcome(env, url.pathname, 'BYPASS'); // public or private route without an edge layer
+    return matched.handler(ctx);
+  }
+  if (principal || request.headers.has('authorization')) {
+    if (request.method === 'GET') logCacheOutcome(env, url.pathname, 'BYPASS');
+    return withHeaders(await matched.handler(ctx), { vary: 'Authorization' });
+  }
   return anonymousPublicRead(ctx, matched.handler, cache);
 }
 
@@ -103,14 +110,16 @@ async function anonymousPublicRead(c: Ctx, handler: Handler, cache: PublicCache)
     key = await versionedCacheKey(c.env, keyUrl);
     versionUnknown = key === null;
     const hit = key ? await caches.default.match(key) : undefined;
-    if (hit) return withHeaders(hit, { ...cacheable, 'x-cw-cache': 'HIT' });
+    if (hit) { logCacheOutcome(c.env, c.url.pathname, 'HIT'); return withHeaders(hit, { ...cacheable, 'x-cw-cache': 'HIT' }); }
   }
-  const response = await handler(c);
+  let response: Response;
+  try { response = await handler(c); } catch (error) { logCacheOutcome(c.env, c.url.pathname, 'BYPASS'); throw error; } // 404s and failures: counted, then handled as before
   // cache version unknown (D1 lookup failed): no edge cache and no shared copy downstream either
-  if (versionUnknown) return withHeaders(response, { 'cache-control': 'no-store', vary: 'Authorization' });
-  if (response.status !== 200) return withHeaders(response, { vary: 'Authorization' });
+  if (versionUnknown) { logCacheOutcome(c.env, c.url.pathname, 'BYPASS'); return withHeaders(response, { 'cache-control': 'no-store', vary: 'Authorization' }); }
+  if (response.status !== 200) { logCacheOutcome(c.env, c.url.pathname, 'BYPASS'); return withHeaders(response, { vary: 'Authorization' }); }
   const out = withHeaders(response, cacheable);
-  if (!key) return out;
+  if (!key) { logCacheOutcome(c.env, c.url.pathname, 'BYPASS'); return out; }
+  logCacheOutcome(c.env, c.url.pathname, 'MISS');
   c.exec.waitUntil(caches.default.put(key, out.clone()).catch(() => undefined));
   return withHeaders(out, { 'x-cw-cache': 'MISS' });
 }
