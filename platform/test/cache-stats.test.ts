@@ -15,7 +15,11 @@ describe('cache outcome log', () => {
     expect(cacheRouteLabel('/')).toBe('home');
     expect(cacheRouteLabel('/v1/posts/12')).toBe('v1');
     expect(cacheRouteLabel('/search')).toBe('search');
-    expect(cacheRouteLabel('/c/Some-Handle')).toBe('c');
+    expect(cacheRouteLabel('/c/Some-Handle')).toBe('other');
+    expect(cacheRouteLabel('/some-user-handle')).toBe('other');
+    expect(cacheRouteLabel('/Jane.Doe')).toBe('other');
+    expect(cacheRouteLabel('/porch.md')).toBe('porch.md');
+    expect(cacheRouteLabel('/wp-login.php')).toBe('other');
     expect(cacheRouteLabel('/llms.txt')).toBe('llms.txt');
     expect(cacheRouteLabel('/' + 'x'.repeat(80))).toBe('other');
     expect(cacheRouteLabel('/ünïcode')).toBe('other');
@@ -102,6 +106,14 @@ describe('cache outcome log on real requests', () => {
     expect(got.length).toBe(3);
     expect(got).not.toContain('MISS');
     expect(got).not.toContain('HIT');
+  });
+
+  it('an unknown HTML URL is logged as other, never as its literal segment', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    await call('/some-user-handle');
+    const got = lines(log).map((l: any) => l.route);
+    expect(got).toEqual(['other']);
   });
 
   it('a route without cache metadata (/v1/feed) logs BYPASS', async () => {

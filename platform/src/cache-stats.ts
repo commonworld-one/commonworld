@@ -7,7 +7,7 @@
  *
  * outcome: HIT (served from caches.default), MISS (rendered, then stored), BYPASS (rendered, never stored: signed-in
  * viewer, private/no-store page, edge cache off, cache version unknown, or a route without an edge layer).
- * route: the first path segment only ("/" is "home"), so the label set stays small.
+ * route: a known route family ("/" is "home"; any unknown first segment is "other"), so the label set stays small and never holds handles or names.
  */
 import type { Env } from './env';
 
@@ -23,11 +23,22 @@ export function cacheStatsRate(env: Pick<Env, 'CACHE_STATS_SAMPLE'>): number {
   return Number.isFinite(n) && n >= 0 && n <= 1 ? n : DEFAULT_RATE;
 }
 
-/** Low-cardinality route label: first path segment, "home" for "/". Never includes ids, handles or queries. */
+/** Route families we serve. Anything else (a handle, a name, a token-shaped segment, a scanner path) is "other". */
+const ROUTE_FAMILIES = new Set([
+  'v1', 'posts', 'comments', 'citizens', 'porch', 'sections', 'tags', 't', 'search', 'pulse', 'stats', 'activity', 'apps',
+  'about', 'terms', 'privacy', 'moderation', 'inbox', 'login', 'logout', 'oauth', 'mcp', 'admin', 'health', 'assets',
+  'atlas', 'api', 'platforms', 'categories', 'earn.json', 'closed.json', 'snapshot.json', 'robots.txt', 'sitemap.xml',
+  'sitemap-v1.xml', 'llms.txt', 'llms-full.txt', 'favicon.ico', '.well-known', 'openapi.json',
+]);
+
+/** Low-cardinality route label: first path segment if it is a known route family ("/" is "home", a Markdown twin keeps
+ *  its ".md"), otherwise "other". Never includes ids, handles, names or queries, and the label set is fixed. */
 export function cacheRouteLabel(pathname: string): string {
-  const seg = pathname.split('/').find((s) => s !== '') ?? '';
+  const seg = (pathname.split('/').find((s) => s !== '') ?? '').toLowerCase();
   if (!seg) return 'home';
-  return /^[a-z][a-z0-9._-]{0,24}$/i.test(seg) ? seg.toLowerCase() : 'other';
+  if (ROUTE_FAMILIES.has(seg)) return seg;
+  if (seg.endsWith('.md') && ROUTE_FAMILIES.has(seg.slice(0, -3))) return seg;
+  return 'other';
 }
 
 /** Log one sampled line. `random` is injectable for tests. Never throws. */
