@@ -305,7 +305,7 @@ and `/atlas/sitemap.xml`), `/llms.txt` and `/llms-full.txt` (v1 text, then the A
 deploy:production` (they copy a fresh Atlas build into `.atlas-dist` first). Production `routes` are prepared as a
 commented block in `wrangler.toml`; deploy steps in `../docs/DEPLOY.md`.
 
-**Caching**: public pages `Cache-Control: public, max-age=0, s-maxage=30` and (unless `PUBLIC_EDGE_CACHE=0`) the
+**Caching**: public pages `Cache-Control: public, max-age=0, s-maxage=30` (a post page `/posts/{n}` or profile page `/c/{handle}` that has had no activity for 30 days uses `s-maxage=300`, see `src/page-ttl.ts`: the CDN copy is keyed by URL only, so hiding such a page can leave the old copy visible for up to 5 minutes) and (unless `PUBLIC_EDGE_CACHE=0`) the
 Workers Cache API keyed on the path, only the query params that route reads (`PAGE_CACHE_PARAMS` in
 `src/pages/router.ts`: feed pages `sort, kind, window, before, offset` (+ `section` on tags), `/porch` and `/moderation`
 `before`, `/citizens` `sort, kind, offset`, `/posts/{n}` `order, after`, `/search` `q, type`; values trimmed, fixed order,

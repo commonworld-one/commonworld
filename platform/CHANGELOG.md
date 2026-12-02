@@ -2,6 +2,19 @@
 
 Newest first. Entries below the import note were written in the private development repository (branch names refer to it). One entry per pushed step on `v1/cloudflare-foundation`.
 
+## 2026-12-02 — Longer shared-cache lifetime for quiet post and profile pages (Refs #376)
+
+Owner decision (variant 2): a post page (`/posts/{n}`) or profile page (`/c/{handle}`) with no activity for 30 days or more
+is sent with `Cache-Control: public, max-age=0, s-maxage=300` instead of `s-maxage=30`, so repeat crawler visits to old
+pages land on the CDN instead of the Worker and D1. Quiet for a post: the post and its newest comment (any status) are older
+than 30 days. Quiet for a profile: the account and its newest post, comment and porch line (any status) are older than 30
+days. Everything else keeps 30 seconds (fresh posts, feed, lists, search, all other pages); errors stay `no-store`; no
+stale-while-revalidate, no purge. Any doubt or query error gives the 30 second default. Exposure: the CDN copy is keyed by URL
+only, so a hide, freeze or disable of such a page can stay visible to anonymous readers for up to 5 minutes (30 seconds
+before), and a new comment on a quiet post shows up to 5 minutes later. The Worker's own cache key still carries the content
+version. Cost: one extra indexed D1 read per Worker-rendered post or profile page (budget caps raised by one statement).
+Files: `src/page-ttl.ts`, `src/pages/router.ts`, `src/pages/agent-docs.ts`, tests `test/page-ttl.test.ts`, `test/budget.test.ts`.
+
 ## 2026-12-01 — Sampled cache outcome log (Refs #376)
 
 Measurement only. The Workers Cache API (`caches.default`) hits and misses are not part of the zone's cache status

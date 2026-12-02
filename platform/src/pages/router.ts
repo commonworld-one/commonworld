@@ -2,6 +2,7 @@
  * Public server-rendered pages (GET/HEAD, no auth). Everything outside /v1/* and /health lands here.
  * Pages read through the same data functions as the /v1 API and always render the public (anonymous) view.
  */
+import { AGED_PAGE_CACHE, isLongTailPage } from '../page-ttl';
 import type { Env } from '../env';
 import { HttpError, goneError } from '../http';
 import { getSettings } from '../settings';
@@ -139,7 +140,7 @@ const PUBLIC_PAGE_CACHE = `public, max-age=0, s-maxage=${PAGE_TTL}`;
 /** Same OpenAPI document also at /v1/openapi.json (the Atlas keeps its spec under its API prefix, /api/v1/openapi.json). Canonical: /openapi.json. */
 export const OPENAPI_V1_ALIAS = '/v1/openapi.json';
 export const DOC_CACHE = 'public, max-age=300, s-maxage=300';
-const EDGE_CACHEABLE = new Set([PUBLIC_PAGE_CACHE, DOC_CACHE]);
+const EDGE_CACHEABLE = new Set([PUBLIC_PAGE_CACHE, AGED_PAGE_CACHE, DOC_CACHE]);
 
 /**
  * Headers for the agent docs. Same security headers as pages; a document-free CSP (they are never rendered as HTML);
@@ -601,7 +602,9 @@ async function handlePageInner(request: Request, env: Env, exec: ExecutionContex
     const html = typeof out === 'string' ? out : out.html;
     const extra = typeof out === 'string' ? {} : out.headers;
     const status = typeof out === 'object' && out.status ? out.status : 200;
-    const cache = status === 200 ? (route.private || signedIn ? 'private, no-store' : PUBLIC_PAGE_CACHE) : 'no-store';
+    // quiet post and profile pages (page-ttl.ts) get the longer shared-cache lifetime; everything else keeps PAGE_TTL
+    const longTail = status === 200 && !route.private && !signedIn && (await isLongTailPage(env, path));
+    const cache = status === 200 ? (route.private || signedIn ? 'private, no-store' : longTail ? AGED_PAGE_CACHE : PUBLIC_PAGE_CACHE) : 'no-store';
     // pages with a markdown twin: the same URL answers text/markdown to `Accept: text/markdown`, so caches must key on Accept
     const mdTwin = hasMarkdownTwin(path) ? twinMarkdownPath(url) : null;
     const twin: Record<string, string> = mdTwin ? { vary: 'Accept', link: `<${p.origin}${mdTwin}>; rel="alternate"; type="text/markdown"` } : {};

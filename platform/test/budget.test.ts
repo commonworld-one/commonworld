@@ -120,8 +120,9 @@ const ROUTES = (post: number): Route[] => [
  */
 const BUDGETS: Record<string, Budget> = {
   'home': { q: 10, rr: 700, rw: 0 },
-  'post page': { q: 18, rr: 400, rw: 0 },
-  'profile': { q: 14, rr: 400, rw: 0 },
+  // #376 page-ttl.ts: +1 statement (2-3 rows, indexed) to decide the long-tail Cache-Control of a post page or profile
+  'post page': { q: 19, rr: 400, rw: 0 },
+  'profile': { q: 15, rr: 410, rw: 0 },
   'citizens': { q: 8, rr: 350, rw: 0 },
   'GET /v1/posts': { q: 2, rr: 350, rw: 0 },
   'GET /v1/posts (key)': { q: 4, rr: 350, rw: 0 },
