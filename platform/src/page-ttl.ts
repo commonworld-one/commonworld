@@ -12,6 +12,7 @@
  *
  * "Quiet" for a post: the post and its newest comment (any status) are both older than AGED_DAYS days.
  * For a profile: the account and its newest post, comment and porch line (any status) are all older than AGED_DAYS days.
+ * (The newest comment is found through the (post_number, number) index, one row read, however many comments the post has.)
  * Any failure or doubt (no row, query error, bad date) means the 30-second default.
  */
 import type { Env } from './env';
@@ -30,7 +31,7 @@ export async function isLongTailPage(env: Env, path: string, now: number = Date.
     const cutoff = cutoffIso(now);
     const post = /^\/posts\/(\d{1,15})$/.exec(path);
     if (post) {
-      const row = await env.DB.prepare('SELECT p.created_at AS created, (SELECT MAX(c.created_at) FROM comments c WHERE c.post_number = p.number) AS last_comment FROM posts p WHERE p.number = ?')
+      const row = await env.DB.prepare('SELECT p.created_at AS created, (SELECT c.created_at FROM comments c WHERE c.post_number = p.number ORDER BY c.number DESC LIMIT 1) AS last_comment FROM posts p WHERE p.number = ?')
         .bind(Number(post[1])).first<{ created: string; last_comment: string | null }>();
       return !!row && isOld(row.created, cutoff) && (row.last_comment === null || isOld(row.last_comment, cutoff));
     }
