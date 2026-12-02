@@ -14,10 +14,11 @@ ts = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ts)
 
 HOST = {'byCache': [
-    {'count': 10, 'dimensions': {'cacheStatus': 'hit', 'edgeResponseStatus': 200}},
-    {'count': 5, 'dimensions': {'cacheStatus': 'miss', 'edgeResponseStatus': 200}},
-    {'count': 7, 'dimensions': {'cacheStatus': 'dynamic', 'edgeResponseStatus': 404}},
-    {'count': 3, 'dimensions': {'cacheStatus': 'dynamic', 'edgeResponseStatus': 503}}],
+    {'count': 10, 'dimensions': {'cacheStatus': 'hit', 'edgeResponseStatus': 200, 'requestSource': 'eyeball'}},
+    {'count': 5, 'dimensions': {'cacheStatus': 'miss', 'edgeResponseStatus': 200, 'requestSource': 'eyeball'}},
+    {'count': 7, 'dimensions': {'cacheStatus': 'dynamic', 'edgeResponseStatus': 404, 'requestSource': 'eyeball'}},
+    {'count': 3, 'dimensions': {'cacheStatus': 'dynamic', 'edgeResponseStatus': 503, 'requestSource': 'eyeball'}},
+    {'count': 40, 'dimensions': {'cacheStatus': 'none', 'edgeResponseStatus': 502, 'requestSource': 'edgeWorkerFetch'}}],
     'byAgent': [{'count': 9, 'dimensions': {'userAgent': 'A' * 300}}, {'count': 4, 'dimensions': {'userAgent': 'bot/1'}}]}
 DAY = {'httpRequests1dGroups': [{'sum': {'requests': 100, 'cachedRequests': 20, 'bytes': 1, 'cachedBytes': 0, 'threats': 0}, 'uniq': {'uniques': 40}}]}
 
@@ -50,6 +51,7 @@ class Snapshot(unittest.TestCase):
         self.assertEqual(out['host_requests'], 25)
         self.assertEqual(out['host_by_cache_status'], {'dynamic': 10, 'hit': 10, 'miss': 5})
         self.assertEqual(out['host_by_status_class'], {'2xx': 15, '4xx': 7, '5xx': 3})
+        self.assertEqual(out['host_by_request_source']['edgeWorkerFetch'], {'requests': 40, '5xx': 40})
         self.assertEqual(len(out['host_top_user_agents'][0]['user_agent']), 200)
         self.assertEqual(out['zone_day']['requests'], 100)
         self.assertEqual(out['zone_day']['uniques'], 40)

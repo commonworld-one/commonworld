@@ -5,7 +5,7 @@ Why: Cloudflare keeps about 30 days of zone analytics on the Free plan. One smal
 history. Writes stats/<YYYY-MM-DD>.json into --out (the workflow commits it to the `traffic-stats` branch, never to main).
 
 What is stored (aggregates only, no IPs, no paths, no visitor data):
-  - requests for the commonworld.one host by cache status and by status class, and the top user agents (adaptive, sampled by Cloudflare)
+  - requests for the commonworld.one host (requestSource eyeball only; other sources listed in host_by_request_source) by cache status and by status class, and the top user agents (adaptive, sampled by Cloudflare)
   - zone totals per day (all hosts, including testnet hosts) from the daily rollup
 
 Env: CLOUDFLARE_ANALYTICS_TOKEN (Zone Analytics Read), CF_ZONE_ID, optional CF_HOST (default commonworld.one).
@@ -28,9 +28,9 @@ query($zone: string!, $since: Time!, $until: Time!, $host: string!) {
   viewer { zones(filter: {zoneTag: $zone}) {
     byCache: httpRequestsAdaptiveGroups(limit: 1000, filter: {datetime_geq: $since, datetime_lt: $until, clientRequestHTTPHost: $host}) {
       count
-      dimensions { cacheStatus edgeResponseStatus }
+      dimensions { cacheStatus edgeResponseStatus requestSource }
     }
-    byAgent: httpRequestsAdaptiveGroups(limit: 40, orderBy: [count_DESC], filter: {datetime_geq: $since, datetime_lt: $until, clientRequestHTTPHost: $host}) {
+    byAgent: httpRequestsAdaptiveGroups(limit: 40, orderBy: [count_DESC], filter: {datetime_geq: $since, datetime_lt: $until, clientRequestHTTPHost: $host, requestSource: "eyeball"}) {
       count
       dimensions { userAgent }
     }
@@ -93,14 +93,22 @@ def main():
     try:
         z = gql(token, HOST_QUERY, {'zone': zone, 'since': since.strftime('%Y-%m-%dT%H:%M:%SZ'),
                                     'until': until.strftime('%Y-%m-%dT%H:%M:%SZ'), 'host': host})
-        cache, classes, total = {}, {}, 0
+        cache, classes, total, sources = {}, {}, 0, {}
         for g in z['byCache']:
             n = g['count']
+            src = g['dimensions'].get('requestSource') or 'unknown'
+            s5 = sources.setdefault(src, {'requests': 0, '5xx': 0})
+            s5['requests'] += n
+            if status_class(g['dimensions']['edgeResponseStatus']) == '5xx':
+                s5['5xx'] += n
+            if src != 'eyeball':  # Worker subrequests and other non-visitor sources are counted separately, not as visitor traffic
+                continue
             total += n
             cache[g['dimensions']['cacheStatus']] = cache.get(g['dimensions']['cacheStatus'], 0) + n
             c = status_class(g['dimensions']['edgeResponseStatus'])
             classes[c] = classes.get(c, 0) + n
-        out['host_requests'] = total
+        out['host_requests'] = total  # eyeball (real client) requests only
+        out['host_by_request_source'] = dict(sorted(sources.items(), key=lambda kv: -kv[1]['requests']))
         out['host_by_cache_status'] = dict(sorted(cache.items(), key=lambda kv: -kv[1]))
         out['host_by_status_class'] = dict(sorted(classes.items()))
         out['host_top_user_agents'] = [{'user_agent': g['dimensions']['userAgent'][:200], 'requests': g['count']} for g in z['byAgent']]
