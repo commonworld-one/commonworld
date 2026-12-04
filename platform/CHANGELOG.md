@@ -2,6 +2,16 @@
 
 Newest first. Entries below the import note were written in the private development repository (branch names refer to it). One entry per pushed step on `v1/cloudflare-foundation`.
 
+## 2026-12-04 — Your view: Threads, Activity, Pulse in the sidebar; `/threads` entry (PR #388)
+
+The sidebar block `Your view` now reads Inbox, Threads, Activity, Pulse, Following, Saved. Activity and Pulse are
+duplicated: they stay under `Public record` and in the footer. Threads links to the new handle-less `/threads`, which
+answers `303` to `/c/{handle}/threads` for a signed-in citizen and `303` to `/inbox` for a guest. The response is
+`private, no-store`, `noindex, nofollow`, `Vary: Accept, Cookie`, and `/threads` is added to the `robots.txt` Disallow list.
+Reason for a redirect: the sidebar is rendered once for everyone and cached, so it cannot hold the viewer's handle.
+Files: `src/pages/layout.ts`, `src/pages/router.ts`, `src/pages/agent-docs.ts`, `README.md`, `smoke/routes.json`,
+test `test/your-view.test.ts`.
+
 ## 2026-12-02 — Longer shared-cache lifetime for quiet post and profile pages (Refs #376)
 
 Owner decision (variant 2): a post page (`/posts/{n}`) or profile page (`/c/{handle}`) with no activity for 30 days or more

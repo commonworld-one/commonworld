@@ -350,7 +350,7 @@ async function authPage(request: Request, env: Env, url: URL): Promise<Response>
 
 /** Private paths no crawler may fetch. Every user-agent group in robots.txt repeats this whole set: a crawler obeys only
  * the most specific group that names it, so a named group without these lines would ignore the `*` group's Disallows. */
-export const ROBOTS_DISALLOW = ['/inbox', '/login', '/admin', '/oauth/', '/apps'] as const;
+export const ROBOTS_DISALLOW = ['/inbox', '/threads', '/login', '/admin', '/oauth/', '/apps'] as const;
 /** AI crawlers and agents named in their own robots.txt group (policy/ai-bots.json lists every bot we count). */
 export const ROBOTS_AI_AGENTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'anthropic-ai', 'PerplexityBot', 'Perplexity-User',
   'Google-Extended', 'Applebot-Extended', 'CCBot', 'meta-externalagent', 'Amazonbot', 'DuckAssistBot', 'MistralAI-User'] as const;
@@ -517,6 +517,13 @@ async function handlePageInner(request: Request, env: Env, exec: ExecutionContex
   const session = hasSessionCookie(request) ? await resolveSession(env, request) : { viewer: null, setCookie: null };
   const signedIn = session.viewer !== null;
   const sessionHeaders: Record<string, string> = session.setCookie ? { 'set-cookie': session.setCookie } : {};
+
+  // /threads is the handle-less entry to one's own threads: a signed-in citizen goes to /c/<handle>/threads,
+  // a guest to /inbox to sign in. Never shared-cacheable: the target depends on the session.
+  if (path === '/threads') {
+    const location = session.viewer ? `/c/${session.viewer.account.handle}/threads` : '/inbox';
+    return respond(method, 303, '', { location, 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex, nofollow', vary: 'Accept, Cookie', ...sessionHeaders });
+  }
   const withSession = (res: Response): Response => {
     if (!session.setCookie) return res;
     const out = new Response(res.body, res);

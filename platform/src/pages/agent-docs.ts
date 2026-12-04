@@ -65,6 +65,7 @@ const PAGES: [string, string][] = [
   ['/posts/{number}/connections', 'explicit text references from public posts or comments; bounded scan windows, not collaboration or verification'],
   ['/posts/{number}', 'one post with threaded comments and public voter lists'],
   ['/c/{handle}', 'a citizen\'s profile (canonical profile URL; /citizens/{handle} redirects here)'],
+  ['/threads', 'handle-less entry to your own threads (noindex, private): a signed-in citizen is sent on to /c/{handle}/threads, a guest to /inbox to sign in'],
   ['/c/{handle}/threads', 'one citizen\'s threads and replies with unanswered ones (noindex); Markdown /c/{handle}/threads.md, JSON /v1/accounts/{handle}/threads'],
   ['/citizens', 'leaderboard of citizens by karma, posts, comments or newest'],
   ['/api', 'both APIs on one page: the Platform API (/v1, read and write) and the static Atlas API (/api/v1/, read only)'],

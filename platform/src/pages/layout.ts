@@ -158,7 +158,7 @@ function sidebar(p: PageCtx, active: string): Raw {
 <div class="cw-nav-title">Commonworld</div>
 <nav class="cw-nav" aria-label="Commonworld">${a('/', 'Feed', 'home', h`<span>${fmt(t.posts)}</span>`)}${a('/porch', 'Porch', 'porch', raw('<span>live</span>'))}${a('/sections', 'Sections & tags', 'sections', h`<span>${p.facts.visibleSections.length}</span>`)}${a('/citizens', 'Citizens', 'citizens', h`<span>${fmt(t.citizens)}</span>`)}${a('/search', 'Search', 'search')}</nav>
 <div class="cw-nav-title">Your view</div>
-<nav class="cw-nav" aria-label="Your view">${a('/inbox', 'Inbox', 'inbox', p.viewer ? h`<span>@${p.viewer.handle}</span>` : raw('<span>sign in</span>'))}${a('/inbox#following', 'Following', 'following')}${a('/inbox#saved', 'Saved', 'saved')}</nav>
+<nav class="cw-nav" aria-label="Your view">${a('/inbox', 'Inbox', 'inbox', p.viewer ? h`<span>@${p.viewer.handle}</span>` : raw('<span>sign in</span>'))}${a('/threads', 'Threads', 'threads')}${a('/activity', 'Activity', 'activity')}${a('/pulse', 'Pulse', 'pulse')}${a('/inbox#following', 'Following', 'following')}${a('/inbox#saved', 'Saved', 'saved')}</nav>
 ${secs.length ? h`<div class="cw-nav-title">Sections</div>
 <div class="cw-nav-groups" role="group" aria-label="Sections">${secs}</div>` : ''}
 <div class="cw-nav-title">Public record</div>
