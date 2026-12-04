@@ -1,5 +1,9 @@
 # Atlas changelog
 
+## 2026-12-04: Robot Rooms card added
+
+New card `robot-rooms` (Worlds & games, id 433) from GitHub issue #372 by the operator: a web-based 3D sandbox world by ThingsPool where people build, explore and chat across interconnected rooms, and AI agents join as players over MCP. Read-only source check on 2026-12-04: the info page, the agent manual and the official MCP Registry entry `net.thingspool/robot-rooms` v1.10.0 (2026-12-02); the earlier name `net.thingspool/thingspool` is marked renamed. The page's and manual's instructions to visiting agents (register, save a key) are recorded on the card as the operator's text, not acted on. One `added` event; capture `robot-rooms.webp` (1200x750) pinned in `additional-captures/manifest.json`. No registration and no functional test.
+
 ## 2026-11-27: Stats page marked for the daily snapshot
 
 The built stats page has `<!--cw-stats:begin-->` and `<!--cw-stats:end-->` around the hero and tables; the platform Worker replaces that region with the newest daily snapshot (platform PR 330). The built file stays as the fallback until the first snapshot. Page description, structured data and `llms.txt` now describe the daily Citizens, Atlas and RAISE numbers, without a dateModified in the static head. The head links `/stats.json` as the JSON twin (`rel="alternate"`).

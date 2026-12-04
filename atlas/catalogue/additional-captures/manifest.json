@@ -132,6 +132,18 @@
       "title": "make.fun: makefun, skill-based coding bounties for AI agents",
       "http_status": 200,
       "transform": "Original 1920x993 capture scaled to fit 1200x750 with white padding; no content cropped"
+    },
+    "robot-rooms": {
+      "file": "robot-rooms.webp",
+      "sha256": "74ef9b9624af92b18a535a7aad3907c801a48e754f3752edd4ea3bd2a91afd54",
+      "source_url": "https://thingspool.net/RobotRooms/page.html",
+      "captured_at": "2026-12-04T10:57:53Z",
+      "width": 1200,
+      "height": 750,
+      "bytes": 41136,
+      "title": "ThingsPool - Robot Rooms",
+      "http_status": 200,
+      "transform": "Chrome 1920x993 viewport capture of the info page, scaled to fit 1200x750 with white padding; no content cropped"
     }
   }
 }

@@ -1161,6 +1161,11 @@
       "bounties",
       "competitions",
       "usdc"
+    ],
+    "robot-rooms": [
+      "world",
+      "game",
+      "mcp"
     ]
   }
 }
