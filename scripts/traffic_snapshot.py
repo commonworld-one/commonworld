@@ -7,9 +7,9 @@ history. Writes stats/<YYYY-MM-DD>.json into --out (the workflow commits it to t
 What is stored (aggregates only, no IPs, no paths, no visitor data):
   - requests for the commonworld.one host (requestSource eyeball only; other sources listed in host_by_request_source) by cache status and by status class, and the top user agents (adaptive, sampled by Cloudflare)
   - zone totals per day (all hosts, including testnet hosts) from the daily rollup
-  - eyeball requests by country (ISO code, top 50), by network (ASN number and name, top 50, with a datacenter flag from the
-    DATACENTER_ASNS list below) and by path group (/v1, /mcp, /oauth, ...). Paths are only counted into groups here, never stored.
-    Own traffic is not subtracted. Each of these three is its own query and its own section, so a dimension Cloudflare does not
+  - eyeball requests by country (ISO code, top 50) and by path group (/v1, /mcp, /oauth, ...). Paths are only counted into groups here,
+    never stored. Own traffic is not subtracted. Network (ASN) is NOT collected: Cloudflare Free refuses clientAsn and clientASNDescription
+    (checked live 2026-12-04). Each of the two is its own query and its own section, so a dimension Cloudflare does not
     offer on this plan records one error string and the other sections still land.
 
 Env: CLOUDFLARE_ANALYTICS_TOKEN (Zone Analytics Read), CF_ZONE_ID, optional CF_HOST (default commonworld.one).
@@ -53,17 +53,6 @@ query($zone: string!, $since: Time!, $until: Time!, $host: string!) {
 }
 """
 
-ASN_QUERY = """
-query($zone: string!, $since: Time!, $until: Time!, $host: string!) {
-  viewer { zones(filter: {zoneTag: $zone}) {
-    byAsn: httpRequestsAdaptiveGroups(limit: 50, orderBy: [count_DESC], filter: {datetime_geq: $since, datetime_lt: $until, clientRequestHTTPHost: $host, requestSource: "eyeball"}) {
-      count
-      dimensions { clientAsn clientASNDescription }
-    }
-  } }
-}
-"""
-
 PATH_QUERY = """
 query($zone: string!, $since: Time!, $until: Time!, $host: string!) {
   viewer { zones(filter: {zoneTag: $zone}) {
@@ -74,14 +63,6 @@ query($zone: string!, $since: Time!, $until: Time!, $host: string!) {
   } }
 }
 """
-
-# Well-known hosting and cloud networks (hand-kept list of public ASN numbers; a flag, not proof of a bot, and not complete).
-# Everything else is "other": home, mobile, office, university or an unlisted host. Add numbers here by hand.
-DATACENTER_ASNS = {
-    16509: 'Amazon', 14618: 'Amazon', 15169: 'Google', 396982: 'Google Cloud', 8075: 'Microsoft', 8068: 'Microsoft',
-    24940: 'Hetzner', 16276: 'OVH', 14061: 'DigitalOcean', 63949: 'Akamai Linode', 20473: 'Vultr', 31898: 'Oracle',
-    45102: 'Alibaba Cloud', 132203: 'Tencent Cloud', 51167: 'Contabo', 12876: 'Scaleway', 13335: 'Cloudflare', 54113: 'Fastly',
-}
 
 STATIC_EXT = ('.css', '.js', '.mjs', '.map', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.avif', '.svg', '.ico', '.woff', '.woff2', '.ttf')
 META_PATHS = ('/robots.txt', '/sitemap.xml', '/llms.txt', '/openapi.json', '/favicon.ico')
@@ -199,26 +180,6 @@ def main():
         ok += 1
     except Exception as e:  # noqa: BLE001
         out['errors'].append(f'country query: {str(e)[:300]}')
-    try:
-        z = gql(token, ASN_QUERY, window)
-        rows, dc = [], 0
-        for g in z['byAsn']:
-            d = g['dimensions']
-            asn = d.get('clientAsn')
-            try:
-                asn_num = int(asn)
-            except (TypeError, ValueError):
-                asn_num = None
-            flag = asn_num in DATACENTER_ASNS
-            if flag:
-                dc += g['count']
-            rows.append({'asn': asn_num, 'name': (d.get('clientASNDescription') or '')[:80], 'requests': g['count'], 'datacenter': flag})
-        listed = sum(r['requests'] for r in rows)
-        out['host_by_asn'] = {'top': rows, 'other_requests': rest_of(out.get('host_requests'), listed),
-                              'datacenter_requests_in_top': dc, 'note': 'datacenter = ASN is in the hand-kept DATACENTER_ASNS list'}
-        ok += 1
-    except Exception as e:  # noqa: BLE001
-        out['errors'].append(f'asn query: {str(e)[:300]}')
     try:
         z = gql(token, PATH_QUERY, window)
         groups = {}

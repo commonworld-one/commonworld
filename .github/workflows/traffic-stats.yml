@@ -1,7 +1,7 @@
 name: Traffic stats snapshot
 # Once a day, reads yesterday's request numbers of commonworld.one from the Cloudflare GraphQL Analytics API and keeps them as
 # stats/<date>.json on the data branch `traffic-stats` (never on main). Cloudflare keeps only about 30 days of zone analytics on
-# the Free plan; this keeps the history. Aggregates only: counts by cache status, status class, user agent, country, network (ASN) and path group. No IPs, no paths.
+# the Free plan; this keeps the history. Aggregates only: counts by cache status, status class, user agent, country and path group. No IPs, no paths.
 # Token: repository secret CLOUDFLARE_ANALYTICS_TOKEN (Zone Analytics Read on commonworld.one only, read-only). It is handed
 # to one step that runs scripts/traffic_snapshot.py of main. The workflow starts only on schedule or by hand from main.
 on:
