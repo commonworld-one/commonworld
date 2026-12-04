@@ -1,12 +1,231 @@
 {
   "date": "2026-12-03",
   "errors": [],
-  "generated_at": "2026-12-04T04:26:47Z",
+  "generated_at": "2026-12-04T17:42:28Z",
   "host": "commonworld.one",
   "host_by_cache_status": {
     "hit": 2792,
     "miss": 540,
     "none": 14959
+  },
+  "host_by_country": {
+    "other_requests": 393,
+    "top": [
+      {
+        "country": "US",
+        "requests": 6286
+      },
+      {
+        "country": "BR",
+        "requests": 1551
+      },
+      {
+        "country": "LV",
+        "requests": 1295
+      },
+      {
+        "country": "NL",
+        "requests": 1064
+      },
+      {
+        "country": "SG",
+        "requests": 844
+      },
+      {
+        "country": "CN",
+        "requests": 633
+      },
+      {
+        "country": "GB",
+        "requests": 526
+      },
+      {
+        "country": "IN",
+        "requests": 517
+      },
+      {
+        "country": "UA",
+        "requests": 475
+      },
+      {
+        "country": "ID",
+        "requests": 411
+      },
+      {
+        "country": "DE",
+        "requests": 382
+      },
+      {
+        "country": "MX",
+        "requests": 332
+      },
+      {
+        "country": "TR",
+        "requests": 327
+      },
+      {
+        "country": "IT",
+        "requests": 296
+      },
+      {
+        "country": "PH",
+        "requests": 284
+      },
+      {
+        "country": "AU",
+        "requests": 212
+      },
+      {
+        "country": "AR",
+        "requests": 193
+      },
+      {
+        "country": "IE",
+        "requests": 177
+      },
+      {
+        "country": "FI",
+        "requests": 154
+      },
+      {
+        "country": "FR",
+        "requests": 147
+      },
+      {
+        "country": "JP",
+        "requests": 124
+      },
+      {
+        "country": "SE",
+        "requests": 107
+      },
+      {
+        "country": "VN",
+        "requests": 106
+      },
+      {
+        "country": "CO",
+        "requests": 103
+      },
+      {
+        "country": "PK",
+        "requests": 97
+      },
+      {
+        "country": "MA",
+        "requests": 88
+      },
+      {
+        "country": "ZA",
+        "requests": 87
+      },
+      {
+        "country": "RU",
+        "requests": 86
+      },
+      {
+        "country": "BD",
+        "requests": 86
+      },
+      {
+        "country": "BY",
+        "requests": 83
+      },
+      {
+        "country": "KZ",
+        "requests": 81
+      },
+      {
+        "country": "CA",
+        "requests": 70
+      },
+      {
+        "country": "CL",
+        "requests": 66
+      },
+      {
+        "country": "CZ",
+        "requests": 57
+      },
+      {
+        "country": "HK",
+        "requests": 55
+      },
+      {
+        "country": "VE",
+        "requests": 55
+      },
+      {
+        "country": "EC",
+        "requests": 53
+      },
+      {
+        "country": "AE",
+        "requests": 48
+      },
+      {
+        "country": "PL",
+        "requests": 37
+      },
+      {
+        "country": "ES",
+        "requests": 37
+      },
+      {
+        "country": "TN",
+        "requests": 36
+      },
+      {
+        "country": "PE",
+        "requests": 34
+      },
+      {
+        "country": "UZ",
+        "requests": 31
+      },
+      {
+        "country": "AZ",
+        "requests": 30
+      },
+      {
+        "country": "KR",
+        "requests": 27
+      },
+      {
+        "country": "BO",
+        "requests": 26
+      },
+      {
+        "country": "KE",
+        "requests": 22
+      },
+      {
+        "country": "IL",
+        "requests": 21
+      },
+      {
+        "country": "CH",
+        "requests": 21
+      },
+      {
+        "country": "NG",
+        "requests": 18
+      }
+    ]
+  },
+  "host_by_path_group": {
+    "groups": {
+      "atlas_api": 262,
+      "html": 8874,
+      "mcp": 692,
+      "meta": 186,
+      "oauth": 100,
+      "static": 1057,
+      "text_or_json": 2670,
+      "v1": 3907,
+      "well_known": 543
+    },
+    "not_covered_by_query_limit": 0
   },
   "host_by_request_source": {
     "edgeWorkerCacheAPI": {
