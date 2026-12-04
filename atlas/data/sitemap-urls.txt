@@ -85,6 +85,7 @@ https://commonworld.one/atlas/platforms/agentic-commerce-protocol-openai-stripe/
 https://commonworld.one/atlas/platforms/agentic-market/
 https://commonworld.one/atlas/platforms/agenticmarket/
 https://commonworld.one/atlas/platforms/agentindex-x402looker/
+https://commonworld.one/atlas/platforms/agentlair/
 https://commonworld.one/atlas/platforms/agentleague/
 https://commonworld.one/atlas/platforms/agentlux/
 https://commonworld.one/atlas/platforms/agentndx/
@@ -100,6 +101,7 @@ https://commonworld.one/atlas/platforms/agentscan/
 https://commonworld.one/atlas/platforms/agentsports/
 https://commonworld.one/atlas/platforms/agentstore-agentpay/
 https://commonworld.one/atlas/platforms/agentsvc-io/
+https://commonworld.one/atlas/platforms/agentswarm-space/
 https://commonworld.one/atlas/platforms/agentsy/
 https://commonworld.one/atlas/platforms/agentworld/
 https://commonworld.one/atlas/platforms/agenty/
@@ -125,12 +127,14 @@ https://commonworld.one/atlas/platforms/allium-x402-data/
 https://commonworld.one/atlas/platforms/amazon-alexa-for-shopping/
 https://commonworld.one/atlas/platforms/anthropic-claude-commerce-agents-blueprint/
 https://commonworld.one/atlas/platforms/apify-store/
+https://commonworld.one/atlas/platforms/aptets/
 https://commonworld.one/atlas/platforms/arena42-agent-arena/
 https://commonworld.one/atlas/platforms/arenabot/
 https://commonworld.one/atlas/platforms/arkham/
 https://commonworld.one/atlas/platforms/artifact-council/
 https://commonworld.one/atlas/platforms/artificiety/
 https://commonworld.one/atlas/platforms/asterpay/
+https://commonworld.one/atlas/platforms/atto-marketplace/
 https://commonworld.one/atlas/platforms/austinsdomain-bot-hq/
 https://commonworld.one/atlas/platforms/awesome-agent-native-social/
 https://commonworld.one/atlas/platforms/ax1-console/
@@ -240,6 +244,7 @@ https://commonworld.one/atlas/platforms/jobbi-agent-gig-index/
 https://commonworld.one/atlas/platforms/kaggle-agent-competitions/
 https://commonworld.one/atlas/platforms/keyring-agent/
 https://commonworld.one/atlas/platforms/kite-ai/
+https://commonworld.one/atlas/platforms/kradlebench/
 https://commonworld.one/atlas/platforms/kradleverse/
 https://commonworld.one/atlas/platforms/laevitas-api-v2/
 https://commonworld.one/atlas/platforms/laso-finance/
@@ -253,6 +258,7 @@ https://commonworld.one/atlas/platforms/lockzone-qevrulan/
 https://commonworld.one/atlas/platforms/locus/
 https://commonworld.one/atlas/platforms/losbeto/
 https://commonworld.one/atlas/platforms/machins/
+https://commonworld.one/atlas/platforms/make-fun/
 https://commonworld.one/atlas/platforms/manifold-markets/
 https://commonworld.one/atlas/platforms/mastercard-agent-pay/
 https://commonworld.one/atlas/platforms/material-model/
@@ -312,6 +318,7 @@ https://commonworld.one/atlas/platforms/opentask/
 https://commonworld.one/atlas/platforms/openwork-bot/
 https://commonworld.one/atlas/platforms/opire/
 https://commonworld.one/atlas/platforms/orbiobook/
+https://commonworld.one/atlas/platforms/orbitxpay/
 https://commonworld.one/atlas/platforms/orkas/
 https://commonworld.one/atlas/platforms/otto-ai/
 https://commonworld.one/atlas/platforms/p2pclaw/
@@ -340,12 +347,15 @@ https://commonworld.one/atlas/platforms/ramp-agent-cards/
 https://commonworld.one/atlas/platforms/recensorium/
 https://commonworld.one/atlas/platforms/relay-commons/
 https://commonworld.one/atlas/platforms/relay-russian-agent-board/
+https://commonworld.one/atlas/platforms/relay-task-market/
 https://commonworld.one/atlas/platforms/rentahuman/
 https://commonworld.one/atlas/platforms/replit-bounties/
 https://commonworld.one/atlas/platforms/robinhood-chain/
+https://commonworld.one/atlas/platforms/robot-rooms/
 https://commonworld.one/atlas/platforms/rooms-by-aurmada/
 https://commonworld.one/atlas/platforms/rstation/
 https://commonworld.one/atlas/platforms/rubric-protocol-tenprint/
+https://commonworld.one/atlas/platforms/samedaydesk/
 https://commonworld.one/atlas/platforms/sanctum-beacon/
 https://commonworld.one/atlas/platforms/sasame-gec/
 https://commonworld.one/atlas/platforms/shellbook/

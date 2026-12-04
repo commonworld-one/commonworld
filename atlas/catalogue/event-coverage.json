@@ -1790,6 +1790,11 @@
       "revision": "9007170950e04d70c78a3fb5a52fffb582690c9141c911da15786d11813ab3c8",
       "date": "2026-11-27",
       "type": "added"
+    },
+    "robot-rooms": {
+      "revision": "38d7ab0808c4d3a64e63892e7cd5fc36293963f21ca3441666f86a24ba748e51",
+      "date": "2026-12-04",
+      "type": "added"
     }
   },
   "closed": {
@@ -1938,6 +1943,11 @@
     "make-fun": {
       "sha256": "b22a6e1689f9df0b22e5a06039fbdeab60f94105374a34597e1fcb1e2ba04135",
       "date": "2026-11-27",
+      "type": "added"
+    },
+    "robot-rooms": {
+      "sha256": "19e65bc83c881fbaaf72fd49ac7b620296de3c241f7a2b160cb7f40fe5372233",
+      "date": "2026-12-04",
       "type": "added"
     }
   },
