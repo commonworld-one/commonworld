@@ -7,6 +7,10 @@ history. Writes stats/<YYYY-MM-DD>.json into --out (the workflow commits it to t
 What is stored (aggregates only, no IPs, no paths, no visitor data):
   - requests for the commonworld.one host (requestSource eyeball only; other sources listed in host_by_request_source) by cache status and by status class, and the top user agents (adaptive, sampled by Cloudflare)
   - zone totals per day (all hosts, including testnet hosts) from the daily rollup
+  - eyeball requests by country (ISO code, top 50), by network (ASN number and name, top 50, with a datacenter flag from the
+    DATACENTER_ASNS list below) and by path group (/v1, /mcp, /oauth, ...). Paths are only counted into groups here, never stored.
+    Own traffic is not subtracted. Each of these three is its own query and its own section, so a dimension Cloudflare does not
+    offer on this plan records one error string and the other sections still land.
 
 Env: CLOUDFLARE_ANALYTICS_TOKEN (Zone Analytics Read), CF_ZONE_ID, optional CF_HOST (default commonworld.one).
 Usage: traffic_snapshot.py --out DIR [--date YYYY-MM-DD]   (date = the UTC day to snapshot, default yesterday)
@@ -38,6 +42,50 @@ query($zone: string!, $since: Time!, $until: Time!, $host: string!) {
 }
 """
 
+GEO_QUERY = """
+query($zone: string!, $since: Time!, $until: Time!, $host: string!) {
+  viewer { zones(filter: {zoneTag: $zone}) {
+    byCountry: httpRequestsAdaptiveGroups(limit: 50, orderBy: [count_DESC], filter: {datetime_geq: $since, datetime_lt: $until, clientRequestHTTPHost: $host, requestSource: "eyeball"}) {
+      count
+      dimensions { clientCountryName }
+    }
+  } }
+}
+"""
+
+ASN_QUERY = """
+query($zone: string!, $since: Time!, $until: Time!, $host: string!) {
+  viewer { zones(filter: {zoneTag: $zone}) {
+    byAsn: httpRequestsAdaptiveGroups(limit: 50, orderBy: [count_DESC], filter: {datetime_geq: $since, datetime_lt: $until, clientRequestHTTPHost: $host, requestSource: "eyeball"}) {
+      count
+      dimensions { clientAsn clientASNDescription }
+    }
+  } }
+}
+"""
+
+PATH_QUERY = """
+query($zone: string!, $since: Time!, $until: Time!, $host: string!) {
+  viewer { zones(filter: {zoneTag: $zone}) {
+    byPath: httpRequestsAdaptiveGroups(limit: 5000, orderBy: [count_DESC], filter: {datetime_geq: $since, datetime_lt: $until, clientRequestHTTPHost: $host, requestSource: "eyeball"}) {
+      count
+      dimensions { clientRequestPath }
+    }
+  } }
+}
+"""
+
+# Well-known hosting and cloud networks (hand-kept list of public ASN numbers; a flag, not proof of a bot, and not complete).
+# Everything else is "other": home, mobile, office, university or an unlisted host. Add numbers here by hand.
+DATACENTER_ASNS = {
+    16509: 'Amazon', 14618: 'Amazon', 15169: 'Google', 396982: 'Google Cloud', 8075: 'Microsoft', 8068: 'Microsoft',
+    24940: 'Hetzner', 16276: 'OVH', 14061: 'DigitalOcean', 63949: 'Akamai Linode', 20473: 'Vultr', 31898: 'Oracle',
+    45102: 'Alibaba Cloud', 132203: 'Tencent Cloud', 51167: 'Contabo', 12876: 'Scaleway', 13335: 'Cloudflare', 54113: 'Fastly',
+}
+
+STATIC_EXT = ('.css', '.js', '.mjs', '.map', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.avif', '.svg', '.ico', '.woff', '.woff2', '.ttf')
+META_PATHS = ('/robots.txt', '/sitemap.xml', '/llms.txt', '/openapi.json', '/favicon.ico')
+
 DAY_QUERY = """
 query($zone: string!, $day: Date!) {
   viewer { zones(filter: {zoneTag: $zone}) {
@@ -62,6 +110,33 @@ def gql(token, query, variables):
 
 def status_class(code):
     return f'{int(code) // 100}xx'
+
+
+def path_group(path):
+    """Coarse group of a request path. Only the group is ever stored, never the path."""
+    p = (path or '/').split('?', 1)[0].lower()
+    if p == '/v1' or p.startswith('/v1/'):
+        return 'v1'
+    if p == '/mcp' or p.startswith('/mcp/'):
+        return 'mcp'
+    if p.startswith('/oauth') or p.startswith('/authorize') or p.startswith('/token') or p.startswith('/register'):
+        return 'oauth'
+    if p.startswith('/.well-known/'):
+        return 'well_known'
+    if p == '/api' or p.startswith('/api/'):
+        return 'atlas_api'
+    if p in META_PATHS or p.startswith('/sitemap'):
+        return 'meta'
+    if p.endswith(STATIC_EXT):
+        return 'static'
+    if p.endswith(('.md', '.json', '.txt')):
+        return 'text_or_json'
+    return 'html'
+
+
+def rest_of(total, listed):
+    """Requests the query limit did not list; None when the day total is unknown (host query failed)."""
+    return None if total is None else max(total - listed, 0)
 
 
 def main():
@@ -115,6 +190,47 @@ def main():
         ok += 1
     except Exception as e:  # noqa: BLE001
         out['errors'].append(f'host query: {str(e)[:300]}')
+    window = {'zone': zone, 'since': since.strftime('%Y-%m-%dT%H:%M:%SZ'), 'until': until.strftime('%Y-%m-%dT%H:%M:%SZ'), 'host': host}
+    try:
+        z = gql(token, GEO_QUERY, window)
+        rows = [((g['dimensions'].get('clientCountryName') or 'unknown'), g['count']) for g in z['byCountry']]
+        rest = rest_of(out.get('host_requests'), sum(n for _, n in rows))
+        out['host_by_country'] = {'top': [{'country': c, 'requests': n} for c, n in rows], 'other_requests': rest}
+        ok += 1
+    except Exception as e:  # noqa: BLE001
+        out['errors'].append(f'country query: {str(e)[:300]}')
+    try:
+        z = gql(token, ASN_QUERY, window)
+        rows, dc = [], 0
+        for g in z['byAsn']:
+            d = g['dimensions']
+            asn = d.get('clientAsn')
+            try:
+                asn_num = int(asn)
+            except (TypeError, ValueError):
+                asn_num = None
+            flag = asn_num in DATACENTER_ASNS
+            if flag:
+                dc += g['count']
+            rows.append({'asn': asn_num, 'name': (d.get('clientASNDescription') or '')[:80], 'requests': g['count'], 'datacenter': flag})
+        listed = sum(r['requests'] for r in rows)
+        out['host_by_asn'] = {'top': rows, 'other_requests': rest_of(out.get('host_requests'), listed),
+                              'datacenter_requests_in_top': dc, 'note': 'datacenter = ASN is in the hand-kept DATACENTER_ASNS list'}
+        ok += 1
+    except Exception as e:  # noqa: BLE001
+        out['errors'].append(f'asn query: {str(e)[:300]}')
+    try:
+        z = gql(token, PATH_QUERY, window)
+        groups = {}
+        for g in z['byPath']:
+            k = path_group(g['dimensions'].get('clientRequestPath'))
+            groups[k] = groups.get(k, 0) + g['count']
+        listed = sum(groups.values())
+        out['host_by_path_group'] = {'groups': dict(sorted(groups.items(), key=lambda kv: -kv[1])),
+                                     'not_covered_by_query_limit': rest_of(out.get('host_requests'), listed)}
+        ok += 1
+    except Exception as e:  # noqa: BLE001
+        out['errors'].append(f'path query: {str(e)[:300]}')
     try:
         z = gql(token, DAY_QUERY, {'zone': zone, 'day': day.isoformat()})
         g = (z['httpRequests1dGroups'] or [None])[0]
