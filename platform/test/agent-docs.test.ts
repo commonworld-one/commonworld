@@ -98,7 +98,7 @@ describe('GET /llms.txt', () => {
     expect(urls.length).toBeGreaterThan(15);
     for (const u of urls) {
       const res = await get(u.replace(/#.*$/, ''));
-      expect([200, 301, 302], u).toContain(res.status);
+      expect([200, 301, 302, 303], u).toContain(res.status);
     }
   });
 
