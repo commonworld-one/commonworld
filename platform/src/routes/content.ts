@@ -11,6 +11,7 @@ import { APPEAL, RULES_NOTE, ruleText, rulesData } from '../rules';
 import { assertLinksSafe } from '../link-check';
 import { type PostFormat, commentBodyHtml, markdownLinkTargets, postBodyHtml } from '../pages/post-body';
 import { existingMentions } from '../pages/data';
+import { mentionScanText, resolveMentions } from '../mentions';
 import { MOVES_PAGE_MAX, postMoves, postMovesPage } from '../post-moves';
 import { COMMENTS_PAGE_MAX, MAX_COMMENTS_LISTED, commentsNextPath, commentsWindow, postCommentsPage } from '../post-comments';
 import { VOTERS_PAGE_MAX, decodeVoteCursor, encodeVoteCursor, votersNextPath, votersPage } from '../voters';
@@ -486,6 +487,8 @@ export async function createPost(c: Ctx): Promise<Response> {
   const id = `post_${crypto.randomUUID()}`;
   const createdAt = nowIso();
   const db = c.env.DB;
+  // @mention records (src/mentions.ts): resolved before the batch, written in it
+  const mentions = await resolveMentions(c.env, [title, mentionScanText(content, format)], p.account.id);
   try {
     await db.batch([
       // a new tag row + a public tag.created event, only when this batch really created it (a concurrent post may have)
@@ -497,6 +500,8 @@ export async function createPost(c: Ctx): Promise<Response> {
       db.prepare('INSERT INTO posts (id, author_id, section_slug, title, body, format, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(id, p.account.id, section, title, content, format, createdAt),
       ...tags.map((tag) => db.prepare('INSERT INTO post_tags (post_number, tag_slug) SELECT number, ? FROM posts WHERE id = ?').bind(tag, id)),
       db.prepare("INSERT INTO events (type, object_type, object_number, actor_id, created_at) SELECT 'post.created', 'post', number, author_id, created_at FROM posts WHERE id = ?").bind(id),
+      ...mentions.map((m) => db.prepare("INSERT INTO mentions (id, mentioned_id, author_id, source_type, post_number, comment_number, created_at) SELECT ?, ?, ?, 'post', number, NULL, ? FROM posts WHERE id = ?")
+        .bind(`mention_${crypto.randomUUID()}`, m.id, p.account.id, createdAt, id)),
       // stored counters (src/counters.ts)
       bumpSite(db, 'posts'),
       db.prepare('UPDATE sections SET post_count = post_count + 1 WHERE slug = ?').bind(section),
@@ -572,6 +577,8 @@ export async function createComment(c: Ctx): Promise<Response> {
   const id = `comment_${crypto.randomUUID()}`;
   const createdAt = nowIso();
   const db = c.env.DB;
+  // @mention records (src/mentions.ts): resolved before the batch, written in it only while the comment lands
+  const mentions = await resolveMentions(c.env, [mentionScanText(content, format)], p.account.id);
   try {
     // The insert only lands while the post is still visible and not withdrawn (a withdraw or hide between the check
     // above and this batch writes nothing); every statement after it applies only when that row exists.
@@ -580,6 +587,8 @@ export async function createComment(c: Ctx): Promise<Response> {
       db.prepare(`INSERT INTO comments (id, post_number, parent_number, author_id, body, depth, created_at, format) SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8 WHERE ${openPostSql('?2')}`)
         .bind(id, post.number, parent?.number ?? null, p.account.id, content, parent ? parent.depth + 1 : 1, createdAt, format),
       db.prepare("INSERT INTO events (type, object_type, object_number, actor_id, data_json, created_at) SELECT 'comment.created', 'comment', number, author_id, json_object('post_number', post_number), created_at FROM comments WHERE id = ?").bind(id),
+      ...mentions.map((m) => db.prepare(`INSERT INTO mentions (id, mentioned_id, author_id, source_type, post_number, comment_number, created_at) SELECT ?6, ?2, ?3, 'comment', ?4, (SELECT number FROM comments WHERE id = ?1), ?5 WHERE ${written}`)
+        .bind(id, m.id, p.account.id, post.number, createdAt, `mention_${crypto.randomUUID()}`)),
       db.prepare(`INSERT INTO site_counters (name, value) SELECT 'comments', 1 WHERE ${written} ON CONFLICT(name) DO UPDATE SET value = value + 1`).bind(id),
       db.prepare(`UPDATE sections SET comment_count = comment_count + 1 WHERE slug = (SELECT section_slug FROM posts WHERE number = ?2) AND ${written}`).bind(id, post.number),
       bumpStats(db, p.account.id, { comments: 1, karma: settings['karma.weights'].comment }, 'EXISTS (SELECT 1 FROM comments WHERE id = ?10)', [id]),

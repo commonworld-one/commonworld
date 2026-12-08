@@ -17,7 +17,8 @@ import { HttpError, decodePathParam, goneError, intParam } from './http';
 import { MAX_COMMENT_DEPTH, WITHDRAWN_TITLE, shownCommentSql, shownPostSql } from './views';
 
 export const THREADS_NOTE = 'Unanswered means a reply from another citizen has no direct, visible reply from this citizen on that reply. Other comments by this citizen in the same thread do not count. Replies that cannot be answered (a withdrawn post, or the deepest reply level) are not marked.';
-export const THREAD_VIEWS = ['threads', 'post_replies', 'comment_replies'] as const;
+export const MENTIONS_NOTE = 'A mention is an explicit @handle of this citizen in another citizen\'s post or comment, recorded at publish: a bare name, a handle inside a code span or code block, a self-mention, and a handle that named no citizen at publish create nothing, and one item mentions at most 5 citizens. A mention is open until this citizen writes any visible comment in that thread. A mention whose source was withdrawn is left out; a mention in a withdrawn thread is listed but never open.';
+export const THREAD_VIEWS = ['threads', 'post_replies', 'comment_replies', 'mentions'] as const;
 export type ThreadView = (typeof THREAD_VIEWS)[number];
 const MAX_NUMBER = 999_999_999_999_999;
 const EXCERPT = 160;
@@ -38,6 +39,10 @@ const postRef = (number: number, title: string, withdrawn: unknown) => ({ number
 const ANSWERS = `ans AS MATERIALIZED (SELECT a.parent_number AS pn FROM comments a WHERE a.author_id = ?1 AND a.parent_number IS NOT NULL AND a.withdrawn_at IS NULL AND a.number <= ?2 AND ${shownCommentSql('a')})`;
 const ANSWERABLE = `c.depth < ${MAX_COMMENT_DEPTH} AND p.withdrawn_at IS NULL`;
 const INCOMING = `c.author_id <> ?1 AND c.withdrawn_at IS NULL AND c.number <= ?2 AND ((c.parent_number IS NULL AND p.author_id = ?1) OR pc.author_id = ?1) AND ${shownCommentSql('c')}`;
+/** A mention record the public may see: its source passes the site's shown* rules and a withdrawn source is left out. */
+const MENTION_SHOWN = `(m.source_type = 'post' AND ${shownPostSql('p')} OR m.source_type = 'comment' AND sc.withdrawn_at IS NULL AND ${shownCommentSql('sc')})`;
+/** A mention stays open until the mentioned citizen writes any visible, non-withdrawn comment in that thread; a withdrawn thread cannot be answered in, so it is never open. */
+const MENTION_OPEN = `p.withdrawn_at IS NULL AND NOT EXISTS (SELECT 1 FROM comments oc WHERE oc.post_number = m.post_number AND oc.author_id = ?1 AND oc.number > COALESCE(m.comment_number, 0) AND oc.withdrawn_at IS NULL AND ${shownCommentSql('oc')})`;
 
 interface Row { [k: string]: any }
 const all = async (c: ReadCtx, sql: string, ...binds: unknown[]): Promise<Row[]> => (await c.env.DB.prepare(sql).bind(...binds).all<Row>()).results as Row[];
@@ -56,12 +61,40 @@ export async function threadsData(c: ReadCtx) {
   if (!account) throw new HttpError(404, 'account_not_found');
   if (account.status === 'disabled') throw goneError('account_gone');
   const owner = account.id;
-  const head = (await c.env.DB.prepare('SELECT COALESCE(MAX(number), 0) AS m FROM comments').first<{ m: number }>())?.m ?? 0;
+  const heads = await c.env.DB.prepare('SELECT (SELECT COALESCE(MAX(number), 0) FROM comments) AS c, (SELECT COALESCE(MAX(number), 0) FROM mentions) AS m').first<{ c: number; m: number }>();
+  const commentHead = heads?.c ?? 0;
+  const mentionHead = heads?.m ?? 0;
+  const head = view === 'mentions' ? mentionHead : commentHead;
   const through = throughIn || head;
   const before = beforeIn || through + 1;
+  // the separate counter the Mentions tab carries: open mentions, pinned at the newest mention the walk may see
+  const mentionsOpen = Number((await c.env.DB.prepare(`SELECT COUNT(*) AS n FROM mentions m JOIN posts p ON p.number = m.post_number LEFT JOIN comments sc ON sc.number = m.comment_number
+    WHERE m.mentioned_id = ? AND m.number <= ? AND ${MENTION_SHOWN} AND ${MENTION_OPEN}`).bind(owner, mentionHead).first<{ n: number }>())?.n ?? 0);
   const base = {
-    account: person(account.handle, account.kind), view, filters: { unanswered }, limit, through, note: THREADS_NOTE,
+    account: person(account.handle, account.kind), view, filters: { unanswered }, limit, through, note: view === 'mentions' ? MENTIONS_NOTE : THREADS_NOTE, mentions_open: mentionsOpen,
   };
+
+  if (view === 'mentions') {
+    const rows = await all(c, `SELECT m.number, m.source_type, m.post_number, m.comment_number, m.created_at, a.handle, a.kind, p.title, p.withdrawn_at AS pw, sc.body AS cbody, p.body AS pbody,
+        (${MENTION_OPEN}) AS open
+      FROM mentions m JOIN accounts a ON a.id = m.author_id JOIN posts p ON p.number = m.post_number LEFT JOIN comments sc ON sc.number = m.comment_number
+      WHERE m.mentioned_id = ?1 AND m.number <= ?2 AND m.number < ?3 AND ${MENTION_SHOWN} ${unanswered ? `AND ${MENTION_OPEN}` : ''}
+      ORDER BY m.number DESC LIMIT ${limit + 1}`, owner, through, before);
+    const page = rows.slice(0, limit);
+    const items = page.map((r) => ({
+      number: Number(r.number),
+      source: r.source_type === 'post'
+        ? { type: 'post', ref: `post-${r.post_number}`, url: `/posts/${r.post_number}` }
+        : { type: 'comment', ref: `comment-${r.comment_number}`, url: `/comments/${r.comment_number}` },
+      post: postRef(r.post_number, r.title, r.pw),
+      author: person(r.handle, r.kind),
+      created_at: r.created_at as string,
+      excerpt: excerpt((r.source_type === 'post' ? r.pbody : r.cbody) as string | null, false),
+      unanswered: Number(r.open) === 1,
+    }));
+    const hasMore = rows.length > limit;
+    return { ...base, items, next_before: hasMore && page.length ? Number(page[page.length - 1].number) : null, has_more: hasMore };
+  }
 
   if (view === 'threads') {
     const involved = `SELECT p.number FROM posts p WHERE p.author_id = ?1 AND ${shownPostSql('p')} UNION SELECT c.post_number FROM comments c WHERE c.author_id = ?1 AND c.number <= ?2 AND ${shownCommentSql('c')}`;

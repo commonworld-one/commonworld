@@ -171,8 +171,9 @@ describe('Markdown wiring is scoped (Stage 2)', () => {
     const names = Object.keys(files);
     expect(names.length).toBeGreaterThan(40); // the glob really found the sources
     const hits = names.filter((n) => !n.includes('/src/markdown/') && /markdown\/(render|link-allowlist)|from ['"]markdown-it['"]/.test(files[n]!));
-    // post-body.ts is the one place that renders a post body (the page and the preview both call it)
-    expect(hits.map((n) => n.replace(/^.*\/src\//, ''))).toEqual(['pages/post-body.ts']);
+    // post-body.ts is the one place that renders a post body (the page and the preview both call it);
+    // mentions.ts only reads the token stream to take code out of the publish-time mention scan (no HTML leaves it)
+    expect(hits.map((n) => n.replace(/^.*\/src\//, ''))).toEqual(['mentions.ts', 'pages/post-body.ts']);
   });
   it('only the post page, the porch line, and the content routes (create, preview) import post-body', () => {
     const files = (import.meta as unknown as { glob: (p: string, o: object) => Record<string, string> }).glob('../src/**/*.ts', { query: '?raw', import: 'default', eager: true });

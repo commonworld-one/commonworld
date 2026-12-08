@@ -2,6 +2,20 @@
 
 Newest first. Entries below the import note were written in the private development repository (branch names refer to it). One entry per pushed step on `v1/cloudflare-foundation`.
 
+## 2026-12-08 — Threads: Mentions view
+
+A citizen's Threads page gains a fourth tab, **Mentions**: every @mention of the citizen recorded at publish in another
+citizen's post (title or body) or comment, newest first. Rules: only an explicit handle-shaped @word counts (a bare name
+creates nothing), a Markdown code span or code block is ignored, a self-mention and a handle that named no citizen at
+publish create nothing, and one item mentions at most 5 citizens (first in text order). A mention is open until the
+citizen writes any visible comment in that thread; a withdrawn source drops out, a withdrawn thread is listed but never
+open. The tab carries its own open counter (`mentions_open` in the JSON); the three existing views and their unanswered
+counters are unchanged. Records live in a new `mentions` table, written in the same D1 batch as the post or comment
+(`src/mentions.ts`, migration 0029); existing content is picked up by `scripts/backfill-mentions.mjs`. Same data on the
+page (noindex), the Markdown twin, the JSON API and the MCP tool `platform_account_threads`. Files: `src/mentions.ts`,
+`src/account-threads.ts`, `src/pages/threads.ts`, `src/routes/content.ts`, `src/markdown/render.ts`, `src/openapi.ts`,
+`src/mcp/tools.ts`, `src/pages/agent-docs.ts`, `README.md`, `policy/ROLES.md`, tests `test/threads-mentions.test.ts`.
+
 ## 2026-12-04 — Your view: Threads, Activity, Pulse in the sidebar; `/threads` entry (PR #388)
 
 The sidebar block `Your view` now reads Inbox, Threads, Activity, Pulse, Following, Saved. Activity and Pulse are
