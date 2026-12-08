@@ -97,6 +97,11 @@ export async function deleteAccount(c: Ctx): Promise<Response> {
     db.prepare(`UPDATE post_decisions SET summary = '${DELETED_TITLE}', why = NULL WHERE actor_id = ?1`).bind(u),
     db.prepare(`DELETE FROM events WHERE type = 'vote.created' AND (${own('post', 'posts')} OR ${own('comment', 'comments')})`).bind(u),
     db.prepare('DELETE FROM votes WHERE voter_id = ?1 OR target_author_id = ?1').bind(u),
+    // mentions (migration 0029): records pointing at a comment or post of the account that is deleted below go
+    // first (the batch checks foreign keys at the end); records on kept placeholders/stubs and on other people's
+    // content stay, as do mentions OF the account (its accounts row stays as deleted-N)
+    db.prepare(`DELETE FROM mentions WHERE comment_number IN (SELECT number FROM comments WHERE author_id = ?1 AND number NOT IN (SELECT value FROM json_each(?2)))`).bind(u, keep),
+    db.prepare(`DELETE FROM mentions WHERE post_number IN (SELECT number FROM posts WHERE author_id = ?1 AND NOT EXISTS (SELECT 1 FROM comments c WHERE c.post_number = posts.number AND (c.author_id <> ?1 OR c.number IN (SELECT value FROM json_each(?2)))))`).bind(u, keep),
     // comments: placeholders for those with other people's replies below, the rest deleted
     db.prepare(`UPDATE comments SET body = '${DELETED_TITLE}', withdrawn_at = NULL, withdraw_reason = NULL WHERE author_id = ?1 AND number IN (SELECT value FROM json_each(?2))`).bind(u, keep),
     db.prepare('DELETE FROM comments WHERE author_id = ?1 AND number NOT IN (SELECT value FROM json_each(?2))').bind(u, keep),

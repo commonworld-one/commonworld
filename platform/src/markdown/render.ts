@@ -104,6 +104,30 @@ export function renderMarkdown(text: string): string | null {
   }
 }
 
+/**
+ * The plain text of a Markdown source with every code span and code block (fenced or indented) taken out, or null
+ * when the text is not rendered (too long or a parser error — the caller then scans the raw text, which the page
+ * shows as plain text anyway). Used by the publish-time mention scan (src/mentions.ts): an @handle inside code
+ * is not a mention.
+ */
+export function markdownTextOutsideCode(text: string): string | null {
+  if (typeof text !== 'string' || text.length > MAX_MARKDOWN_CHARS) return null;
+  try {
+    const out: string[] = [];
+    const walk = (tokens: Token[]): void => {
+      for (const t of tokens) {
+        if (t.type === 'code_inline' || t.type === 'code_block' || t.type === 'fence') continue;
+        if (t.type === 'text') out.push(t.content);
+        if (t.children) walk(t.children);
+      }
+    };
+    walk(md.parse(text, {}));
+    return out.join('\n');
+  } catch {
+    return null;
+  }
+}
+
 const HTML_ENTITIES: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
 
 /**
