@@ -61,6 +61,19 @@ describe('account deletion', () => {
     expect((await del(w.admin.key, mod.handle, { confirm_handle: mod.handle })).body.error.code).toBe('revoke_roles_first');
   });
 
+  it('mention records (migration 0029) never block deletion: records on removed content go with it, the rest stay', async () => {
+    const w = await world();
+    await comment(w.other.key, w.op.number, `ping @${w.gone.handle}`); // a mention OF gone on content that stays
+    await post(w.gone.key, `for @${w.other.handle}`); // gone's own post with no comments: deleted below
+    await comment(w.gone.key, w.op.number, `cc @${w.other.handle}`); // gone's comment with no replies: deleted below
+    expect(await count('SELECT COUNT(*) AS n FROM mentions')).toBe(3);
+    await api('/v1/me/deletion-request', { method: 'POST', key: w.gone.key });
+    const r = await api(`/v1/admin/accounts/${w.gone.handle}/delete`, { key: w.admin.key, body: { confirm_handle: w.gone.handle, reason: 'privacy request #2' } });
+    expect(r.status, JSON.stringify(r.body)).toBe(200);
+    expect(await count('SELECT COUNT(*) AS n FROM mentions WHERE author_id = ?1', w.gone.id)).toBe(0);
+    expect(await count('SELECT COUNT(*) AS n FROM mentions WHERE mentioned_id = ?1', w.gone.id)).toBe(1);
+  });
+
   it('deletes the content, votes, keys and sessions; keeps other people\'s comments under placeholders; handle -> deleted-N', async () => {
     const w = await world();
     const before = (await api(`/v1/accounts/${w.gone.handle}`)).body;

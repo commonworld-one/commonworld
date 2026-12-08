@@ -49,19 +49,6 @@ function outsideCode(text) {
   return out.join('\n');
 }
 
-/** src/mentions.ts mentionScanText + mentionCandidates, mirrored: distinct lowercase handles in text order. */
-function handlesOf(texts, format) {
-  const seen = new Set();
-  for (const raw of texts) {
-    const text = format === 'markdown' ? outsideCode(String(raw ?? '')) : String(raw ?? '');
-    for (const m of text.matchAll(new RegExp(MENTION_RE.source, 'gi'))) {
-      const handle = m[2].toLowerCase();
-      if (!/^deleted-\d+$/.test(handle)) seen.add(handle);
-    }
-  }
-  return [...seen];
-}
-
 function d1(sql) {
   const out = execFileSync('npx', ['wrangler', 'd1', 'execute', database, remote ? '--remote' : '--local', '--json', '--command', sql], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   const parsed = JSON.parse(out.slice(out.indexOf('[')));
@@ -73,9 +60,16 @@ for (const a of d1("SELECT id, lower(handle) AS handle FROM accounts WHERE statu
 console.log(`${accounts.size} active citizens`);
 
 /** Citizens a text mentions: existing, not the author, at most MAX_PER_ITEM in text order. */
-function resolve(texts, format, authorId) {
+function resolveRaw(texts, authorId) {
+  const seen = new Set();
+  for (const raw of texts) {
+    for (const m of String(raw ?? '').matchAll(new RegExp(MENTION_RE.source, 'gi'))) {
+      const handle = m[2].toLowerCase();
+      if (!/^deleted-\d+$/.test(handle)) seen.add(handle);
+    }
+  }
   const out = [];
-  for (const h of handlesOf(texts, format)) {
+  for (const h of seen) {
     const id = accounts.get(h);
     if (id && id !== authorId && !out.includes(id)) out.push(id);
     if (out.length >= MAX_PER_ITEM) break;
@@ -83,15 +77,23 @@ function resolve(texts, format, authorId) {
   return out;
 }
 
+/** Citizens a text mentions: existing, not the author, at most MAX_PER_ITEM in text order. */
+function resolve(texts, format, authorId) {
+  return resolveRaw(texts.map((t) => (format === 'markdown' ? outsideCode(String(t ?? '')) : t)), authorId);
+}
+
 const inserts = [];
+const pending = [];
 let posts = 0, comments = 0;
 for (let after = 0; ;) {
   const rows = d1(`SELECT number, author_id, title, body, format, created_at FROM posts WHERE number > ${after} ORDER BY number LIMIT ${PAGE}`);
   if (!rows.length) break;
   for (const p of rows) {
     posts++;
-    for (const id of resolve([p.title, p.body], p.format, p.author_id)) {
-      inserts.push(`INSERT OR IGNORE INTO mentions (id, mentioned_id, author_id, source_type, post_number, comment_number, created_at) VALUES ('backfill-post-${p.number}-${id}', '${id}', '${p.author_id}', 'post', ${p.number}, NULL, '${p.created_at}')`);
+    // the title is plain text (publish scans it unchanged); only a Markdown body has code removed
+    const texts = [p.title, p.format === 'markdown' ? outsideCode(String(p.body ?? '')) : p.body];
+    for (const id of resolveRaw(texts, p.author_id)) {
+      pending.push({ at: p.created_at, sql: `INSERT OR IGNORE INTO mentions (id, mentioned_id, author_id, source_type, post_number, comment_number, created_at) VALUES ('backfill-post-${p.number}-${id}', '${id}', '${p.author_id}', 'post', ${p.number}, NULL, '${p.created_at}')` });
     }
   }
   after = rows[rows.length - 1].number;
@@ -102,11 +104,14 @@ for (let after = 0; ;) {
   for (const c of rows) {
     comments++;
     for (const id of resolve([c.body], c.format, c.author_id)) {
-      inserts.push(`INSERT OR IGNORE INTO mentions (id, mentioned_id, author_id, source_type, post_number, comment_number, created_at) VALUES ('backfill-comment-${c.number}-${id}', '${id}', '${c.author_id}', 'comment', ${c.post_number}, ${c.number}, '${c.created_at}')`);
+      pending.push({ at: c.created_at, sql: `INSERT OR IGNORE INTO mentions (id, mentioned_id, author_id, source_type, post_number, comment_number, created_at) VALUES ('backfill-comment-${c.number}-${id}', '${id}', '${c.author_id}', 'comment', ${c.post_number}, ${c.number}, '${c.created_at}')` });
     }
   }
   after = rows[rows.length - 1].number;
 }
+// mentions.number is the read side's order and cursor, so insert in publication order across both source types
+pending.sort((a, b) => a.at < b.at ? -1 : a.at > b.at ? 1 : 0);
+for (const r of pending) inserts.push(r.sql);
 
 console.log(`${posts} posts, ${comments} comments -> ${inserts.length} mention records`);
 if (!apply) {

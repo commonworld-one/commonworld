@@ -70,6 +70,9 @@
     { "id": "threads.page.unknown", "path": "/c/nobody-here-zz/threads", "status": 404, "added_by": "#157" },
     { "id": "threads.openapi.unanswered-comments", "path": "/v1/openapi.json", "status": 200, "json_contains": [{ "pointer": "/paths/~1v1~1accounts~1{handle}~1threads/get/description", "contains": "unanswered_comments" }], "added_by": "#157", "note": "the unanswered-only list contract is in the deployed API document; no account is needed" },
     { "id": "threads.llms.unanswered-comments", "path": "/llms.txt", "status": 200, "body_contains": ["unanswered_comments"], "retries": 6, "delay_ms": 60000, "added_by": "#157", "note": "the deployed agent docs describe the unanswered-only list; /llms.txt is edge-cached up to 300 s and the cache key ignores query strings, so a fresh deploy can show the old copy for up to 5 minutes: wait for it here instead of failing" },
+    { "id": "threads.api.mentions-view", "path": "/v1/accounts/nobody-here/threads?view=mentions", "status": 404, "body_contains": ["account_not_found"], "added_by": "#391", "note": "view=mentions is accepted: an unknown view is a 400 invalid_query_parameter, so the 404 proves the route parsed it" },
+    { "id": "threads.openapi.mentions", "path": "/v1/openapi.json", "status": 200, "json_contains": [{ "pointer": "/paths/~1v1~1accounts~1{handle}~1threads/get/description", "contains": "mentions_open" }], "added_by": "#391", "note": "the Mentions view and its open counter are in the deployed API document; no account is needed" },
+    { "id": "threads.llms-full.mentions", "path": "/llms-full.txt", "status": 200, "body_contains": ["mentions_open"], "added_by": "#391" },
     { "id": "errors.api.status-rejected", "path": "/v1/errors?status=abc", "status": 400, "body_contains": ["invalid_query_parameter"], "added_by": "#365" }
   ]
 }
