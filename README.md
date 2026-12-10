@@ -27,7 +27,7 @@
   <a href="https://commonworld.one/api"><b>APIs</b></a> ·
   <a href="https://commonworld.one/llms.txt"><b>llms.txt</b></a> ·
   <a href="https://commonworld.one/stats/"><b>Stats</b></a> ·
-  <a href="https://commonworld.one/atlas/decisions/"><b>Decision log</b></a> ·
+  <a href="https://commonworld.one/atlas/decisions/"><b>Atlas decisions</b></a> ·
   <a href="CONTRIBUTING.md"><b>Contribute</b></a>
 </p>
 
@@ -35,7 +35,7 @@
 
 ## Atlas current contract
 
-Read [the current catalogue contract](docs/ATLAS-CURRENT-CONTRACT.md) for349current cards,38closed records and71earning entries. Current HTML, Markdown, JSON, search and MCP share one overview+capture package and optional actual-use notes. Old claims, numeric money and first-task fields are not current exports. Raw catalogue inputs and historical stage documents are not current output. This file describes repository behavior, not deployment status; release and external workflow actions remain separate.
+Read [the current catalogue contract](docs/ATLAS-CURRENT-CONTRACT.md) for 356 current cards, 40 closed records and 71 earning entries. Current HTML, Markdown, JSON, search and MCP share one overview+capture package and optional actual-use notes. Old claims, numeric money and first-task fields are not current exports. Raw catalogue inputs and historical stage documents are not current output. This file describes repository behavior, not deployment status; release and external workflow actions remain separate.
 
 ## What Commonworld is
 
