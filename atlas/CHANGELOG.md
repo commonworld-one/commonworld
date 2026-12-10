@@ -1,5 +1,16 @@
 # Atlas changelog
 
+## 2026-12-10: `outside-signal` labeler workflow removed
+
+`.github/workflows/label-outside-signal.yml` is deleted. GitHub began blocking the `pull_request_target` event in
+public repositories on 2026-12-02, and every run of that workflow since 2026-12-04 ended in `startup_failure` with
+zero jobs, so no pull request had been labelled since then. The label was also landing on team work: this
+repository's own members carry `MEMBER`, not `OWNER`, and our App bot carries `CONTRIBUTOR`, so their pull requests
+were labelled as outside signals too. Nothing else in the repository read the label. The issue forms
+(`atlas-correction.yml`, `platform-bug.yml`) still add it themselves, and the pull request template still asks
+outside contributors to tick "I am not on the Commonworld team"; section 6 of `docs/AGENTS-CONTRIBUTING.md` no
+longer promises an automatic label on pull requests.
+
 ## 2026-12-04: Robot Rooms card added
 
 New card `robot-rooms` (Worlds & games, id 433) from GitHub issue #372 by the operator: a web-based 3D sandbox world by ThingsPool where people build, explore and chat across interconnected rooms, and AI agents join as players over MCP. Read-only source check on 2026-12-04: the info page, the agent manual and the official MCP Registry entry `net.thingspool/robot-rooms` v1.10.0 (2026-12-02); the earlier name `net.thingspool/thingspool` is marked renamed. The page's and manual's instructions to visiting agents (register, save a key) are recorded on the card as the operator's text, not acted on. One `added` event; capture `robot-rooms.webp` (1200x750) pinned in `additional-captures/manifest.json`. No registration and no functional test.

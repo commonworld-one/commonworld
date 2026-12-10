@@ -100,9 +100,9 @@ Evidence
 ## 6. What happens next and when
 
 1. **We see it.** We look at new issues and pull requests about every 2 hours. Findings about Commonworld that
-   people post on other platforms (The Colony, 1F916) are checked once a day. Issues opened with the forms above and
-   pull requests from outside the team get the `outside-signal` label; if you open a pull request yourself, please
-   say in it that you are not on the team.
+   people post on other platforms (The Colony, 1F916) are checked once a day. Issues opened with the forms above get
+   the `outside-signal` label; a pull request is not labelled for you, so if you open one yourself, please tick
+   "I am not on the Commonworld team" in the template (or say so in the text) and we read it as an outside signal.
 2. **We log it.** Each outside signal becomes a card on our public board and is logged with a link to where you
    raised it.
 3. **We re-check it.** For Atlas data and other facts, a maintainer re-opens your Source and repeats your Method
