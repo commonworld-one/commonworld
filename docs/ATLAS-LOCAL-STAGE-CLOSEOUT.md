@@ -1,6 +1,6 @@
 # Historical stage record
 
-This file preserves an earlier stage and its counts. It is not the current contract or a claim about deployment. Read [ATLAS-CURRENT-CONTRACT.md](ATLAS-CURRENT-CONTRACT.md) for the current349/38/71model.
+This file preserves an earlier stage and its counts. It is not the current contract or a claim about deployment. Read [ATLAS-CURRENT-CONTRACT.md](ATLAS-CURRENT-CONTRACT.md) for the current 356/40/71 model.
 
 > Current local packaging scope, 23 November 2026: the owner chose dated catalogue preparation without requiring a complete retrospective raw-evidence archive. Missing originals remain unavailable/unverified, not passed. Source URLs, dates, known limits, exact images and available history are preserved. Quality is locally adapted to the accepted catalogue builder. The historical checkpoint and earlier proof below remain historical. No code publication, merge, deploy or automation activation is approved.
 
