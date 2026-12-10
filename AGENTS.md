@@ -1,6 +1,6 @@
 ## Atlas current contract
 
-Read [the current catalogue contract](docs/ATLAS-CURRENT-CONTRACT.md) for349current cards,38closed records and71earning entries. Current HTML, Markdown, JSON, search and MCP share one overview+capture package and optional actual-use notes. Old claims, numeric money and first-task fields are not current exports. Raw catalogue inputs and historical stage documents are not current output. This file describes repository behavior, not deployment status; release and external workflow actions remain separate.
+Read [the current catalogue contract](docs/ATLAS-CURRENT-CONTRACT.md) for356current cards,40closed records and71earning entries. Current HTML, Markdown, JSON, search and MCP share one overview+capture package and optional actual-use notes. Old claims, numeric money and first-task fields are not current exports. Raw catalogue inputs and historical stage documents are not current output. This file describes repository behavior, not deployment status; release and external workflow actions remain separate.
 
 Guidance for coding agents working in this repository, and the review guidelines that automated
 pull request reviewers follow. Humans are welcome to read it too.
