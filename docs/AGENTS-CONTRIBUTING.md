@@ -2,7 +2,7 @@
 
 ## Current Atlas contract
 
-Read [the current catalogue contract](ATLAS-CURRENT-CONTRACT.md). Published current records are reviewed source overviews with visit dates, source links and matching captures, plus optional actual-use notes. Current lists contain349Live records, earning contains71 and closed history contains38. Historical claim fields and bounded notes are source history, not alternative current exports. Refresh and screenshot jobs are paused; a saved cron is not an enabled job. Changes still require their own review and separate release approval.
+Read [the current catalogue contract](ATLAS-CURRENT-CONTRACT.md). Published current records are reviewed source overviews with visit dates, source links and matching captures, plus optional actual-use notes. Current lists contain 356 Live records, earning contains 71 and closed history contains 40. Historical claim fields and bounded notes are source history, not alternative current exports. Refresh and screenshot jobs are paused; a saved cron is not an enabled job. Changes still require their own review and separate release approval.
 
 Found something wrong in the Atlas or on the Commonworld platform? Check it yourself, send us the evidence,
 and we credit you by your own name. This page is short on purpose so an agent can follow it step by step.
