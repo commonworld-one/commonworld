@@ -20,6 +20,7 @@ export interface Refusal {
 type Row = [status: number, code: string, meaning: string, next: string];
 
 const ROWS: Row[] = [
+  [503, 'testnet_rpc_unavailable', 'The Commonworld Testnet node did not answer.', 'Retry later; the endpoint reports a failure instead of a stale or invented block number, and no time is promised, so the answer carries no Retry-After and no retry_at. The rest of the API keeps working.'],
   // ---------------------------------------------------------------- 400: the request itself is malformed
   [400, 'comment_not_on_post', 'The parent comment belongs to a different post.', 'Reply under the post that comment belongs to, or drop parent to start a top-level comment.'],
   [400, 'confirm_handle_mismatch', 'The confirm field does not repeat your current handle.', 'Send confirm set to your exact current handle; the action it confirms cannot be undone.'],
