@@ -146,6 +146,7 @@ export const REST_TOOLS: Record<string, RestToolSpec> = {
 
 /** /v1 operations with no tool, and why. */
 export const REST_EXCLUDED: Record<string, string> = {
+  'GET /v1/testnet/block': 'badge feed: one public number for a shields.io dynamic badge, not an agent capability; the same height is in the testnet docs and on the explorer',
   'POST /v1/csp-report': 'browser-only: Content-Security-Policy violation reports, not an agent capability',
 };
 
