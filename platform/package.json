@@ -20,14 +20,14 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@cloudflare/vitest-plugin": "^1.10.1",
+    "@cloudflare/vitest-plugin": "^1.11.3",
     "@cloudflare/workers-types": "^5.20261125.1",
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.11",
     "typescript": "^7.0.2",
     "vite": "^8.3.8",
     "vitest": "^5.1.2",
-    "wrangler": "^4.168.0"
+    "wrangler": "^4.173.1"
   },
   "dependencies": {
     "markdown-it": "^15.0.3"
