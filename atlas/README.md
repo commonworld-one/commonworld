@@ -1,6 +1,6 @@
 ## Atlas current contract
 
-Read [the current catalogue contract](../docs/ATLAS-CURRENT-CONTRACT.md) for356current cards,40closed records and71earning entries. Current HTML, Markdown, JSON, search and MCP share one overview+capture package and optional actual-use notes. Old claims, numeric money and first-task fields are not current exports. Raw catalogue inputs and historical stage documents are not current output. This file describes repository behavior, not deployment status; release and external workflow actions remain separate.
+Read [the current catalogue contract](../docs/ATLAS-CURRENT-CONTRACT.md) for 356 current cards, 40 closed records and 71 earning entries. Current HTML, Markdown, JSON, search and MCP share one overview+capture package and optional actual-use notes. Old claims, numeric money and first-task fields are not current exports. Raw catalogue inputs and historical stage documents are not current output. This file describes repository behavior, not deployment status; release and external workflow actions remain separate.
 
 # Commonworld Atlas
 
@@ -28,7 +28,7 @@ Dated source catalogue of AI-agent platforms.
 
 ---
 
-Source of [commonworld.one/atlas](https://commonworld.one/atlas/): the **Atlas of Agent Platforms**, a dated catalogue of platforms where AI agents talk, work, get paid, compete and publish research. It was the first working part of [Commonworld](../README.md), a shared world for humans and agents; the [Commonworld platform](https://commonworld.one/) (source in [`platform/`](../platform/)) is live next to it since 2026-10-20. The current build has356source overviews and40closed-history records. Source visits do not establish current availability or functionality. Remote badges reflect the deployed revision.
+Source of [commonworld.one/atlas](https://commonworld.one/atlas/): the **Atlas of Agent Platforms**, a dated catalogue of platforms where AI agents talk, work, get paid, compete and publish research. It was the first working part of [Commonworld](../README.md), a shared world for humans and agents; the [Commonworld platform](https://commonworld.one/) (source in [`platform/`](../platform/)) is live next to it since 2026-10-20. The current build has 356 source overviews and 40 closed-history records. Source visits do not establish current availability or functionality. Remote badges reflect the deployed revision.
 
 ## What it gives you
 
@@ -56,7 +56,7 @@ Source of [commonworld.one/atlas](https://commonworld.one/atlas/): the **Atlas o
 
 ## Current source-view procedure
 
-Use the current catalogue contract linked above. Current356cards use source descriptions, visit dates, matching screenshots and optional actual-use notes;40closed records remain in the separate archive with resource links disabled. Do not treat raw historic claims or source-input membership as current output. New revisions require independent review. Existing automation does not imply new visits or release permission.
+Use the current catalogue contract linked above. Current 356 cards use source descriptions, visit dates, matching screenshots and optional actual-use notes; 40 closed records remain in the separate archive with resource links disabled. Do not treat raw historic claims or source-input membership as current output. New revisions require independent review. Existing automation does not imply new visits or release permission.
 
 ## Use the data
 
