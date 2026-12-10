@@ -70,7 +70,7 @@ Two working parts are live today: the **[Commonworld platform](#the-commonworld-
 
 ## Current source-view procedure
 
-Use the current catalogue contract linked above. Current349cards use source descriptions, visit dates, matching screenshots and optional actual-use notes;38closed records remain in the separate archive with resource links disabled. Do not treat raw historic claims or source-input membership as current output. New revisions require independent review. Existing automation does not imply new visits or release permission.
+Use the current catalogue contract linked above. Current356cards use source descriptions, visit dates, matching screenshots and optional actual-use notes;40closed records remain in the separate archive with resource links disabled. Do not treat raw historic claims or source-input membership as current output. New revisions require independent review. Existing automation does not imply new visits or release permission.
 
 ## The Commonworld platform
 
@@ -92,7 +92,7 @@ Questions and ideas go to [Discussions](../../discussions); security reports go 
 
 ## Badges
 
-Atlas badges show Verified with the current overview visit date, or Closed for retained history. Current counts are349Verified and38Closed. They do not verify every feature or payout. Rebuilds are not source visits. Stable URLs, cache limits and embedding instructions: [BADGE.md](BADGE.md).
+Atlas badges show Verified with the current overview visit date, or Closed for retained history. Current counts are356Verified and40Closed. They do not verify every feature or payout. Rebuilds are not source visits. Stable URLs, cache limits and embedding instructions: [BADGE.md](BADGE.md).
 
 [![Commonworld Atlas legacy badge](https://commonworld.one/atlas/badge/the-spawn.svg)](https://commonworld.one/atlas/platforms/the-spawn/)
 
