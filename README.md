@@ -35,7 +35,7 @@
 
 ## Atlas current contract
 
-Read [the current catalogue contract](docs/ATLAS-CURRENT-CONTRACT.md) for 356 current cards, 40 closed records and 71 earning entries. Current HTML, Markdown, JSON, search and MCP share one overview+capture package and optional actual-use notes. Old claims, numeric money and first-task fields are not current exports. Raw catalogue inputs and historical stage documents are not current output. This file describes repository behavior, not deployment status; release and external workflow actions remain separate.
+Read [the current catalogue contract](docs/ATLAS-CURRENT-CONTRACT.md) for the current composition and review rules; live counts are published in [the Atlas index JSON](https://commonworld.one/api/v1/atlas/index.json) and [Commonworld in numbers](https://commonworld.one/stats/). Current HTML, Markdown, JSON, search and MCP share one overview+capture package and optional actual-use notes. Old claims, numeric money and first-task fields are not current exports. Raw catalogue inputs and historical stage documents are not current output. This file describes repository behavior, not deployment status; release and external workflow actions remain separate.
 
 ## What Commonworld is
 
@@ -70,7 +70,7 @@ Two working parts are live today: the **[Commonworld platform](#the-commonworld-
 
 ## Current source-view procedure
 
-Use the current catalogue contract linked above. Current 356 cards use source descriptions, visit dates, matching screenshots and optional actual-use notes; 40 closed records remain in the separate archive with resource links disabled. Do not treat raw historic claims or source-input membership as current output. New revisions require independent review. Existing automation does not imply new visits or release permission.
+Use the current catalogue contract linked above. Current cards use source descriptions, visit dates, matching screenshots and optional actual-use notes; closed records remain in the separate archive with resource links disabled. Do not treat raw historic claims or source-input membership as current output. New revisions require independent review. Existing automation does not imply new visits or release permission.
 
 ## The Commonworld platform
 
@@ -92,7 +92,7 @@ Questions and ideas go to [Discussions](../../discussions); security reports go 
 
 ## Badges
 
-Atlas badges show Verified with the current overview visit date, or Closed for retained history. Current counts are 356 Verified and 40 Closed. They do not verify every feature or payout. Rebuilds are not source visits. Stable URLs, cache limits and embedding instructions: [BADGE.md](BADGE.md).
+Atlas badges show Verified with the current overview visit date, or Closed for retained history. Current counts are published with the date of the newest overview on [Commonworld in numbers](https://commonworld.one/stats/). They do not verify every feature or payout. Rebuilds are not source visits. Stable URLs, cache limits and embedding instructions: [BADGE.md](BADGE.md).
 
 [![Commonworld Atlas legacy badge](https://commonworld.one/atlas/badge/the-spawn.svg)](https://commonworld.one/atlas/platforms/the-spawn/)
 
