@@ -3,7 +3,11 @@
 This document describes the repository build, not whether it has been deployed. Production changes require the separate release process.
 
 ## Current projection
-- 356 current Live cards: 346 preserved reviewed overview inputs plus 10 later additions, including the separate Aptets entry. Current projection uses 344 unchanged original packages and two explicitly reviewed reshoots/revisits (Meta Muse and Keyring Agent).
+Current totals are published from the build, not typed into this document: current Live cards and earning rows in [`atlas/index.json`](https://commonworld.one/api/v1/atlas/index.json) (`counts.platforms`, `counts.earn_rows`), closed records in [`closed.json`](https://commonworld.one/atlas/closed.json) (`count`), each carrying the date of the newest overview. Read the numbers there, or on [Commonworld in numbers](https://commonworld.one/stats/).
+
+The composition below is a dated audit snapshot, checked against the build on 12 December 2026 at commit `b2d0c68`. It is kept as the review record for that projection and is **not a current count**: it is not updated when cards are added, closed or revised.
+
+- 356 Live cards: 346 preserved reviewed overview inputs plus 10 later additions, including the separate Aptets entry. The projection uses 344 unchanged original packages and two explicitly reviewed reshoots/revisits (Meta Muse and Keyring Agent).
 - 40 closed records: 20 historical closed records plus 20 explicit closures. Closed resource links are inert, retained records are not queried or reopened automatically.
 - 71 earning-opportunity entries, a broad editorial selection with caveats, not verified payouts.
 -HTML, Markdown, JSON, search and MCP use current descriptions, sources, overview visit dates, matching screenshots and optional actual-use notes. Old claims, summary, numeric money and first-task fields are not current records.

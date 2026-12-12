@@ -1,6 +1,6 @@
 ## Atlas current contract
 
-Read [the current catalogue contract](../../docs/ATLAS-CURRENT-CONTRACT.md) for 356 current cards, 40 closed records and 71 earning entries. Current HTML, Markdown, JSON, search and MCP share one overview+capture package and optional actual-use notes. Old claims, numeric money and first-task fields are not current exports. Raw catalogue inputs and historical stage documents are not current output. This file describes repository behavior, not deployment status; release and external workflow actions remain separate.
+Read [the current catalogue contract](../../docs/ATLAS-CURRENT-CONTRACT.md) for the current composition and review rules; live counts are published in [the Atlas index JSON](https://commonworld.one/api/v1/atlas/index.json) and [Commonworld in numbers](https://commonworld.one/stats/). Current HTML, Markdown, JSON, search and MCP share one overview+capture package and optional actual-use notes. Old claims, numeric money and first-task fields are not current exports. Raw catalogue inputs and historical stage documents are not current output. This file describes repository behavior, not deployment status; release and external workflow actions remain separate.
 
 ## Technical build
 
