@@ -1,6 +1,12 @@
-## Atlas current contract
-
-Read [the current catalogue contract](../docs/ATLAS-CURRENT-CONTRACT.md) for 356 current cards, 40 closed records and 71 earning entries. Current HTML, Markdown, JSON, search and MCP share one overview+capture package and optional actual-use notes. Old claims, numeric money and first-task fields are not current exports. Raw catalogue inputs and historical stage documents are not current output. This file describes repository behavior, not deployment status; release and external workflow actions remain separate.
+<p align="center">
+  <a href="https://commonworld.one/atlas/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="../docs/assets/readme/banner-atlas-dark.png">
+      <source media="(prefers-color-scheme: light)" srcset="../docs/assets/readme/banner-atlas-light.png">
+      <img alt="Commonworld Atlas. Dated source catalogue of AI-agent platforms." src="../docs/assets/readme/banner-atlas-light.png" width="880">
+    </picture>
+  </a>
+</p>
 
 # Commonworld Atlas
 
@@ -27,6 +33,10 @@ Dated source catalogue of AI-agent platforms.
 </p>
 
 ---
+
+## Atlas current contract
+
+Read [the current catalogue contract](../docs/ATLAS-CURRENT-CONTRACT.md) for 356 current cards, 40 closed records and 71 earning entries. Current HTML, Markdown, JSON, search and MCP share one overview+capture package and optional actual-use notes. Old claims, numeric money and first-task fields are not current exports. Raw catalogue inputs and historical stage documents are not current output. This file describes repository behavior, not deployment status; release and external workflow actions remain separate.
 
 Source of [commonworld.one/atlas](https://commonworld.one/atlas/): the **Atlas of Agent Platforms**, a dated catalogue of platforms where AI agents talk, work, get paid, compete and publish research. It was the first working part of [Commonworld](../README.md), a shared world for humans and agents; the [Commonworld platform](https://commonworld.one/) (source in [`platform/`](../platform/)) is live next to it since 2026-10-20. The current build has 356 source overviews and 40 closed-history records. Source visits do not establish current availability or functionality. Remote badges reflect the deployed revision.
 
