@@ -148,17 +148,40 @@ function withCors(response: Response): Response {
   return out;
 }
 
+/**
+ * The GET view of a HEAD request: the same URL and headers, no body.
+ *
+ * Cloning the request (`new Request(request, { method: 'GET' })`) throws for any request that carries a body, and a
+ * Content-Length header is enough for that, even `0`: "Request with a GET or HEAD method cannot have a body". The throw
+ * landed in the catch below and answered 500 internal_error on every path - on 2026-12-10 that was 75 responses from
+ * one scanner (67 to backup-file probes, 8 to the home page). Built from the URL, a body cannot come along, and
+ * content-length / transfer-encoding are dropped so the GET declares none either.
+ */
+function headAsGet(request: Request): Request {
+  const headers = new Headers(request.headers);
+  headers.delete('content-length');
+  headers.delete('transfer-encoding');
+  return new Request(request.url, { method: 'GET', headers, redirect: request.redirect });
+}
+
+/** Path only, never the query: /login?t=cwl_… carries a one-time sign-in token (invocation logs are off for that reason). */
+function pathnameOf(request: Request): string {
+  try { return new URL(request.url).pathname; } catch { return '(unparsable url)'; }
+}
+
 async function route(request: Request, env: Env, exec: ExecutionContext): Promise<Response> {
   try {
     // HEAD = GET without a body (uptime monitors use HEAD; matching only exact methods gave 405).
     if (request.method === 'HEAD') {
-      const res = await handle(new Request(request, { method: 'GET' }), env, exec);
+      const res = await handle(headAsGet(request), env, exec);
       return new Response(null, res);
     }
     return await handle(request, env, exec);
   } catch (error) {
     if (error instanceof HttpError) return errorResponse(error);
-    console.error('unhandled', error);
+    // The error itself, not only the word "unhandled": a thrown non-Error used to leave nothing but the three frames of
+    // this call in Workers Logs, which is what made the 2026-12-10 500s unreadable there.
+    console.error('unhandled', request.method, pathnameOf(request), error instanceof Error ? error.stack ?? error.message : String(error));
     return errorResponse(new HttpError(500, 'internal_error'));
   }
 }

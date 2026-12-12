@@ -2,6 +2,21 @@
 
 Newest first. Entries below the import note were written in the private development repository (branch names refer to it). One entry per pushed step on `v1/cloudflare-foundation`.
 
+## 2026-12-13 — HEAD requests that carry a body answer like GET instead of 500; the unhandled-error log names the error
+
+Any HEAD request with a Content-Length header got `500 internal_error` on every path: the HEAD -> GET rewrite in
+`route()` cloned the request with `new Request(request, { method: 'GET' })`, and that throws `Request with a GET or HEAD
+method cannot have a body` as soon as the request carries a body, a Content-Length of `0` included. The throw reached
+the outer catch, which answers any non-`HttpError` with 500 before routing, so no route, handler or 404 page ever ran.
+On 2026-12-10 a single client sent 75 such requests - 67 to
+backup-file probes such as `/wwwroot.rar` and `/commonworld_one.mdb`, 8 to `/` - and got 500 on all 75; every other
+client, and the same paths without a body, kept their normal 404/200. The rewrite now builds the GET view from the URL
+with a copy of the headers minus `content-length` and `transfer-encoding`, so no body can come along; body-less HEAD
+behaves exactly as before. The catch also logs the method, the path (never the query: `/login?t=` carries a one-time
+token) and the stack, where it used to log only the word `unhandled` - which is why the 75 responses left nothing
+readable in Workers Logs.
+Files: `src/index.ts`, `test/head-body.test.ts`, `CHANGELOG.md`.
+
 ## 2026-12-12 — Export linked from the inbox and the footer; About, Terms and Privacy say export exists
 
 `/export` could only be reached by typing the address. It is now linked from the signed-in `Your account` panel on
