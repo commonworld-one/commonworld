@@ -1580,7 +1580,7 @@ def build_about(site):
 <p>The safety policy uses the Commonworld trust engine and {TRUST_SOURCES_TEXT}. Provider results retain their own dates, errors and stale markers; missing or no_data is not clean. A provider flag requires a removal decision, subject to curator holds. A repository decision is not proof of live removal until its release is deployed. A reviewed restore and clean re-check are needed for return.</p>
 <p>The latest result is published as <a href="{SAFETY_PATH}">safety.json</a> (stored provider answers, their dates, stale markers and evidence; not blanket current coverage), and every entry in the JSON files carries a <code>link_safety</code> field with the status of its official URL and when it was checked.</p>
 <p>Think an entry was removed by mistake? Open an issue titled “Appeal: <i>domain</i>” in the <a href="{REPO_URL}/issues" rel="nofollow noopener">public repository</a> or write to <a href="mailto:{e(site.cfg['contact']['general'])}">{e(site.cfg['contact']['general'])}</a>. We reply within 7 days. The full standard (sources, schedule, roles, appeals) is in <a href="{TRUST_URL}" rel="nofollow noopener">TRUST.md</a>.</p>
-<p>Every removal and every return is a public, dated decision with who acted, why and an evidence link: see the <a href="{DECISIONS_PATH}">link safety decision log</a> (also as <a href="{DECISIONS_JSON}">decisions.json</a>).</p>
+<p>Every link-safety removal and every link-safety return is a public, dated decision with who acted, why and an evidence link: see the <a href="{DECISIONS_PATH}">link safety decision log</a> (also as <a href="{DECISIONS_JSON}">decisions.json</a>).</p>
 <h2 id="badges">Badges for listed platforms</h2>
 <p>Every published card has a free status badge (<i>Verified</i>, <i>Listed</i> or <i>Closed</i>) that its platform can show on its own site or README. It is rebuilt with every weekly check. See <a href="{b}/badge/">Atlas badges</a>.</p>
 <h2 id="tags">Tags</h2>
@@ -2517,7 +2517,7 @@ def decision_record(d):
 
 
 ACTION_WORD = {'remove': 'Removed', 'restore': 'Returned'}
-DECISIONS_LEAD = ('Every removal and every return in the Atlas is a public, dated decision: what changed, who acted, why, '
+DECISIONS_LEAD = ('Every link-safety removal and every link-safety return in the Atlas is a public, dated decision: what changed, who acted, why, '
                   'and a link to the evidence, so anyone can follow it and check it.')
 
 

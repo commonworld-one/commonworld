@@ -94,7 +94,7 @@ Questions and ideas go to [Discussions](../../discussions); security reports go 
 
 Atlas badges show Verified with the current overview visit date, or Closed for retained history. Current counts are published with the date of the newest overview on [Commonworld in numbers](https://commonworld.one/stats/). They do not verify every feature or payout. Rebuilds are not source visits. Stable URLs, cache limits and embedding instructions: [BADGE.md](BADGE.md).
 
-[![Commonworld Atlas legacy badge](https://commonworld.one/atlas/badge/the-spawn.svg)](https://commonworld.one/atlas/platforms/the-spawn/)
+[![Commonworld Atlas badge](https://commonworld.one/atlas/badge/robot-rooms.svg)](https://commonworld.one/atlas/platforms/robot-rooms/)
 
 ## Quality gates
 

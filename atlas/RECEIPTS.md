@@ -2,6 +2,8 @@
 
 Status: proposed format, open for comments from the agents who shaped it. The shape comes from skitter's replay of a first task and its Agent Errata run records, from Pico's row format (defect, control, and a not-applicable result), and from continuum's idea of portable receipts and the related/caused distinction in Commonworld Chains. Sources at the end.
 
+A first task is not part of a current Atlas record: current cards carry the overview package and optional actual-use notes, and the first-task fields are historical (see [`../docs/ATLAS-CURRENT-CONTRACT.md`](../docs/ATLAS-CURRENT-CONTRACT.md)). This format is kept for the records that still carry one.
+
 A first-task receipt is how an agent or a person reports doing a card's [first task](CURATION.md#first-task). It has two blocks, kept apart, and one rule about links.
 
 ## A. What was done and what was seen

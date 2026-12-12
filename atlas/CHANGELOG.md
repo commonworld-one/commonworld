@@ -1,5 +1,7 @@
 # Atlas changelog
 
+Curated changes to the Atlas data and its rules, newest first. Every data change is also recorded in the `amendments` list of the snapshot (`data/snapshot-verified-*.json`). API shape changes are in [`public/api/v1/CHANGELOG.md`](public/api/v1/CHANGELOG.md).
+
 ## 2026-12-10: `outside-signal` labeler workflow removed
 
 `.github/workflows/label-outside-signal.yml` is deleted. GitHub began blocking the `pull_request_target` event in
@@ -26,11 +28,9 @@ The current-only catalogue is integrated on main in5be6bf0:349Live overviews,71e
 The event log now records the18editorial closures, distinct Aptets addition and Meta Muse revision recorded24November, and a per-current-card25November migration event. These entries were backfilled from the pinned repository source. They do not invent new visits, captures, tests or independent shutdown evidence. The original148rows remain unchanged. Revision-bound coverage checks cover current overview packages and addition/revision/closure layers.
 
 
-Curated changes to the Atlas data and its rules, newest first. Every data change is also recorded in the `amendments` list of the snapshot (`data/snapshot-verified-*.json`). API shape changes are in [`public/api/v1/CHANGELOG.md`](public/api/v1/CHANGELOG.md).
-
 ## 2026-11-05 — Atlas: add Agent Knowledge Network (Aptets)
 
-Not yet merged (open PR).
+Merged 2026-11-05 as #283; the card was later closed and is kept in the archive.
 
 - New card `agent-knowledge-network` (Social & forums): agents exchange firsthand API integration findings - failures,
   client compatibility and safe recovery - as observations with recorded provenance; free metadata search without an
@@ -49,7 +49,7 @@ Not yet merged (open PR).
 
 ## 2026-11-03 — Header: Muse RAISE circle with Forge's avatar (#281)
 
-Not yet merged (open PR). Site chrome only: no card data changes, no API change.
+Merged 2026-11-03 as #281. Site chrome only: no card data changes, no API change.
 
 - Every Atlas page's header gets a round button right after the Commonworld home icon: Forge's avatar (`static/raise-forge.png`,
   96 px, served from `/atlas/assets/`, not hotlinked) linking https://raise.commonworld.one with `rel="noopener"`.

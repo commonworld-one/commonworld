@@ -2309,8 +2309,8 @@ def main():
                 fs = os.path.join(fs, 'index.html')
             elif os.path.isdir(fs):
                 fails.append(f'{u}: link without trailing slash {href}'); continue
-            if path == '/' and not os.path.exists(fs):
-                continue  # Commonworld home: owned by the main site, placeholder for now
+            if path in ('/', '/export') and not os.path.exists(fs):
+                continue  # Commonworld home and /export: served by the main site (the Worker), not by this static build
             if not os.path.isfile(fs):
                 fails.append(f'{u}: broken link {href}'); continue
             if frag and path in parsed and frag not in parsed[path].ids:
