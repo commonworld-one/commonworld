@@ -144,10 +144,13 @@ with sync_playwright() as p:
     check('consent update granted in dataLayer', pg.evaluate("JSON.stringify(dataLayer).includes('\"analytics_storage\":\"granted\"')"))
     check('accepted catalogue has no draft warning',
           pg.locator('.overview-draft, body > .overview-legacy-note').count() == 0 and 'working version' not in pg.inner_text('.cw-foot'))
-    check('restored announcement text matches configured text',
-          pg.locator('.cw-announce').count() == 1 and ANNOUNCEMENT.get('text', '') in pg.inner_text('.cw-announce'))
-    pg.click('.cw-announce-x'); pg.reload()
-    check('announcement dismissal persists for configured ID', not pg.is_visible('.cw-announce'))
+    if ANNOUNCEMENT.get('enabled'):
+        check('restored announcement text matches configured text',
+              pg.locator('.cw-announce').count() == 1 and ANNOUNCEMENT.get('text', '') in pg.inner_text('.cw-announce'))
+        pg.click('.cw-announce-x'); pg.reload()
+        check('announcement dismissal persists for configured ID', not pg.is_visible('.cw-announce'))
+    else:
+        check('announcement is switched off, so no bar is rendered', pg.locator('.cw-announce').count() == 0)
 
     if CATALOGUE:
         earn_tile = pg.locator('.cw-stats a.cw-stat[href="/atlas/earn/"]')

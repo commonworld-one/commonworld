@@ -28,7 +28,7 @@ No stage proves the next one. Request stages are disjoint: a crawler or search-e
 4. **Ref tags are joined server-side.** A ref-tagged arrival counts toward D6 only when the same account performs a first verifiable act within the window. Without that join the line is a crawl report and is labelled so.
 5. **Untagged completions get their own row.** D6 acts with no tagged arrival are reported in the data-availability table, so the undercount of tagged attribution is visible.
 6. **Burst clusters reported twice.** D5 and D6 agent counts are given with and without accounts created in one burst or acting from one script pattern. The grouping rule is stated in the report.
-7. **Not collected is not zero.** Any source we cannot read (for example Ahrefs, currently "Insufficient plan") is labelled "not collected".
+7. **Not collected is not zero.** Any source we cannot read (for example Ahrefs, "Insufficient plan" as observed on 2026-10-22) is labelled "not collected".
 8. **Each report pins its period.** Start and end in UTC, the reporting windows of each source (GSC and Bing lag), and the commit SHA of the generator.
 
 ## Report shape

@@ -28,7 +28,7 @@
     "ga_retention": "14 months"
   },
   "announcement": {
-    "enabled": true,
+    "enabled": false,
     "id": "atlas-first-release-2026-10",
     "text": "Atlas first release: every card is checked against its own sources before it is published.",
     "link": {

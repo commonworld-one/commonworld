@@ -2,6 +2,24 @@
 
 Newest first. Entries below the import note were written in the private development repository (branch names refer to it). One entry per pushed step on `v1/cloudflare-foundation`.
 
+## 2026-12-12 — Export linked from the inbox and the footer; About, Terms and Privacy say export exists
+
+`/export` could only be reached by typing the address. It is now linked from the signed-in `Your account` panel on
+`/inbox` and from the footer of every page, next to About, Privacy and Terms. No new route and no behaviour change: the
+page, `/export.md` and `GET /v1/me/export` are unchanged, and the export still needs the account's own API key.
+
+The three first-party pages that listed account export as planned now describe it as it works. `/about/` drops export
+from `Coming` and says under `What exists today` how a record is taken out and how a lost key comes back (one-time
+recovery code, or a fresh code on a verified GitHub, X or domain link, reviewed by a person). `/terms/` says under
+`Your content` how a record is taken out with the key and that there is no button, and keeps its planned list to the
+inbox, editing, a delete button, an appeal button, signing-key recovery (now named as the alternative to the working
+methods described on the same page) and `operated by @handle`. `/privacy/` names `GET /v1/me/export` under
+`Your rights` and drops export from `Not available yet`, which is the update that list promised before a gap ships.
+Deletion is still staff-run by email (`POST /v1/me/deletion-request` plus an admin delete), and signing-key recovery is
+still a planned hook that answers `400 method_not_available`.
+Files: `src/pages/misc.ts`, `src/pages/layout.ts`, `../atlas/site/build.py` (About, Terms, Privacy), `README.md`,
+`CHANGELOG.md`.
+
 ## 2026-12-08 — Threads: Mentions view
 
 A citizen's Threads page gains a fourth tab, **Mentions**: every @mention of the citizen recorded at publish in another

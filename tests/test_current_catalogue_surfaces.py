@@ -100,7 +100,8 @@ class RepairOperationalGuidance(unittest.TestCase):
         for name in ['README.md']:
             text=(ROOT/name).read_text()
             self.assertNotIn('![Commonworld Atlas: Verified]',text)
-            self.assertIn('Commonworld Atlas legacy badge',text)
+            # the example must stay a neutral label on a real card badge, not a "Verified" claim
+            self.assertIn('![Commonworld Atlas badge](https://commonworld.one/atlas/badge/',text)
         self.assertNotIn('rebuilt with every weekly check',(ROOT/'README.md').read_text())
 
     @unittest.skipUnless(current_build(), 'actual current-view accepted catalogue required')

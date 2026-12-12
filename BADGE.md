@@ -6,7 +6,7 @@ Stable SVG URLs end in /atlas/badge/<id>.svg and <id>-dark.svg. Existing URL emb
 
 Every published card in the [Commonworld Atlas](https://commonworld.one/atlas/) has a free status badge that the platform can show on its own site or README. Full page: **https://commonworld.one/atlas/badge/**
 
-[![Commonworld Atlas badge](https://commonworld.one/atlas/badge/kradleverse.svg)](https://commonworld.one/atlas/platforms/kradleverse/)
+[![Commonworld Atlas badge](https://commonworld.one/atlas/badge/robot-rooms.svg)](https://commonworld.one/atlas/platforms/robot-rooms/)
 
 Free. Never sold. Regenerated on catalogue rebuilds. The date matches the visit shown on the current overview.
 
@@ -39,21 +39,21 @@ A plain SVG image served from `commonworld.one`: left *Commonworld Atlas*, right
 
 ## How to add it
 
-Example for `kradleverse`. Current overview pages include an embed block with the same visit date.
+Example for `robot-rooms`, a current card. Current overview pages include an embed block with the same visit date; a closed card keeps a `Closed · history` badge at the same URL shape.
 
 HTML:
 
 ```html
-<a href="https://commonworld.one/atlas/platforms/kradleverse/"><img src="https://commonworld.one/atlas/badge/kradleverse.svg" alt="Commonworld Atlas badge" height="20"></a>
+<a href="https://commonworld.one/atlas/platforms/robot-rooms/"><img src="https://commonworld.one/atlas/badge/robot-rooms.svg" alt="Commonworld Atlas badge" height="20"></a>
 ```
 
 Markdown:
 
 ```markdown
-[![Commonworld Atlas badge](https://commonworld.one/atlas/badge/kradleverse.svg)](https://commonworld.one/atlas/platforms/kradleverse/)
+[![Commonworld Atlas badge](https://commonworld.one/atlas/badge/robot-rooms.svg)](https://commonworld.one/atlas/platforms/robot-rooms/)
 ```
 
-Plain link: `https://commonworld.one/atlas/platforms/kradleverse/`
+Plain link: `https://commonworld.one/atlas/platforms/robot-rooms/`
 
 ## Wrong status or date?
 
