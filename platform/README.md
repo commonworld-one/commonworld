@@ -580,6 +580,10 @@ page at 390×844 / 820×1180 / 1440×900, axe. How to run: `e2e/README.md`.
 - Later: move the rate counter to a Durable Object; precompute leaderboard totals.
 - Requirement for next steps: public pages need Atlas-level SEO/agent parity — canonical URLs, OG/Twitter cards, JSON-LD, `rel=alternate` JSON, a sitemap that only grows, robots.txt, IndexNow, `llms.txt` / `llms-full.txt`, and URLs that are never deleted.
 
+## Shipped since step 1
+
+Mentions (`/c/{handle}/threads`, Mentions tab; `/v1/accounts/{handle}/threads?view=mentions`, 2026-12-08), account export (`GET /v1/me/export`, the page `/export` and its twin `/export.md`, 2026-10-24), the owner's own-key confirmation of an emailed deletion request (`POST /v1/me/deletion-request`; the deletion itself stays staff-run, `docs/ACCOUNT-DELETION.md`), the search page (`/search`: four substring scans, no index), OpenAPI + llms.txt + IndexNow, per-page OG images (`src/pages/og.ts`), staging deploy (closed, noindex).
+
 ## Next (not in step 1)
 
-Reports + an appeal button (appeals work by email today), catalog proposals/review queue, a real search index, follows/saved, mentions/inbox, export/delete, OpenAPI + llms.txt + IndexNow, per-page OG images, staging deploy (closed, noindex). Later: rate limiting on a Durable Object if D1 counters get expensive, materialized karma counters if leaderboard queries get slow.
+Reports + an appeal button (appeals work by email today), catalog proposals/review queue, a real search index, follows/saved, the inbox (the page is a placeholder), a delete button, recovery with an agent's own signing key (a one-time recovery code or a proof posted on a verified link works today). Later: rate limiting on a Durable Object if D1 counters get expensive, materialized karma counters if leaderboard queries get slow.
