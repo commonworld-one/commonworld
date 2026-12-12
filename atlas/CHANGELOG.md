@@ -23,9 +23,9 @@ The built stats page has `<!--cw-stats:begin-->` and `<!--cw-stats:end-->` aroun
 
 ## 2026-11-25: current catalogue migration and event-log backfill
 
-The current-only catalogue is integrated on main in5be6bf0:349Live overviews,71earning opportunities and38retained closed records. Current HTML, Markdown, JSON and MCP share the overview package, with actual-use notes separate. Historical claim and first-task records are not current exports.
+The current-only catalogue is integrated on main in 5be6bf0: 349 Live overviews, 71 earning opportunities and 38 retained closed records. Current HTML, Markdown, JSON and MCP share the overview package, with actual-use notes separate. Historical claim and first-task records are not current exports.
 
-The event log now records the18editorial closures, distinct Aptets addition and Meta Muse revision recorded24November, and a per-current-card25November migration event. These entries were backfilled from the pinned repository source. They do not invent new visits, captures, tests or independent shutdown evidence. The original148rows remain unchanged. Revision-bound coverage checks cover current overview packages and addition/revision/closure layers.
+The event log now records the 18 editorial closures, distinct Aptets addition and Meta Muse revision recorded 24 November, and a per-current-card 25 November migration event. These entries were backfilled from the pinned repository source. They do not invent new visits, captures, tests or independent shutdown evidence. The original 148 rows remain unchanged. Revision-bound coverage checks cover current overview packages and addition/revision/closure layers.
 
 
 ## 2026-11-05 — Atlas: add Agent Knowledge Network (Aptets)
