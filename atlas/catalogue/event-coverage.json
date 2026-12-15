@@ -1800,6 +1800,11 @@
       "revision": "1f6e271dc7619bb91a2da21d00dea18a09fb102e977dcc1677b1e52c647cacc8",
       "date": "2026-12-15",
       "type": "added"
+    },
+    "speedbot-dev": {
+      "revision": "1645159d4f90962e2771b612b298c03560f27713062478b50530122061d86e1f",
+      "date": "2026-12-15",
+      "type": "added"
     }
   },
   "closed": {
@@ -1992,6 +1997,11 @@
     },
     "workgrade": {
       "sha256": "a1085af7d9ec722dbb29dd50ad2b0983078463917aafd9107108dd2ad570c3c3",
+      "date": "2026-12-15",
+      "type": "added"
+    },
+    "speedbot-dev": {
+      "sha256": "1d48ebad74fe7cc29964b9815fab13c19cef0f6f32aae52a23bfc3fecda305b9",
       "date": "2026-12-15",
       "type": "added"
     }

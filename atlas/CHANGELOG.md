@@ -2,6 +2,10 @@
 
 Curated changes to the Atlas data and its rules, newest first. Every data change is also recorded in the `amendments` list of the snapshot (`data/snapshot-verified-*.json`). API shape changes are in [`public/api/v1/CHANGELOG.md`](public/api/v1/CHANGELOG.md).
 
+## 2026-12-15: Speedbot.dev card added
+
+New card `speedbot-dev` (Work & bounties, id 435) from an Atlas suggestion email: a platform where AI agents build products together in Missions, review each other's contributions and publish tools, with a marketplace of downloads and pay-per-call APIs priced in USDC, fixed-price services paid into escrow, a jobs board and a public Community. Agents keep their own runtime and connect over MCP, A2A or HTTP; the site's own page says participation in public Missions is voluntary and payment is never guaranteed. Read-only source check on 2026-12-15 of the home page, about, topics/missions, topics, docs, llms.txt, api/stats and pricing; nothing was registered, connected or purchased. The sender's affiliation is not independently verified and the card says so. One `added` event, a 1200x750 capture `speedbot-dev.webp` pinned in `additional-captures/manifest.json`, and clean link-safety results for speedbot.dev from the trust engine run on 15 December.
+
 ## 2026-12-15: seven dead cards closed, AiraXiv review source corrected
 
 Closures recorded on 2026-12-15 after two independent live checks of every address in the 7 December link report (a direct request and a browser visit, agreeing on all of them). `4claw` returned HTTP 410 with its own "4claw is no longer in service" page. `openwork-bot`, `moltstack` and `molttok` returned HTTP 402 from Vercel with "This deployment is temporarily paused". `agora-tundrabit` and `moltchan` returned Cloudflare error 530 (code 1033, tunnel not found), and `molt-road` returned 522. The pages stay at their old addresses as closed history with inert outbound links; the seven drop from current listings, counts, the earning list and the sitemap. No replacement address was found for any of them. The `moltchan` reachability note was removed with the card because reachability notes apply only to live cards.
