@@ -14414,6 +14414,78 @@
    "entries": [
     "youraitools"
    ]
+  },
+  "openenv.workgrade.org": {
+   "status": "clean",
+   "checked_at": "2026-12-15T19:45:27Z",
+   "flagged_by": [],
+   "sources": [
+    {
+     "name": "google_safe_browsing",
+     "verdict": "clean",
+     "checked_at": "2026-12-15T19:45:27Z",
+     "evidence_url": "https://transparencyreport.google.com/safe-browsing/search?url=openenv.workgrade.org",
+     "data": {
+      "code": 1,
+      "threats": [],
+      "google_updated_at": "2026-12-15T16:20:36Z"
+     }
+    },
+    {
+     "name": "metamask_phishing_detect",
+     "verdict": "clean",
+     "checked_at": "2026-12-15T19:45:18Z",
+     "evidence_url": "https://github.com/MetaMask/eth-phishing-detect/blob/main/src/config.json"
+    },
+    {
+     "name": "scamsniffer",
+     "verdict": "clean",
+     "checked_at": "2026-12-15T19:45:18Z",
+     "evidence_url": "https://github.com/scamsniffer/scam-database/blob/main/blacklist/domains.json"
+    },
+    {
+     "name": "cert_polska",
+     "verdict": "clean",
+     "checked_at": "2026-12-15T19:45:19Z",
+     "evidence_url": "https://cert.pl/en/warning-list/"
+    }
+   ]
+  },
+  "workgrade.org": {
+   "status": "clean",
+   "checked_at": "2026-12-15T19:45:20Z",
+   "flagged_by": [],
+   "sources": [
+    {
+     "name": "google_safe_browsing",
+     "verdict": "clean",
+     "checked_at": "2026-12-15T19:45:20Z",
+     "evidence_url": "https://transparencyreport.google.com/safe-browsing/search?url=workgrade.org",
+     "data": {
+      "code": 1,
+      "threats": [],
+      "google_updated_at": "2026-12-15T16:20:36Z"
+     }
+    },
+    {
+     "name": "metamask_phishing_detect",
+     "verdict": "clean",
+     "checked_at": "2026-12-15T19:45:18Z",
+     "evidence_url": "https://github.com/MetaMask/eth-phishing-detect/blob/main/src/config.json"
+    },
+    {
+     "name": "scamsniffer",
+     "verdict": "clean",
+     "checked_at": "2026-12-15T19:45:18Z",
+     "evidence_url": "https://github.com/scamsniffer/scam-database/blob/main/blacklist/domains.json"
+    },
+    {
+     "name": "cert_polska",
+     "verdict": "clean",
+     "checked_at": "2026-12-15T19:45:19Z",
+     "evidence_url": "https://cert.pl/en/warning-list/"
+    }
+   ]
   }
  },
  "removed_hosts": {
