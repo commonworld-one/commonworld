@@ -84,7 +84,7 @@ class CommittedData(unittest.TestCase):
         live = {e['slug'] for e in snap['platforms'] if e.get('status') == 'live'}
         cards = reach.load()
         self.assertEqual(reach.validate(cards, live, {e['slug'] for e in snap['platforms']}), [])
-        self.assertEqual(cards['moltchan']['state'], 'stale')
+        self.assertNotIn('moltchan', cards)  # closed on 2026-12-15: notes apply only to live cards
         self.assertEqual(cards['clawprint']['state'], 'challenge_walled')
 
 

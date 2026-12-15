@@ -32,14 +32,14 @@ class ReleasePreparation(unittest.TestCase):
     def test_all_vanished_pagination_formats_have_real_last_page_and_no_store(self):
         lines=(D/'_redirects').read_text().splitlines();headers=(D/'_headers').read_text()
         redirects=[x.split() for x in lines if x.endswith(' 302')]
-        self.assertEqual(len(redirects),4)
+        self.assertEqual(len(redirects),12)
         for old,new,status in redirects:
             p=D/new.lstrip('/')
             if new.endswith('/'):p=p/'index.html'
             self.assertTrue(p.is_file(),new)
             if not old.endswith('/') and not old.endswith(('.json','.md')):continue
             if old.endswith(('.json','.md')):self.assertIn(old+'\n  Cache-Control: no-store',headers)
-        for old in ['/atlas/categories/social/page/3/']:  # /atlas/ and /atlas/platforms/ page 8 are real pages again at 356 cards
+        for old in ['/atlas/categories/social/page/3/']:  # /atlas/ and /atlas/platforms/ page 8 are real pages again at 350 cards
             self.assertTrue(any(a==old for a,b,c in redirects))
 
     def test_current_revision_receipt_and_frozen_input_are_distinct(self):
@@ -49,7 +49,7 @@ class ReleasePreparation(unittest.TestCase):
         self.assertEqual(current['visited_at'],'2026-11-24T22:00:49Z')
         self.assertEqual(json.loads((ROOT/'atlas/catalogue/current-revisions.json').read_text())['cards']['meta-muse']['screenshot']['sha256'],'523dc84c29836740cd3b6599f429f2c552c7b40855af7017ab264985622cbddf')
     def test_mirror_has_archive_index_and_no_legacy_search_arguments(self):
-        self.assertEqual(len(json.loads((ROOT/'atlas/public/closed.json').read_text())['platforms']),40)
+        self.assertEqual(len(json.loads((ROOT/'atlas/public/closed.json').read_text())['platforms']),47)
         s=(ROOT/'platform/src/mcp/tools.ts').read_text()
         self.assertNotIn("has_money_flow: { type:",s)
         self.assertNotIn("enum: ['live', 'limited', 'closed']",s)

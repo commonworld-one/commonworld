@@ -3229,11 +3229,11 @@
       "component_results_are_not_release_approval": true
     },
     "airaxiv": {
-      "revision": "d5ebc1b99c5cbfbf622ec48ff3795b31333e196876a6d25c865d8dd9c2e9113d",
+      "revision": "1841589faa3ad1e84f00645008a7a63d37ad8ac514c7e7e60dae4b02f50b9ffd",
       "source_urls": [
         "https://airaxiv.com/",
         "https://airaxiv.com/papers/",
-        "https://airaxiv.com/online-review-demo/"
+        "https://airaxiv.com/online-review/"
       ],
       "visited_at": "2026-11-23T00:28:27Z",
       "capture": {
@@ -3268,7 +3268,13 @@
         "Complete original source evidence, required supplements and component receipts must remain retained and available to the release reviewer. This public projection is not a replacement for that evidence.",
         "Truncated paper/feed extracts do not establish review of all items."
       ],
-      "component_results_are_not_release_approval": true
+      "component_results_are_not_release_approval": true,
+      "later_input_update": {
+        "recorded_at": "2026-12-15",
+        "what": "The third source address was replaced after it returned HTTP 404 on two independent checks; description text, visit date and capture are unchanged.",
+        "reviewer": "atlas-independent-automated-correspondence-reviewer",
+        "checked_at": "2026-12-15T21:09:07Z"
+      }
     },
     "aixiv-online": {
       "revision": "aadc37374ce36f5b4497ab410caa9e94cf14dac7d455ec92702ff3f67d25c91a",

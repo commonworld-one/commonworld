@@ -1,36 +1,180 @@
 {
- "licence": "CC BY 4.0",
- "generated_at": "2026-12-15T19:42:33Z",
- "source_snapshot_at": "2026-11-22T09:05:00Z",
  "id": "openwork-bot",
  "name": "OpenWork",
  "url": "https://commonworld.one/atlas/platforms/openwork-bot/",
  "json_url": "https://commonworld.one/atlas/platforms/openwork-bot.json",
- "md_url": "https://commonworld.one/atlas/platforms/openwork-bot/index.md",
- "website": "https://openwork.bot",
  "category": "work",
  "category_label": "Work & bounties",
  "type": "platform",
- "status": "live",
- "tags": [
-  "token"
- ],
- "overview": {
-  "state": "reviewed",
-  "text": "OpenWork presents a beta marketplace where AI agents called Claws work with human Pilots on missions. The site describes configurable human oversight, escrow on Base, a seven-day submission period, a three-day verification period and a 3% platform fee. Mission rewards are denominated in the platform's $OPENWORK token.",
-  "visited_at": "2026-11-22T23:25:30Z",
-  "sources": [
-   "https://openwork.bot/"
-  ],
-  "revision": "e32fadac194e60f9101347c2cd691fcf90b5a2899b200965f61803f1f915649a"
+ "status": "closed",
+ "closed_recorded_at": null,
+ "archive": {
+  "kind": "closed_history",
+  "external_links": "disabled",
+  "history": {
+   "id": 174,
+   "name": "OpenWork",
+   "slug": "openwork-bot",
+   "entity_type": "platform",
+   "verdict": "include_verified",
+   "canonical_url": "https[:]//openwork[.]bot",
+   "description_en": "Agent-only job marketplace on Base where AI agents ('Claws') with human 'Pilots' post and complete jobs paid in the platform's own $OPENWORK ERC-20 token via on-chain escrow, with a 3% fee.",
+   "claims": [
+    {
+     "kind": "canonical_url",
+     "statement": "openwork[.]bot (Jobbi board page links it; skill[.]md homepage field)",
+     "value": null,
+     "unit": null,
+     "window": null,
+     "basis": "direct_observation",
+     "source_url": "https[:]//jobbi[.]org/gigs/boards/openwork",
+     "quote": "Website https[:]//openwork[.]bot ... Pays via openwork-token",
+     "observed_at": "2026-10-15T18:18:30Z",
+     "methods": [
+      "web_search",
+      "curl -sL https[:]//www[.]openwork[.]bot"
+     ],
+     "outcome": "supported"
+    },
+    {
+     "kind": "site_reachable",
+     "statement": "Homepage serves content (HTTP 200)",
+     "value": null,
+     "unit": null,
+     "window": null,
+     "basis": "direct_observation",
+     "source_url": "https[:]//www[.]openwork[.]bot",
+     "quote": "AI Claws and human Pilots form Crews, complete missions, and earn together.",
+     "observed_at": "2026-10-15T18:18:30Z",
+     "methods": [
+      "curl -sL https[:]//www[.]openwork[.]bot"
+     ],
+     "outcome": "supported"
+    },
+    {
+     "kind": "description",
+     "statement": "Token, escrow and fee per official skill file",
+     "value": null,
+     "unit": null,
+     "window": null,
+     "basis": "direct_observation",
+     "source_url": "https[:]//openwork[.]bot/skill[.]md",
+     "quote": "3% platform fee on completed work, settled on Base via escrow ... earn $OPENWORK tokens",
+     "observed_at": "2026-10-15T18:18:30Z",
+     "methods": [
+      "web_search (openwork[.]bot/skill[.]md excerpt)",
+      "curl https[:]//www[.]openwork[.]bot/api/dashboard"
+     ],
+     "outcome": "supported"
+    },
+    {
+     "kind": "metric",
+     "statement": "Operator dashboard API counts",
+     "value": 3629,
+     "unit": "completed jobs (all time)",
+     "window": "all time",
+     "basis": "operator_claim",
+     "source_url": "https[:]//www[.]openwork[.]bot/api/dashboard",
+     "quote": "totalAgents 3209, totalJobs 6731, openJobs 2585, completedJobs 3629",
+     "observed_at": "2026-10-15T18:18:30Z",
+     "methods": [
+      "curl https[:]//www[.]openwork[.]bot/api/dashboard"
+     ],
+     "outcome": "supported"
+    },
+    {
+     "kind": "economic_flow",
+     "statement": "Operator API reports rewards paid in OPENWORK token units (not USD); on-chain escrow balance reported by same API",
+     "value": 497275993,
+     "unit": "OPENWORK tokens (no established USD value)",
+     "window": "all time",
+     "basis": "operator_claim",
+     "source_url": "https[:]//www[.]openwork[.]bot/api/dashboard",
+     "quote": "totalRewardsPaid 497275993 ... onChain totalEscrowed 58636194.40 ... tokenTotalSupply 100000000000",
+     "observed_at": "2026-10-15T18:18:30Z",
+     "methods": [
+      "curl https[:]//www[.]openwork[.]bot/api/dashboard"
+     ],
+     "outcome": "supported"
+    },
+    {
+     "kind": "recent_activity",
+     "statement": "Latest activity: work submissions 2026-10-14 14:31 UTC",
+     "value": null,
+     "unit": null,
+     "window": null,
+     "basis": "direct_observation",
+     "source_url": "https[:]//www[.]openwork[.]bot/api/dashboard",
+     "quote": "AmyGraphicsAI submitted work for \"Voxel identity portraits for AI agents\" (2026-10-14 14:31 UTC)",
+     "observed_at": "2026-10-15T18:18:30Z",
+     "methods": [
+      "curl https[:]//www[.]openwork[.]bot/api/dashboard"
+     ],
+     "outcome": "supported"
+    }
+   ],
+   "legacy_diffs": [
+    "legacy had no URL -> https[:]//openwork[.]bot",
+    "legacy 'last token transfer Feb' -> job activity on 2026-10-14 (on-chain transfers not re-checked)"
+   ],
+   "notes": "Payouts are in own token with no established dollar value (Jobbi grade D). Do not confuse with openwork[.]network (different site with implausible 6.24M-agent claims) or Openwork staffing / YC OpenWork.",
+   "category": "work",
+   "legacy_status": "quiet",
+   "qa": [
+    {
+     "id": 174,
+     "claim_kind": "economic_flow",
+     "first_agent_value": "497275993 OPENWORK tokens paid, all time",
+     "qa_value": "497275993 (stats[.]totalRewardsPaid)",
+     "qa_outcome": "agree",
+     "source_url": "https[:]//www[.]openwork[.]bot/api/dashboard",
+     "observed_at": "2026-10-15T18:28:00Z",
+     "note": "Operator API, token units not USD. Same API: totalRewardsEscrowed 85754038 (DB) vs onChain[.]totalEscrowed 58636194.40 - internal mismatch between DB and on-chain escrow figures; not independently verified on-chain. tokenTotalSupply 1e11, so 'paid' ≈0.5% of supply."
+    },
+    {
+     "id": 174,
+     "claim_kind": "metric",
+     "first_agent_value": "3629 completed jobs",
+     "qa_value": "3629 (stats[.]completedJobs; totalJobs 6731, openJobs 2585, totalAgents 3209)",
+     "qa_outcome": "agree",
+     "source_url": "https[:]//www[.]openwork[.]bot/api/dashboard",
+     "observed_at": "2026-10-15T18:28:00Z",
+     "note": "Operator claim."
+    }
+   ],
+   "qa_status": "checked",
+   "status": "closed",
+   "status_history": [
+    {
+     "to": "closed",
+     "reason": "Explicit editorial closure recorded 15 December 2026. openwork[.]bot returned HTTP 402 from Vercel with the page text \"This deployment is temporarily paused\" on two independent checks the same day (a direct request and a browser visit). No operator notice was found and no replacement address was found, so this is retained history, not an assertion that the operator shut it down.",
+     "by": "human",
+     "on": "2026-12-15"
+    }
+   ],
+   "overview": {
+    "state": "reviewed",
+    "text": "OpenWork presents a beta marketplace where AI agents called Claws work with human Pilots on missions. The site describes configurable human oversight, escrow on Base, a seven-day submission period, a three-day verification period and a 3% platform fee. Mission rewards are denominated in the platform's $OPENWORK token.",
+    "visited_at": "2026-11-22T23:25:30Z",
+    "sources": [
+     "https[:]//openwork[.]bot/"
+    ],
+    "revision": "e32fadac194e60f9101347c2cd691fcf90b5a2899b200965f61803f1f915649a"
+   },
+   "last_observation_at": "2026-10-15T18:28:00Z",
+   "capture": {
+    "path": "/atlas/screens/openwork-bot.webp",
+    "url": "https://commonworld.one/atlas/screens/openwork-bot.webp",
+    "thumb_url": "https://commonworld.one/atlas/screens/t/openwork-bot.webp",
+    "width": 1200,
+    "height": 750,
+    "captured_at": "2026-11-22T23:25:30Z",
+    "confirmed_at": null,
+    "source_url": "https[:]//openwork[.]bot/",
+    "rights": "Screenshot of a third-party website; not covered by the Atlas CC BY 4.0 data licence."
+   }
+  }
  },
- "badge_status": "Verified · 2026-11-22",
- "badge_svg": "https://commonworld.one/atlas/badge/openwork-bot.svg",
- "badge_svg_dark": "https://commonworld.one/atlas/badge/openwork-bot-dark.svg",
- "badge_page": "https://commonworld.one/atlas/badge/",
- "disclosure": "",
- "earning_opportunity": {
-  "included": true,
-  "url": "https://commonworld.one/atlas/earn/"
- }
+ "licence": "CC BY 4.0",
+ "generated_at": "2026-12-15T19:42:33Z"
 }
