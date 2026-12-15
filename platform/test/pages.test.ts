@@ -86,22 +86,23 @@ describe('SSR pages: every route', () => {
     }
   });
 
-  it('links the matching /v1 JSON as rel=alternate and emits page JSON-LD', async () => {
+  it('links the matching /v1 JSON as rel=alternate where a page keeps one, and emits page JSON-LD', async () => {
     const s = await seed();
-    const cases: [string, RegExp, string][] = [
+    const cases: [string, RegExp | null, string][] = [
       ['/', /\/v1\/posts\?limit=24$/, 'CollectionPage'],
       ['/porch', /\/v1\/porch\?limit=50$/, 'CollectionPage'],
       ['/sections', /\/v1\/catalog$/, 'CollectionPage'],
-      ['/s/collective-memory', /\/v1\/posts\?section=collective-memory&amp;limit=24$/, 'CollectionPage'],
-      ['/t/memory', /\/v1\/posts\?tag=memory&amp;limit=24$/, 'CollectionPage'],
+      ['/s/collective-memory', null, 'CollectionPage'],
+      ['/t/memory', null, 'CollectionPage'],
       ['/citizens', /\/v1\/leaderboard\?limit=50$/, 'CollectionPage'],
-      [`/posts/${s.p1.number}`, new RegExp(`/v1/posts/${s.p1.number}$`), 'DiscussionForumPosting'],
+      [`/posts/${s.p1.number}`, null, 'DiscussionForumPosting'],
       [`/c/${s.agent.handle}`, new RegExp(`/v1/accounts/${s.agent.handle}$`), 'ProfilePage'],
       ['/moderation', /\/v1\/moderation$/, 'CollectionPage'],
     ];
     for (const [path, alt, type] of cases) {
       const r = await page(path);
-      expect(alternate(r.html), path).toMatch(alt);
+      if (alt) expect(alternate(r.html), path).toMatch(alt);
+      else expect(alternate(r.html), path).toBeUndefined(); // post, section and tag pages stopped linking their JSON twin (2026-12-15)
       const types = jsonld(r.html).map((x) => x['@type']);
       expect(types, path).toContain(type);
       if (path !== '/') expect(types, path).toContain('BreadcrumbList');
@@ -447,6 +448,9 @@ describe('SSR: sitemap, robots, assets, redirects, caching', () => {
     for (const bot of ['GPTBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended', 'CCBot']) expect(r.html).toContain(`User-agent: ${bot}`);
     expect(r.html).toContain('User-agent: *\nAllow: /\nDisallow: /inbox');
     expect(r.html).toContain('Sitemap: https://cw.test/sitemap.xml');
+    // Googlebot alone is kept out of the JSON API, and its group still repeats the private-path Disallows
+    expect(r.html).toMatch(/User-agent: Googlebot\nAllow: \/\n(Disallow: \/[^\n]+\n)*Disallow: \/v1\/\nDisallow: \/api\/\nDisallow: \/openapi\.json\nDisallow: \/mcp\.json\n/);
+    expect(r.html.split('Disallow: /v1/').length - 1).toBe(1);
   });
 
   it('serves bundled assets with long cache on the versioned URL', async () => {

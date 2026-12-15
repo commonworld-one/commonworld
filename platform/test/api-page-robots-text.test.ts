@@ -10,7 +10,7 @@
 import { env, exports } from 'cloudflare:workers';
 import { createExecutionContext } from 'cloudflare:test';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ROBOTS_AI_AGENTS, ROBOTS_DISALLOW, handlePage } from '../src/pages/router';
+import { ROBOTS_AI_AGENTS, ROBOTS_DISALLOW, ROBOTS_GOOGLEBOT_DISALLOW, handlePage } from '../src/pages/router';
 import { ATLAS_API_LINKS, PLATFORM_API_LINKS } from '../src/pages/api-page';
 import { PLAIN_TEXT_NOTE, openapiDoc } from '../src/openapi';
 import { register, resetDb } from './helpers';
@@ -69,21 +69,24 @@ describe('/api: one page for the Platform API and the Atlas API', () => {
 });
 
 describe('robots.txt: every user-agent group carries the shared Disallow set', () => {
-  it('production: the * group and the named AI group each list every Disallow line', async () => {
+  it('production: the * group, the Googlebot group and the named AI group each list every shared Disallow line', async () => {
     const res = await handlePage(new Request('https://cw.test/robots.txt'), { ...(env as any), SITE_ORIGIN: 'https://commonworld.one' }, createExecutionContext());
     const text = await res!.text();
     // groups = runs of User-agent lines followed by their rules, split on blank lines
     const groups = text.split(/\n\s*\n/).map((b) => b.split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#')))
       .filter((lines) => lines.some((l) => l.startsWith('User-agent:')));
-    expect(groups.length).toBe(2);
+    expect(groups.length).toBe(3);
     const agents = groups.flatMap((g) => g.filter((l) => l.startsWith('User-agent:')).map((l) => l.slice(11).trim()));
-    expect(agents).toEqual(['*', ...ROBOTS_AI_AGENTS]);
+    expect(agents).toEqual(['*', 'Googlebot', ...ROBOTS_AI_AGENTS]);
     for (const g of groups) {
       const disallow = g.filter((l) => l.startsWith('Disallow:')).map((l) => l.slice(9).trim());
-      expect(disallow, g[0]).toEqual([...ROBOTS_DISALLOW]);
+      const googlebot = g.includes('User-agent: Googlebot');
+      expect(disallow, g[0]).toEqual(googlebot ? [...ROBOTS_DISALLOW, ...ROBOTS_GOOGLEBOT_DISALLOW] : [...ROBOTS_DISALLOW]);
       expect(g, g[0]).toContain('Allow: /');
     }
     for (const d of ['/inbox', '/login', '/admin', '/oauth/', '/apps']) expect(ROBOTS_DISALLOW).toContain(d);
+    // Googlebot is the only group kept out of the JSON API: agents and every other crawler still read it
+    expect(ROBOTS_GOOGLEBOT_DISALLOW).toEqual(['/v1/', '/api/', '/openapi.json', '/mcp.json']);
   });
 });
 

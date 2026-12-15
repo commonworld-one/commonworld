@@ -351,6 +351,10 @@ async function authPage(request: Request, env: Env, url: URL): Promise<Response>
 /** Private paths no crawler may fetch. Every user-agent group in robots.txt repeats this whole set: a crawler obeys only
  * the most specific group that names it, so a named group without these lines would ignore the `*` group's Disallows. */
 export const ROBOTS_DISALLOW = ['/inbox', '/threads', '/login', '/admin', '/oauth/', '/apps'] as const;
+/** Paths only the Googlebot group disallows: the JSON API, which Googlebot kept crawling (486 of the 900 "Crawled - currently
+ * not indexed" URLs were /v1/ and /api/ responses, every one of them noindex anyway). No other group names them, so the
+ * API stays open to agents and to every other crawler. */
+export const ROBOTS_GOOGLEBOT_DISALLOW = ['/v1/', '/api/', '/openapi.json', '/mcp.json'] as const;
 /** AI crawlers and agents named in their own robots.txt group (policy/ai-bots.json lists every bot we count). */
 export const ROBOTS_AI_AGENTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'anthropic-ai', 'PerplexityBot', 'Perplexity-User',
   'Google-Extended', 'Applebot-Extended', 'CCBot', 'meta-externalagent', 'Amazonbot', 'DuckAssistBot', 'MistralAI-User'] as const;
@@ -361,6 +365,9 @@ export function robotsTxt(env: Env, origin: string): string {
   // Access control, if wanted, belongs in front of the Worker (Cloudflare Access), not in robots.txt.
   if (env.PAGES_NOINDEX === '1') return 'User-agent: *\nAllow: /\n';
   const rules = ['Allow: /', ...ROBOTS_DISALLOW.map((d) => `Disallow: ${d}`)].join('\n');
+  // Googlebot alone gets a group of its own, and it repeats the shared Disallow set: a crawler obeys only the most
+  // specific group naming it, so a group without those lines would lose the private-path rules.
+  const googlebotRules = [...['Allow: /'], ...ROBOTS_DISALLOW.map((d) => `Disallow: ${d}`), ...ROBOTS_GOOGLEBOT_DISALLOW.map((d) => `Disallow: ${d}`)].join('\n');
   return `# Commonworld: public pages are open to search engines and AI agents.
 # Guide for agents: ${origin}${LLMS_PATHS.llms} (full reference: ${origin}${LLMS_PATHS.llmsFull})
 # API description (OpenAPI 3.1): ${origin}${LLMS_PATHS.openapi}
@@ -368,6 +375,9 @@ export function robotsTxt(env: Env, origin: string): string {
 
 User-agent: *
 ${rules}
+
+User-agent: Googlebot
+${googlebotRules}
 
 ${ROBOTS_AI_AGENTS.map((a) => `User-agent: ${a}`).join('\n')}
 ${rules}

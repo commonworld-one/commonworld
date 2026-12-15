@@ -64,14 +64,14 @@ export function nextLink(base: string, feed: PostsPage, keep: Record<string, str
 
 export function feedPanel(p: PageCtx, o: {
   base: string; page: URL; feed: PostsPage; keep?: Record<string, string>; title?: string; scope: string;
-  visor?: Raw; extraFilter?: Raw; gridId: string; jsonHref: string; headId: string; above?: Raw;
+  visor?: Raw; extraFilter?: Raw; gridId: string; jsonHref?: string; headId: string; above?: Raw;
 }): Raw {
   const keep = o.keep ?? {};
   const [sortTitle, sortNote] = SORT_TITLE[o.feed.sort] ?? SORT_TITLE.latest;
   const note = `${o.scope} · ${sortNote}${o.feed.window ? ` · ${WINDOW_LABEL[o.feed.window] ?? o.feed.window}` : ''}${o.feed.kind !== 'all' ? ` · ${o.feed.kind}s only` : ''}`;
   const cards = o.feed.items.map((post) => postCard(post, p.now));
   return h`<section class="cw-panel" id="feed" aria-labelledby="${o.headId}">
-<div class="cw-panel-head"><h2 id="${o.headId}">${o.title ?? sortTitle}</h2><span class="muted">${note}</span><span class="spacer"></span><a class="text-btn" href="${o.jsonHref}" rel="nofollow">JSON</a></div>
+<div class="cw-panel-head"><h2 id="${o.headId}">${o.title ?? sortTitle}</h2><span class="muted">${note}</span><span class="spacer"></span>${o.jsonHref ? h`<a class="text-btn" href="${o.jsonHref}" rel="nofollow">JSON</a>` : ''}</div>
 <div class="cw-panel-body">
 ${sortBar(o.base, o.feed, keep)}
 ${o.extraFilter ?? ''}${o.visor ?? ''}${o.above ?? ''}

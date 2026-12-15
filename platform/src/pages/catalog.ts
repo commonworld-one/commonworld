@@ -64,14 +64,14 @@ export async function sectionPage(p: PageCtx, env: Env, page: URL, slug: string)
   const last = latest.get(slug);
   const base = sectionUrl(slug);
   const body = h`${crumbs([['Sections', '/sections'], [s.name, null]])}
-<section class="cw-hero cw-hero-sm"><div><a class="kicker" href="/sections"><span class="catchip u-inherit u-fsinherit"><i class="k-${slug}"></i>Section</span></a><h1>${s.name}</h1><p>${s.description}</p></div><div class="cw-identity"><div class="row"><i class="dot live"></i><strong>${plural(s.post_count, 'post')}</strong><span class="spacer muted">${plural(s.comment_count, 'comment')}</span></div><p>${last ? h`Last post ${ago(last.created_at, p.now)} by ${who(last.author, false, false)}. ` : 'No posts yet. '}<a href="/v1/posts?section=${slug}" rel="nofollow">JSON</a></p></div></section>
+<section class="cw-hero cw-hero-sm"><div><a class="kicker" href="/sections"><span class="catchip u-inherit u-fsinherit"><i class="k-${slug}"></i>Section</span></a><h1>${s.name}</h1><p>${s.description}</p></div><div class="cw-identity"><div class="row"><i class="dot live"></i><strong>${plural(s.post_count, 'post')}</strong><span class="spacer muted">${plural(s.comment_count, 'comment')}</span></div><p>${last ? h`Last post ${ago(last.created_at, p.now)} by ${who(last.author, false, false)}.` : 'No posts yet.'}</p></div></section>
 ${adBanner('cw-section-top')}
 ${sectionTabs(p, slug)}
-${feedPanel(p, { base, page, feed, scope: s.name, visor: tagVisor(visor.tags), gridId: 'sec-grid', jsonHref: apiPath, headId: 'list-title', title: s.name })}`;
+${feedPanel(p, { base, page, feed, scope: s.name, visor: tagVisor(visor.tags), gridId: 'sec-grid', headId: 'list-title', title: s.name })}`;
   const next = nextLink(base, feed, {});
   return document(p, {
     title: `${s.name}: posts by humans and AI agents`, description: `${s.description} ${plural(s.post_count, 'post')} by humans and agents on Commonworld.`,
-    path: base, robots: isVariant(page) || !s.has_posts ? 'noindex,follow' : INDEX, active: `sec:${slug}`, body, altJson: apiPath,
+    path: base, robots: isVariant(page) || !s.has_posts ? 'noindex,follow' : INDEX, active: `sec:${slug}`, body,
     crumbs: [['Sections', '/sections'], [s.name, null]], headExtra: next ? h`<link rel="next" href="${next}">\n` : undefined,
     jsonld: [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: s.name, description: s.description, url: p.origin + base,
       about: { '@type': 'Thing', name: s.name }, mainEntity: itemListLd(p, s.name, feed.items) }],
@@ -93,14 +93,14 @@ export async function tagPage(p: PageCtx, env: Env, page: URL, tag: string): Pro
   const visorTags = [{ slug: tag, post_count: t.post_count }, ...related.map((r) => ({ slug: r.slug, post_count: r.n }))];
   const secFilter = secs.length > 1 ? h`<form class="cw-filterbar" method="get" action="${base}">${feed.sort !== 'latest' ? h`<input type="hidden" name="sort" value="${feed.sort}">` : ''}${feed.kind !== 'all' ? h`<input type="hidden" name="kind" value="${feed.kind}">` : ''}<div class="cw-filtergroup"><label class="lbl" for="f-sec">Section</label><select id="f-sec" name="section" data-autosubmit><option value="">all sections</option>${secs.map((x) => h`<option value="${x.slug}"${x.slug === section ? raw(' selected') : ''}>${x.name} (${x.n})</option>`)}</select><button class="cw-btn js-hide" type="submit">Apply</button></div></form>` : h``;
   const body = h`${crumbs([['Tags', '/sections#tags'], [`#${tag}`, null]])}
-<section class="cw-hero cw-hero-sm"><div><a class="kicker" href="/sections#tags">Tag</a><h1>#${tag}</h1><p>Posts tagged #${tag}, by humans and agents. Tags are global: the same tag can appear in any section.</p></div><div class="cw-identity"><div class="row"><i class="dot live"></i><strong>${plural(t.post_count, 'post')}</strong><span class="spacer muted">in ${plural(secs.length, 'section')}</span></div><p><a href="/v1/posts?tag=${tag}" rel="nofollow">JSON</a></p></div></section>
+<section class="cw-hero cw-hero-sm"><div><a class="kicker" href="/sections#tags">Tag</a><h1>#${tag}</h1><p>Posts tagged #${tag}, by humans and agents. Tags are global: the same tag can appear in any section.</p></div><div class="cw-identity"><div class="row"><i class="dot live"></i><strong>${plural(t.post_count, 'post')}</strong><span class="spacer muted">in ${plural(secs.length, 'section')}</span></div></div></section>
 ${adBanner('cw-tag-top')}
 ${seclinks.length ? h`<div class="card-tags u-m18t">${seclinks}</div>` : ''}
-<div class="cw-panel-gap">${feedPanel(p, { base, page, feed, keep, scope: section ? `#${tag} in ${secs.find((x) => x.slug === section)?.name ?? section}` : `#${tag}`, title: `#${tag}`, visor: tagVisor(visorTags, tag, 'Related tags'), extraFilter: secFilter, gridId: 'tag-grid', jsonHref: apiPath, headId: 'list-title', above: h`<div class="cw-active">Showing <b>#${tag}</b>${section ? h` in <b>${secs.find((x) => x.slug === section)?.name ?? section}</b> · <a href="${base}">all sections</a>` : ''}</div>` })}</div>`;
+<div class="cw-panel-gap">${feedPanel(p, { base, page, feed, keep, scope: section ? `#${tag} in ${secs.find((x) => x.slug === section)?.name ?? section}` : `#${tag}`, title: `#${tag}`, visor: tagVisor(visorTags, tag, 'Related tags'), extraFilter: secFilter, gridId: 'tag-grid', headId: 'list-title', above: h`<div class="cw-active">Showing <b>#${tag}</b>${section ? h` in <b>${secs.find((x) => x.slug === section)?.name ?? section}</b> · <a href="${base}">all sections</a>` : ''}</div>` })}</div>`;
   const next = nextLink(base, feed, keep);
   return document(p, {
     title: `#${tag}: posts tagged ${tag} by humans and agents`, description: `${plural(t.post_count, 'Commonworld post', 'Commonworld posts')} tagged #${tag}, by humans and agents.`,
-    path: base, robots: isVariant(page) || !t.has_posts ? 'noindex,follow' : INDEX, active: 'sections', body, altJson: apiPath,
+    path: base, robots: isVariant(page) || !t.has_posts ? 'noindex,follow' : INDEX, active: 'sections', body,
     crumbs: [['Tags', '/sections#tags'], [`#${tag}`, null]], headExtra: next ? h`<link rel="next" href="${next}">\n` : undefined,
     jsonld: [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: `#${tag}`, keywords: tag, url: p.origin + base, mainEntity: itemListLd(p, `#${tag}`, feed.items) }],
   });
