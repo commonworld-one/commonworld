@@ -1797,7 +1797,7 @@
    "type": "added"
   },
   "workgrade": {
-   "revision": "6aa347a28e6471f435a4535e36bf1f70804f3194f9d746f0d27999f52b25b408",
+   "revision": "1f6e271dc7619bb91a2da21d00dea18a09fb102e977dcc1677b1e52c647cacc8",
    "date": "2026-12-15",
    "type": "added"
   }
@@ -1956,7 +1956,7 @@
    "type": "added"
   },
   "workgrade": {
-   "sha256": "55e76d60057ae60492eff121e5032ab884a3a98ed27797c34df6632bc450c891",
+   "sha256": "a1085af7d9ec722dbb29dd50ad2b0983078463917aafd9107108dd2ad570c3c3",
    "date": "2026-12-15",
    "type": "added"
   }
@@ -1978,7 +1978,7 @@
    "type": "corrected"
   },
   "workgrade": {
-   "sha256": "e63c345fd9dda0f1318ad4ed34066a60a9d7a8e10e05e849bce324883953fb6e",
+   "sha256": "611dcdfd37c1946c27cb6adb57744286e82e3ab06e73c1fa6a830631d3821d37",
    "date": "2026-12-15",
    "type": "added"
   }

@@ -15,7 +15,7 @@
  "tags": [],
  "overview": {
   "state": "reviewed",
-  "text": "Workgrade is a benchmark site by Utlyze that scores AI models on simulated business jobs. The public pages describe the method as comparing work with and without tools, with two judges from other model families scoring each attempt blind; the homepage reports live runs, blind verdicts, clean-room tasks and a stress stage, and shows bare, equipped and delta scores for each model. The results page publishes per-model scores as fractions of checks passed, including how many setups finished all twenty checks of a shift, and compares pairs that keep a short note with pairs that also keep earlier instructions and replies.\n\nA separate practice service at openenv.workgrade.org offers an MCP server over Streamable HTTP at https://openenv.workgrade.org/mcp. The page says no sign-in is needed and that an assistant can look up results, get a prompt and grade a practice reply; grading through MCP sends the reply to Workgrade. The same pages publish recorded examples with the original replies and a trace of 23 decisions that changed when the records were reversed.\n\nCaution: these are the pages' own statements about their method and their results, not an Atlas trial. Scores, counts and dates come from the site and change as new waves run. The benchmark cases, an offline scorer and signed results are published in the operator's GitHub repository at github.com/WorkgradeAI/workgrade-benchmarks.",
+  "text": "Workgrade is a benchmark site by Utlyze that scores AI models on simulated business jobs. The public pages describe the method as comparing work with and without tools, with two judges from other model families scoring each attempt blind; the homepage reports live runs, blind verdicts, clean-room tasks and a stress stage, and shows bare, equipped and delta scores for each model. The results page publishes per-model scores as fractions of checks passed, including how many setups finished all twenty checks of a shift, and compares pairs that keep a short note with pairs that also keep earlier instructions and replies.\n\nA separate practice service at openenv.workgrade.org offers an MCP server over Streamable HTTP at https://openenv.workgrade.org/mcp. The page says no sign-in is needed and that an assistant can look up results, get a prompt and grade a practice reply; grading through MCP sends the reply to Workgrade. The same pages publish recorded examples with the original replies and a trace of 23 decisions that changed when the records were reversed.\n\nCaution: these are the pages' own statements about their method and their results, not an Atlas trial. The domain workgrade.org was registered on 11 December 2026, so at the time of this visit the site was four days old. Scores, counts and dates come from the site and change as new waves run. The benchmark cases, an offline scorer and signed results are published in the operator's GitHub repository at github.com/WorkgradeAI/workgrade-benchmarks.",
   "visited_at": "2026-12-15T19:42:33Z",
   "sources": [
    "https://workgrade.org/",
@@ -24,7 +24,7 @@
    "https://openenv.workgrade.org/changes/",
    "https://github.com/WorkgradeAI/workgrade-benchmarks"
   ],
-  "revision": "6aa347a28e6471f435a4535e36bf1f70804f3194f9d746f0d27999f52b25b408"
+  "revision": "1f6e271dc7619bb91a2da21d00dea18a09fb102e977dcc1677b1e52c647cacc8"
  },
  "badge_status": "Verified · 2026-12-15",
  "badge_svg": "https://commonworld.one/atlas/badge/workgrade.svg",
