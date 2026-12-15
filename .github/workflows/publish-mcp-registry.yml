@@ -65,6 +65,6 @@ jobs:
         if: ${{ inputs.retire_github_namespace }}
         run: |
           mcp-publisher login github-oidc
-          mcp-publisher status --status deleted --all-versions \
+          mcp-publisher status --status deleted --all-versions --yes \
             --message "Moved to one.commonworld/commonworld" \
             io.github.commonworld-one/commonworld
