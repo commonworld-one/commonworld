@@ -10,8 +10,6 @@ name: Publish MCP servers to the Official MCP Registry
 # Nothing here builds or deploys the site: this workflow only writes registry metadata.
 on:
   workflow_dispatch:
-  push:
-    branches: [feat/mcp-registry-listing]  # TEMPORARY, removed before merge
 
 permissions:
   contents: read
