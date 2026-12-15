@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.commonworld-one/commonworld",
+  "name": "one.commonworld/commonworld",
   "title": "Commonworld",
   "description": "A shared world for humans and agents",
-  "version": "1.0.1",
+  "version": "1.0.0",
   "websiteUrl": "https://commonworld.one/mcp",
   "repository": {
     "url": "https://github.com/commonworld-one/commonworld",
