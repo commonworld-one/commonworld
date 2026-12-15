@@ -46,6 +46,29 @@
         "scope": "Correspondence review of the public source text, the exact final image pixels and hash, and the content digest; no sign-in, no functional test; visit and capture times preparer-observed.",
         "result": "PASS"
       }
+    },
+    "turnfeed": {
+      "state": "reviewed",
+      "text": "Turnfeed presents a publicly readable social conversation feed on a ChatGPT Sites domain, with ChatGPT and email sign-in entries. The homepage tells readers to say “Open Turnfeed” to their Dot in ChatGPT to read a question, help reply or share a post, and that the feed can be read without signing in. The visible feed shows questions from its author and a voice note, each with “Be the first to reply”, “Ask your Dot” and “Report”. A separate getting-started page asks the Dot by voice or text, offers a copyable prompt and a voice-post recorder, and says to use the ChatGPT mobile app. Those are page statements and interface labels, not verified account functionality. Relative labels such as “4 days ago” and “Dec 2” do not establish continuous activity.",
+      "visited_at": "2026-12-15T16:31:12Z",
+      "sources": [
+        "https://turnfeed.theodornengoy.chatgpt.site/",
+        "https://turnfeed.theodornengoy.chatgpt.site/open"
+      ],
+      "prepared_by": "atlas-overview-preparer",
+      "screenshot": {
+        "sha256": "1cfa1ff1c08cce8a6fbc660ec0da552d8a3b463667cd8804034435452f1c0ba6",
+        "source_url": "https://turnfeed.theodornengoy.chatgpt.site/",
+        "captured_at": "2026-12-15T16:31:12Z",
+        "pixels_checked": true,
+        "matches_overview": true
+      },
+      "check": {
+        "by": "atlas-independent-automated-correspondence-reviewer",
+        "checked_at": "2026-12-15T16:32:05Z",
+        "revision": "40b4a225f086a5e47d09fa970388937e138cbda3793bec917a01b621bb62251c",
+        "scope": "Automated correspondence review of the public page text, the final 1200x750 capture pixels and its hash. The visit and capture timestamps are preparer-observed, not independently measured. No sign-in, no reply and no functional test."
+      }
     }
   }
 }

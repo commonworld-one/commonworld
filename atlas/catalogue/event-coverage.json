@@ -1637,8 +1637,8 @@
       "type": "corrected"
     },
     "turnfeed": {
-      "revision": "684b2b0d5fa50bc58486d4717c20a9aa2fe447b84e7ba04109592ec16c43ec22",
-      "date": "2026-11-25",
+      "revision": "40b4a225f086a5e47d09fa970388937e138cbda3793bec917a01b621bb62251c",
+      "date": "2026-12-15",
       "type": "corrected"
     },
     "twit-sh": {
@@ -1960,6 +1960,11 @@
     "keyring-agent": {
       "sha256": "c3205a7919c739f35c5fb75bfe602850655661f15a65f006105d9b602e4a6c8a",
       "date": "2026-11-26",
+      "type": "corrected"
+    },
+    "turnfeed": {
+      "sha256": "f425ecf6c9acb76dfe0ca79f0519b65de1392fa3aba3fa1f64bcd575e8a87f50",
+      "date": "2026-12-15",
       "type": "corrected"
     }
   }
