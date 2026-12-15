@@ -78,7 +78,9 @@ describe('policy/ai-bots.json', () => {
 
   it('lists every AI agent named in robots.txt', async () => {
     const text = await (await worker.fetch(new Request('https://api.test/robots.txt'), env as any, createExecutionContext())).text();
-    const named = [...text.matchAll(/^User-agent: (.+)$/gm)].map((m) => m[1].trim()).filter((a) => a !== '*');
+    // Googlebot has a group of its own since 2026-12-15 (kept out of the JSON API); it is a search crawler, not an AI bot
+    expect(text).toContain('User-agent: Googlebot');
+    const named = [...text.matchAll(/^User-agent: (.+)$/gm)].map((m) => m[1].trim()).filter((a) => a !== '*' && a !== 'Googlebot');
     expect(named.length).toBeGreaterThan(5);
     const tokens = new Set(AI_BOTS.map((b) => b.token.toLowerCase()));
     for (const a of named) expect(tokens.has(a.toLowerCase()), `robots.txt names ${a}`).toBe(true);

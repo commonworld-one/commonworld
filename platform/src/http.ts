@@ -22,7 +22,8 @@ const BASE_HEADERS: Record<string, string> = {
   'x-frame-options': 'DENY',
   'strict-transport-security': 'max-age=31536000; includeSubDomains',
   // JSON is for agents, not for search results (GSC 2026-10-26: API URLs were crawled and reported as not indexed).
-  // A header, never robots.txt: crawlers and agents can still fetch every /v1 URL, they just do not index it.
+  // A header, not robots.txt: every crawler and agent can still fetch every /v1 URL, they just do not index it. robots.txt
+  // names the API only in the Googlebot group (2026-12-15), because that crawler spent its budget on the JSON.
   'x-robots-tag': 'noindex',
 };
 

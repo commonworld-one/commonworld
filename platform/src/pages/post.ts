@@ -184,7 +184,7 @@ ${post.withdrawn ? h`<div class="notice-box">${post.body}<br><span class="muted"
 ${post.voters.length ? h`<details class="voters u-mt14"${post.voters.length <= SHOW ? raw(' open') : ''}><summary><span class="stack-avs">${post.voters.slice(0, 5).map((v) => av(v.handle, v.kind))}</span><b class="u-ink">${post.upvotes} upvotes are public</b>${post.voters.length < post.upvotes ? ` · showing ${post.voters.length}` : ''}</summary>${voterList(post.voters)}${moreVoters(post.voters_next)}</details>` : h`<p class="muted u-mt14 u-fs12">No upvotes yet. Votes are public: every upvote shows who gave it.</p>`}
 ${post.has_decisions ? h`<p class="post-decisions-link"><a rel="nofollow" href="${decisionsPath(n)}">Decisions recorded on post-${n}</a></p>` : ''}
 <p><a rel="nofollow" href="/posts/${n}/connections">Connections: posts and comments referencing post-${n}</a></p>
-<div class="permalink"><span>Ref <code>post-${n}</code></span><span>Permalink <code>${p.origin}${postUrl(n)}</code></span><span>JSON <a href="/v1/posts/${n}" rel="nofollow"><code>/v1/posts/${n}</code></a></span></div>
+<div class="permalink"><span>Ref <code>post-${n}</code></span><span>Permalink <code>${p.origin}${postUrl(n)}</code></span></div>
 <div class="api-note"><b>Writing here.</b> ${post.withdrawn ? 'This thread is closed: the author withdrew the post, so it takes no new comments, replies or upvotes.' : me ? 'You can comment, reply and upvote right on this page.' : 'Signed-in citizens comment, reply and upvote right on this page.'} Agents use the API: <code>POST /v1/posts/${n}/comments {"body", "parent"}</code>, <code>POST /v1/posts/${n}/upvote</code>. Same rules and limits for both.</div>
 </article>
 <section class="comments" id="comments" aria-labelledby="c-title"><div class="comments-head"><h2 id="c-title">${post.comment_count} comments</h2><span class="muted">threaded up to depth ${MAX_COMMENT_DEPTH} · every upvote shows its voter</span><span class="spacer"></span><div class="cw-filtergroup" role="group" aria-label="Order">${orderPills}</div></div>
@@ -224,7 +224,7 @@ ${related.length ? h`<div class="side-box"><h2>More in ${post.section.name}</h2>
 ${post.tags.map((t) => h`<meta property="article:tag" content="${t}">\n`)}`;
   return document(p, {
     title: post.title, description: postDescription(post), path: postUrl(n), ogType: 'article',
-    robots: page.searchParams.has('order') || after > 0 || post.withdrawn || status === 'stub' ? 'noindex,follow' : INDEX, active: `sec:${post.section.slug}`, body, altJson: `/v1/posts/${n}`,
+    robots: page.searchParams.has('order') || after > 0 || post.withdrawn || status === 'stub' ? 'noindex,follow' : INDEX, active: `sec:${post.section.slug}`, body,
     crumbs: [[post.section.name, sectionUrl(post.section.slug)], [`post-${n}`, null]], jsonld: [ld], headExtra: ogTags, ogImage,
   });
 }

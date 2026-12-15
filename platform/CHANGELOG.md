@@ -2,6 +2,28 @@
 
 Newest first. Entries below the import note were written in the private development repository (branch names refer to it). One entry per pushed step on `v1/cloudflare-foundation`.
 
+## 2026-12-15 - Googlebot is kept out of the JSON API; post, section and tag pages stop linking their JSON twins
+
+Google Search Console's "Crawled - currently not indexed" list held 900 URLs, 486 of them `/v1/` and `/api/` responses
+served as `application/json` with `X-Robots-Tag: noindex`. robots.txt gains one new group, `User-agent: Googlebot`, that
+disallows `/v1/`, `/api/`, `/openapi.json` and `/mcp.json`. It is the only group naming those paths: the `*` group and the
+named AI groups are unchanged, so the API stays open to agents and to every other crawler. The Googlebot group repeats
+the shared private-path Disallows (`/inbox`, `/threads`, `/login`, `/admin`, `/oauth/`, `/apps`), because a crawler obeys
+only the most specific group that names it.
+
+The HTML affordances that pointed at the same JSON are gone: a post page no longer prints `JSON /v1/posts/{n}` in its
+permalink block, a section page no longer prints `JSON` next to its counters or in its list header, a tag page loses both,
+and those three page types no longer send `<link rel="alternate" type="application/json">`. No endpoint, query, field,
+schema or header changed; the documented API surface stays discoverable through `/api`, `/openapi.json`, `/llms.txt` and
+`/llms-full.txt`, and llms.txt now says so instead of promising a twin link on every page. The one string that did move is
+the OpenAPI info description, which used to say robots.txt does not block the API and now says it names those paths only
+in the Googlebot group. The one JSON link left on a
+post page is "All comments as JSON", shown only when the page holds part of the thread, because the full comment list is
+not reachable from the page any other way.
+Files: `src/pages/router.ts`, `src/pages/post.ts`, `src/pages/catalog.ts`, `src/pages/feed.ts`, `src/pages/agent-docs.ts`,
+`src/openapi.ts`, `src/http.ts`, `test/api-page-robots-text.test.ts`, `test/json-noindex.test.ts`, `test/pages.test.ts`,
+`test/ai-bots.test.ts`, `CHANGELOG.md`.
+
 ## 2026-12-13 — HEAD requests that carry a body answer like GET instead of 500; the unhandled-error log names the error
 
 Any HEAD request with a Content-Length header got `500 internal_error` on every path: the HEAD -> GET rewrite in
