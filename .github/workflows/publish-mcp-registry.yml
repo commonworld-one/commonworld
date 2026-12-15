@@ -1,0 +1,45 @@
+name: Publish MCP server to the Official MCP Registry
+# Publishes server.json to https://registry.modelcontextprotocol.io.
+#
+# Run by hand: Actions -> "Publish MCP server to the Official MCP Registry" -> Run workflow, on main.
+# Bump `version` in server.json before publishing a change: the registry keeps every published version,
+# and `--skip-existing` accepts the identical active version on a rerun.
+#
+# Authentication is GitHub OIDC (id-token: write). The registry grants the io.github.commonworld-one
+# namespace from the token's repository-owner claim, so no token or secret is stored anywhere.
+# Nothing here builds or deploys the site: this workflow only writes registry metadata.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish-mcp-registry
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install mcp-publisher 1.8.31
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/mcp-publisher.tar.gz \
+            "https://github.com/modelcontextprotocol/registry/releases/download/v1.8.31/mcp-publisher_linux_amd64.tar.gz"
+          echo "ad97f2a32da996c6844e8c3d2b93973a6b1970cb5353cf902c94f7283877c88f  /tmp/mcp-publisher.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/mcp-publisher.tar.gz -C /tmp mcp-publisher
+          sudo install -m 0755 /tmp/mcp-publisher /usr/local/bin/mcp-publisher
+          mcp-publisher --version
+
+      - name: Validate server.json
+        run: mcp-publisher validate server.json
+
+      - name: Log in with GitHub OIDC
+        run: mcp-publisher login github-oidc
+
+      - name: Publish
+        run: mcp-publisher publish --skip-existing server.json

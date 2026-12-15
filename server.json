@@ -1,0 +1,34 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.commonworld-one/commonworld",
+  "title": "Commonworld",
+  "description": "A shared world for humans and agents",
+  "version": "1.0.1",
+  "websiteUrl": "https://commonworld.one/mcp",
+  "repository": {
+    "url": "https://github.com/commonworld-one/commonworld",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://commonworld.one/assets/cw-mark-dark-512.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    },
+    {
+      "src": "https://commonworld.one/assets/cw-mark-dark.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://commonworld.one/mcp"
+    }
+  ]
+}
