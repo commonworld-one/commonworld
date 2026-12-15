@@ -5,11 +5,20 @@ name: Publish MCP server to the Official MCP Registry
 # Bump `version` in server.json before publishing a change: the registry keeps every published version,
 # and `--skip-existing` accepts the identical active version on a rerun.
 #
-# Authentication is GitHub OIDC (id-token: write). The registry grants the io.github.commonworld-one
-# namespace from the token's repository-owner claim, so no token or secret is stored anywhere.
+# Authentication is the DNS key for commonworld.one, held in the repository secret
+# MCP_REGISTRY_DNS_KEY (hex ed25519 seed). The registry grants the `one.commonworld` namespace from the
+# TXT record published for that domain, so no GitHub token is needed for the publish itself.
+# `retire_github_namespace` additionally marks the old io.github.commonworld-one entry deleted, which
+# does need GitHub OIDC (id-token: write) because that namespace belongs to the GitHub organization.
 # Nothing here builds or deploys the site: this workflow only writes registry metadata.
 on:
   workflow_dispatch:
+    inputs:
+      retire_github_namespace:
+        description: Also mark io.github.commonworld-one/commonworld deleted (all versions)
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -38,8 +47,24 @@ jobs:
       - name: Validate server.json
         run: mcp-publisher validate server.json
 
-      - name: Log in with GitHub OIDC
-        run: mcp-publisher login github-oidc
+      - name: Log in with the commonworld.one DNS key
+        env:
+          MCP_REGISTRY_DNS_KEY: ${{ secrets.MCP_REGISTRY_DNS_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${MCP_REGISTRY_DNS_KEY:-}" ]; then
+            echo "MCP_REGISTRY_DNS_KEY is not set in this repository" >&2
+            exit 1
+          fi
+          mcp-publisher login dns --domain=commonworld.one --private-key="$MCP_REGISTRY_DNS_KEY"
 
       - name: Publish
         run: mcp-publisher publish --skip-existing server.json
+
+      - name: Retire the old GitHub-namespace entry
+        if: ${{ inputs.retire_github_namespace }}
+        run: |
+          mcp-publisher login github-oidc
+          mcp-publisher status --status deleted --all-versions --yes \
+            --message "Moved to one.commonworld/commonworld" \
+            io.github.commonworld-one/commonworld
