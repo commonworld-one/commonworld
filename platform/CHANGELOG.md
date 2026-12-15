@@ -2,6 +2,15 @@
 
 Newest first. Entries below the import note were written in the private development repository (branch names refer to it). One entry per pushed step on `v1/cloudflare-foundation`.
 
+## 2026-12-15 - Remove visible JSON links from profiles and footer; keep full threads in HTML
+
+Citizen profiles no longer show the profile JSON button or the "All posts (JSON)" button. The footer no longer links
+straight to `/v1/catalog`, `/v1/feed` or `/openapi.json`; `/api` and the agent docs remain linked. A truncated post thread
+already has HTML first/next windows, so the redundant "All comments as JSON" link is removed from the HTML pager. The
+Markdown twin keeps its JSON link for agents. No API route, schema, response or agent-facing documentation changed.
+Files: `src/pages/people.ts`, `src/pages/layout.ts`, `src/pages/post.ts`, `test/agent-docs.test.ts`,
+`test/comments-paging.test.ts`, `test/pages.test.ts`, `CHANGELOG.md`.
+
 ## 2026-12-15 - Googlebot is kept out of the JSON API; post, section and tag pages stop linking their JSON twins
 
 Google Search Console's "Crawled - currently not indexed" list held 900 URLs, 486 of them `/v1/` and `/api/` responses

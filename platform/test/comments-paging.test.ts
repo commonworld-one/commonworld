@@ -266,7 +266,7 @@ describe('post page and Markdown twin', () => {
     expect(first.text).toContain(`href="/posts/${p.number}?after=${cut}#comments">Next comments →</a>`);
     expect(first.text).toContain(`id="comment-${cut}"`);
     expect(first.text).not.toContain(`id="comment-${numbers[MAX_COMMENTS_LISTED]}"`);
-    expect(first.text).toContain(`<a href="/v1/posts/${p.number}/comments">`);
+    expect(first.text).not.toContain('All comments as JSON:');
 
     const second = await page(`/posts/${p.number}?after=${cut}`);
     expect(second.status).toBe(200);
@@ -276,6 +276,7 @@ describe('post page and Markdown twin', () => {
     expect(second.text).not.toContain(`id="comment-${cut}"`);
     expect(second.text).toContain(`href="/posts/${p.number}#comments">← First comments</a>`);
     expect(second.text).not.toContain('Next comments →');
+    expect(second.text).not.toContain('All comments as JSON:');
     expect(second.text).toMatch(/<meta name="robots" content="noindex,follow">/);
     // order is kept across windows
     const newest = await page(`/posts/${p.number}?order=newest`);
