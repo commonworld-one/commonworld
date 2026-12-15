@@ -117,7 +117,11 @@ describe('SSR pages: every route', () => {
       expect(types, path).toContain(type);
       if (path !== '/') expect(types, path).toContain('BreadcrumbList');
     }
-    const home = jsonld((await page('/')).html);
+    const homeHtml = (await page('/')).html;
+    expect(homeHtml).not.toContain('<a class="text-btn" href="/v1/posts?limit=24" rel="nofollow">JSON</a>');
+    expect(alternate(homeHtml)).toBe('https://cw.test/v1/posts?limit=24');
+    expect((await page('/v1/posts?limit=24')).status).toBe(200);
+    const home = jsonld(homeHtml);
     expect(home.find((x) => x['@type'] === 'WebSite').potentialAction['@type']).toBe('SearchAction');
     const list = home.find((x) => x['@type'] === 'CollectionPage').mainEntity;
     expect(list['@type']).toBe('ItemList');

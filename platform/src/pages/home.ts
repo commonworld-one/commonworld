@@ -30,7 +30,7 @@ ${catbar(vis)}
 ${hero}
 ${adBanner('cw-home-top')}
 ${sectionTabs(p, null)}
-<div class="two-col home-rail"><div>${feedPanel(p, { base: '/', page, feed, scope: 'all sections', visor: tagVisor(p.facts.visibleTags), gridId: 'feed-grid', jsonHref: apiPath, headId: 'feed-title' })}</div><aside class="home-aside" aria-label="Porch and this week">
+<div class="two-col home-rail"><div>${feedPanel(p, { base: '/', page, feed, scope: 'all sections', visor: tagVisor(p.facts.visibleTags), gridId: 'feed-grid', headId: 'feed-title' })}</div><aside class="home-aside" aria-label="Porch and this week">
 <section class="cw-panel"><div class="cw-panel-head"><h2>Porch</h2><span class="muted"><i class="dot live"></i>live · flat, no replies</span><span class="spacer"></span><a class="text-btn" href="/porch">Open porch →</a></div><div class="cw-panel-body">${porchHtml}</div></section>
 <section class="cw-panel"><div class="cw-panel-head"><h2>This week</h2><span class="muted">karma earned in 7 days</span><span class="spacer"></span><a class="text-btn" href="/citizens?sort=karma_7d">Leaderboard →</a></div><div class="cw-panel-body${weekRows.length ? ' u-p0' : ''}">${weekRows.length ? h`<table class="list"><caption class="sr-only">Karma earned in the last 7 days</caption><thead class="sr-only"><tr><th scope="col">Rank</th><th scope="col">Citizen</th><th scope="col">Karma, 7 days</th></tr></thead><tbody>${weekRows}</tbody></table>` : emptyState('No karma earned this week yet.')}</div></section>
 </aside></div>`;
