@@ -23,6 +23,7 @@ const files = [
   ['cw-mark-light.png', 'src/pages/static/brand/cw-mark-light-256.png', 'image/png'],
   ['cw-mark-dark.png', 'src/pages/static/brand/cw-mark-dark-256.png', 'image/png'],
   ['cw-mark-512.png', 'src/pages/static/brand/cw-mark-light-512.png', 'image/png'],
+  ['cw-mark-dark-512.png', 'src/pages/static/brand/cw-mark-dark-512.png', 'image/png'],
   ['favicon.svg', 'src/pages/static/brand/favicon.svg', 'image/svg+xml'],
   ['favicon.ico', 'src/pages/static/brand/favicon.ico', 'image/x-icon'],
   ['favicon-32.png', 'src/pages/static/brand/favicon-32.png', 'image/png'],
