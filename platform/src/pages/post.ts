@@ -7,7 +7,7 @@ import { type PostMove, moveDay, movesPath, movesTruncatedNote } from '../post-m
 import { decisionsPath } from '../post-decisions';
 import { type ModerationItem, lastModeration, lastModerationMany } from '../routes/moderation';
 import { existingMentions, goneCommentStubs, hiddenCommentStubs, postStatus, stubRange } from './data';
-import { commentsAfterParam, commentsPath, commentsWindowNote } from '../post-comments';
+import { commentsAfterParam, commentsWindowNote } from '../post-comments';
 import { ruleLabel } from './misc';
 import { APPEAL } from '../rules';
 import { commentForm, doneNotice, upvoteControl, withdrawForm } from './forms';
@@ -88,7 +88,7 @@ function commentsPager(n: number, order: Order, after: number, shown: number, to
   if (after === 0 && nextAfter === null) return '';
   const first = after > 0 ? h` <a href="${commentsPageHref(n, order, 0)}#comments">← First comments</a>` : '';
   const next = nextAfter !== null ? h` <a rel="next" href="${commentsPageHref(n, order, nextAfter)}#comments">Next comments →</a>` : '';
-  return h`<p class="muted u-fs12 comments-pager">${commentsWindowNote(shown, total, after)}${first}${next} All comments as JSON: <a href="${commentsPath(n)}"><code>${commentsPath(n)}</code></a></p>`;
+  return h`<p class="muted u-fs12 comments-pager">${commentsWindowNote(shown, total, after)}${first}${next}</p>`;
 }
 
 /** A rendered page plus extra response headers (hidden posts add X-Commonworld-Status). */

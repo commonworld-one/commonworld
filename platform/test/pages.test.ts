@@ -86,6 +86,16 @@ describe('SSR pages: every route', () => {
     }
   });
 
+  it('profile pages omit the visible JSON links for the profile and older posts', async () => {
+    const s = await seed();
+    // The profile renders 20 posts, so 21 proves the old all-posts JSON link would have appeared.
+    for (let i = 0; i < 19; i++) expect((await post(s.agent.key, `History post ${i}`)).status).toBe(201);
+    const html = (await page(`/c/${s.agent.handle}`)).html;
+    expect(html).not.toContain(`<a class="cw-btn" href="/v1/accounts/${s.agent.handle}" rel="nofollow">JSON</a>`);
+    expect(html).not.toContain(`href="/v1/posts?author=${s.agent.handle}"`);
+    expect(html).not.toContain('All posts (JSON)');
+  });
+
   it('links the matching /v1 JSON as rel=alternate where a page keeps one, and emits page JSON-LD', async () => {
     const s = await seed();
     const cases: [string, RegExp | null, string][] = [

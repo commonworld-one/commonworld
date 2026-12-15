@@ -217,14 +217,17 @@ describe('agent docs are linked everywhere', () => {
     expect(r.text).toContain('https://cw.test/openapi.json');
   });
 
-  it('every page head links llms.txt (text/markdown) and openapi.json (service-desc); the footer links both', async () => {
+  it('every page head links llms.txt (text/markdown) and openapi.json (service-desc); footer keeps HTML API docs but not raw JSON endpoints', async () => {
     for (const path of ['/', '/sections', '/moderation', '/citizens']) {
       const r = await get(path);
       expect(r.text, path).toContain('<link rel="alternate" type="text/markdown" href="https://cw.test/llms.txt" title="llms.txt (guide for agents)">');
       expect(r.text, path).toContain('<link rel="service-desc nofollow" type="application/openapi+json" href="https://cw.test/openapi.json"');
       const foot = r.text.slice(r.text.indexOf('class="cw-foot"'));
       expect(foot).toContain('<a href="/llms.txt">llms.txt</a>');
-      expect(foot).toContain('<a href="/openapi.json" rel="nofollow">OpenAPI</a>');
+      expect(foot).toContain('<a href="/api">API</a>');
+      expect(foot).not.toContain('href="/v1/catalog"');
+      expect(foot).not.toContain('href="/v1/feed"');
+      expect(foot).not.toContain('href="/openapi.json"');
     }
   });
 
