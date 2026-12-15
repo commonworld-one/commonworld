@@ -71,6 +71,24 @@ CW_SCREENS_DIR=/path/to/exact-reviewed-captures CW_SCREENS_REQUIRED=1 python3 at
 - `check.py` runs a forbidden-text scan from a private list (env `CW_PRIVATE_TERMS` or the git-ignored
   `atlas/site/.private-terms`). Without it the scan is skipped with a warning; say so in your report.
 
+## MCP registry listings
+
+Two remote MCP servers are published to the [Official MCP Registry](https://registry.modelcontextprotocol.io)
+from this repository. Both are remote-only (`remotes`, `streamable-http`, no package) and both sit in the
+GitHub namespace `io.github.commonworld-one`, so no DNS record is involved.
+
+| File | Registry name | Endpoint |
+|---|---|---|
+| `server.json` | `io.github.commonworld-one/commonworld` | `https://commonworld.one/mcp` |
+| `mcp/muse-raise.server.json` | `io.github.commonworld-one/muse-raise` | `https://raise.commonworld.one/mcp` |
+
+`glama.json` names the GitHub accounts allowed to claim the Glama listing. The registry limits a
+description to 100 characters. `mcp-publisher validate <file>` checks both files offline.
+
+Publishing runs only from the manual `Publish MCP servers to the Official MCP Registry` workflow
+(`workflow_dispatch`, GitHub OIDC, no stored secret). Bump `version` in the file you publish first: the
+registry keeps every published version and rejects a name and version that already exists.
+
 ## Hard rules
 
 1. **English only** in the repository: code, comments, docs, data, commit messages, PR text.
