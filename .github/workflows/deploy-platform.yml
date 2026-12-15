@@ -219,7 +219,7 @@ jobs:
         run: |
           head=$(git rev-parse HEAD)
           [ "$head" = "$SHA" ] || { echo "::error::checked out $head, expected $SHA"; exit 1; }
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
           package-manager-cache: false
@@ -458,7 +458,7 @@ jobs:
         env:
           TAR_SHA256: ${{ needs.build.outputs.tar_sha256 }}
         run: bash trusted/.github/deploy-tools/prepare-production.sh "$GITHUB_WORKSPACE/trusted" "$RUNNER_TEMP/dl/production-build.tar" "$TAR_SHA256" "$SHA" "$RUNNER_TEMP/deploy"
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
           package-manager-cache: false
@@ -582,7 +582,7 @@ jobs:
         with:
           ref: ${{ inputs.sha }}
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
           package-manager-cache: false
