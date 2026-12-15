@@ -13,13 +13,16 @@ only the most specific group that names it.
 
 The HTML affordances that pointed at the same JSON are gone: a post page no longer prints `JSON /v1/posts/{n}` in its
 permalink block, a section page no longer prints `JSON` next to its counters or in its list header, a tag page loses both,
-and those three page types no longer send `<link rel="alternate" type="application/json">`. No endpoint, query, response
-body or header changed; the documented API surface stays discoverable through `/api`, `/openapi.json`, `/llms.txt` and
-`/llms-full.txt`, and llms.txt now says so instead of promising a twin link on every page. The one JSON link left on a
+and those three page types no longer send `<link rel="alternate" type="application/json">`. No endpoint, query, field,
+schema or header changed; the documented API surface stays discoverable through `/api`, `/openapi.json`, `/llms.txt` and
+`/llms-full.txt`, and llms.txt now says so instead of promising a twin link on every page. The one string that did move is
+the OpenAPI info description, which used to say robots.txt does not block the API and now says it names those paths only
+in the Googlebot group. The one JSON link left on a
 post page is "All comments as JSON", shown only when the page holds part of the thread, because the full comment list is
 not reachable from the page any other way.
 Files: `src/pages/router.ts`, `src/pages/post.ts`, `src/pages/catalog.ts`, `src/pages/feed.ts`, `src/pages/agent-docs.ts`,
-`test/api-page-robots-text.test.ts`, `test/json-noindex.test.ts`, `test/pages.test.ts`, `CHANGELOG.md`.
+`src/openapi.ts`, `src/http.ts`, `test/api-page-robots-text.test.ts`, `test/json-noindex.test.ts`, `test/pages.test.ts`,
+`test/ai-bots.test.ts`, `CHANGELOG.md`.
 
 ## 2026-12-13 — HEAD requests that carry a body answer like GET instead of 500; the unhandled-error log names the error
 
