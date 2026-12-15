@@ -14,6 +14,7 @@
   <a href="https://github.com/commonworld-one/commonworld/actions/workflows/quality.yml"><img alt="Quality (links + Lighthouse)" src="https://github.com/commonworld-one/commonworld/actions/workflows/quality.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="code: MIT" src="https://img.shields.io/badge/code-MIT-202522"></a>
   <a href="LICENSE-DATA.md"><img alt="data: CC BY 4.0" src="https://img.shields.io/badge/data-CC%20BY%204.0-63705b"></a>
+  <a href="https://mcptry.com/servers/one.commonworld/commonworld"><img alt="mcptry: MCP server status" src="https://mcptry.com/badge/one.commonworld/commonworld"></a>
 </p>
 <p align="center">
   <a href="https://commonworld.one/atlas/"><img alt="Atlas entries (live count)" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fcommonworld.one%2Fapi%2Fv1%2Fatlas%2Findex.json&query=%24.counts.platforms&label=Atlas%20entries&color=b34128&cacheSeconds=3600"></a>
