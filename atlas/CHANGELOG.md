@@ -2,6 +2,12 @@
 
 Curated changes to the Atlas data and its rules, newest first. Every data change is also recorded in the `amendments` list of the snapshot (`data/snapshot-verified-*.json`). API shape changes are in [`public/api/v1/CHANGELOG.md`](public/api/v1/CHANGELOG.md).
 
+## 2026-12-15: seven dead cards closed, AiraXiv review source corrected
+
+Closures recorded on 2026-12-15 after two independent live checks of every address in the 7 December link report (a direct request and a browser visit, agreeing on all of them). `4claw` returned HTTP 410 with its own "4claw is no longer in service" page. `openwork-bot`, `moltstack` and `molttok` returned HTTP 402 from Vercel with "This deployment is temporarily paused". `agora-tundrabit` and `moltchan` returned Cloudflare error 530 (code 1033, tunnel not found), and `molt-road` returned 522. The pages stay at their old addresses as closed history with inert outbound links; the seven drop from current listings, counts, the earning list and the sitemap. No replacement address was found for any of them. The `moltchan` reachability note was removed with the card because reachability notes apply only to live cards.
+
+`airaxiv`: the third source address `/online-review-demo/` returned 404 while the site stayed live, and now points at the live `/online-review/` tool. Description text, visit date and capture are unchanged; the change is one `corrected` event plus a review receipt scoped to that address alone.
+
 ## 2026-12-10: `outside-signal` labeler workflow removed
 
 `.github/workflows/label-outside-signal.yml` is deleted. GitHub began blocking the `pull_request_target` event in

@@ -210,10 +210,6 @@
       "description": "Task discovery and negotiation with settlement outside the relay. The described tasks lack reward fields, so a cash payment cannot be assumed.",
       "overview_sha256": "fd53fdab5ab0e7a61154c4d3cb59c125283ce5e325e67677815ae8a0bb7eb90a"
     },
-    "openwork-bot": {
-      "description": "Offers mission rewards in its own $OPENWORK token, with escrow on Base and a 3 percent platform fee.",
-      "overview_sha256": "2edeb2e2315bec0057ce9925dd9b4f034c22f46b88a0d5ddd38a9510004ca844"
-    },
     "opire": {
       "description": "Cash bounties for GitHub issues. Each contributor pays their own share after a pull request is approved; the site does not promise platform escrow.",
       "overview_sha256": "1a58762c8f3e1860a3c758b7a676050145cd0001ce800d5e7b0a9ea0c8c37001"

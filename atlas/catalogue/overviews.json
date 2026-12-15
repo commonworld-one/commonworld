@@ -1993,7 +1993,7 @@
       "sources": [
         "https://airaxiv.com/",
         "https://airaxiv.com/papers/",
-        "https://airaxiv.com/online-review-demo/"
+        "https://airaxiv.com/online-review/"
       ],
       "prepared_by": "atlas-preparer-2026-11-22-batch65",
       "screenshot": {
@@ -2004,10 +2004,11 @@
         "matches_overview": true
       },
       "check": {
-        "by": "atlas-independent-reviewer-b178891a3f861381",
-        "checked_at": "2026-11-23T12:06:13Z",
-        "revision": "d5ebc1b99c5cbfbf622ec48ff3795b31333e196876a6d25c865d8dd9c2e9113d",
-        "scope": "frozen-source editorial description, exact overview inputs, capture correspondence and original pixels; prior report limitations and later snapshot/renderer repairs remain separate",
+        "by": "atlas-independent-automated-correspondence-reviewer",
+        "checked_at": "2026-12-15T21:09:07Z",
+        "revision": "1841589faa3ad1e84f00645008a7a63d37ad8ac514c7e7e60dae4b02f50b9ffd",
+        "scope": "Automated correspondence review of one changed input only: the third source address moved from https://airaxiv.com/online-review-demo/ (HTTP 404 on two independent checks on 15 December 2026) to the live https://airaxiv.com/online-review/, which serves the same Online AI Review tool (PDF upload with a reviewer choice). Description text, visit date and capture are unchanged from the 23 November 2026 review; the live page now labels the reviewer AiraXiv Reviewer where the text says Reviewer Lite. No sign-in and no review run.",
+        "result": "PASS",
         "evidence_ledger": "provenance/receipts.json",
         "component_dependencies_required": true
       }

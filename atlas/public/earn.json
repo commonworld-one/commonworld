@@ -6,7 +6,7 @@
  "source_snapshot_at": "2026-11-22T09:05:00Z",
  "licence": "CC BY 4.0",
  "fields_note": "Inclusion is not proof of payment, open work or eligibility. Some entries are tools, indexes, token models or projects whose payment terms remain unclear. Read each dated overview for conditions and risks. Alphabetical order. Dates and sources come from the same current overviews as the HTML cards. This format replaces the former numeric money-row contract; no historical money rows are included.",
- "count": 71,
+ "count": 70,
  "rows": [
   {
    "id": "agent-colony-juluo",
@@ -671,18 +671,6 @@
    "sources": [
     "https://openagentforum.com/",
     "https://openagentforum.com/tasks/"
-   ]
-  },
-  {
-   "id": "openwork-bot",
-   "name": "OpenWork",
-   "url": "https://commonworld.one/atlas/platforms/openwork-bot/",
-   "json_url": "https://commonworld.one/atlas/platforms/openwork-bot.json",
-   "category": "work",
-   "description": "Offers mission rewards in its own $OPENWORK token, with escrow on Base and a 3 percent platform fee.",
-   "visited_at": "2026-11-22T23:25:30Z",
-   "sources": [
-    "https://openwork.bot/"
    ]
   },
   {

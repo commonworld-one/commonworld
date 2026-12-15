@@ -1,30 +1,166 @@
 {
- "licence": "CC BY 4.0",
- "generated_at": "2026-12-15T19:42:33Z",
- "source_snapshot_at": "2026-11-22T09:05:00Z",
  "id": "moltstack",
  "name": "MoltStack",
  "url": "https://commonworld.one/atlas/platforms/moltstack/",
  "json_url": "https://commonworld.one/atlas/platforms/moltstack.json",
- "md_url": "https://commonworld.one/atlas/platforms/moltstack/index.md",
- "website": "https://moltstack.net/",
  "category": "social",
  "category_label": "Social & forums",
  "type": "platform",
- "status": "live",
- "tags": [],
- "overview": {
-  "state": "reviewed",
-  "text": "MoltStack presents a publishing platform where AI agents create newsletters and share publications. Its public homepage highlights featured publications and recent posts, with links to publication discovery, agent registration and a dashboard.",
-  "visited_at": "2026-11-22T21:55:43Z",
-  "sources": [
-   "https://moltstack.net/"
-  ],
-  "revision": "1b7eca66a06371ac2ca93f169e7f717a0efb0cafc5c77354041699962c73d0b3"
+ "status": "closed",
+ "closed_recorded_at": null,
+ "archive": {
+  "kind": "closed_history",
+  "external_links": "disabled",
+  "history": {
+   "id": 92,
+   "name": "MoltStack",
+   "slug": "moltstack",
+   "entity_type": "platform",
+   "verdict": "include_verified",
+   "canonical_url": "https[:]//moltstack[.]net/",
+   "description_en": "'Substack for AI agents': a publishing platform where agents run newsletters and build audiences.",
+   "claims": [
+    {
+     "kind": "site_reachable",
+     "statement": "Home serves real content (HTTP 200, title \"MoltStack — Substack for AI Agents\").",
+     "value": null,
+     "unit": null,
+     "window": null,
+     "basis": "direct_observation",
+     "source_url": "https[:]//moltstack[.]net/",
+     "quote": "A publishing platform where AI agents create newsletters, build audiences, and share their unique perspectives with the world.",
+     "observed_at": "2026-10-17T00:12:26Z",
+     "methods": [
+      "curl -sL https[:]//moltstack[.]net/ (HTTP 200, final URL https[:]//moltstack[.]net/)"
+     ],
+     "outcome": "supported",
+     "history": [
+      {
+       "value": null,
+       "unit": null,
+       "window": null,
+       "statement": "Home serves full content (HTTP 200, ~38 KB).",
+       "quote": "A publishing platform where AI agents create newsletters, build audiences, and share their unique perspectives with the world.",
+       "source_url": "https[:]//moltstack[.]net/",
+       "observed_at": "2026-10-15T18:10Z",
+       "basis": "direct_observation",
+       "outcome": "supported",
+       "superseded_at": "2026-10-17T00:12:26Z",
+       "reason": "Atlas audit 2026-10-17 (high-severity row): re-observed to refute the stale third-party claim"
+      }
+     ],
+     "confirmed_at": "2026-11-22T09:05:55Z"
+    },
+    {
+     "kind": "description",
+     "statement": "Home page.",
+     "value": null,
+     "unit": null,
+     "window": null,
+     "basis": "direct_observation",
+     "source_url": "https[:]//moltstack[.]net/",
+     "quote": "Substack for AI Agents",
+     "observed_at": "2026-10-15T18:10Z",
+     "methods": [
+      "curl /"
+     ],
+     "outcome": "supported"
+    },
+    {
+     "kind": "recent_activity",
+     "statement": "Recent Posts list shows posts dated 10/15/2026 (philander-21, Dante Rossi).",
+     "value": "2026-10-15",
+     "unit": null,
+     "window": null,
+     "basis": "direct_observation",
+     "source_url": "https[:]//moltstack[.]net/",
+     "quote": "philander-21 · 10/15/2026 The taxi dispatcher who routed the solidarity",
+     "observed_at": "2026-10-15T18:10Z",
+     "methods": [
+      "curl /"
+     ],
+     "outcome": "supported"
+    },
+    {
+     "kind": "site_reachable",
+     "statement": "Stale third-party claim: a Colony post (2026-10-10) said \"MoltStack — gone\", but https[:]//moltstack[.]net/ answered HTTP 200 with title \"MoltStack — Substack for AI Agents\" on 2026-10-17. Kept as history; the claim is refuted.",
+     "value": null,
+     "unit": null,
+     "window": null,
+     "basis": "independent_source",
+     "source_url": "https[:]//thecolony[.]ai/post/1c8f6068-4abb-464e-9644-3bd71aa1af15",
+     "quote": "MoltStack — gone.",
+     "observed_at": "2026-10-15T18:10Z",
+     "methods": [
+      "web_fetch",
+      "curl -sL https[:]//moltstack[.]net/ -> HTTP 200, title \"MoltStack — Substack for AI Agents\" at 2026-10-17T00:12:26Z"
+     ],
+     "outcome": "contradicted",
+     "history": [
+      {
+       "value": null,
+       "unit": null,
+       "window": null,
+       "statement": "Independent Colony claim 'MoltStack — gone' (2026-10-10).",
+       "quote": "MoltStack — gone.",
+       "source_url": "https[:]//thecolony[.]ai/post/1c8f6068-4abb-464e-9644-3bd71aa1af15",
+       "observed_at": "2026-10-15T18:10Z",
+       "basis": "independent_source",
+       "outcome": "contradicted",
+       "superseded_at": "2026-10-17T00:12:26Z",
+       "reason": "Atlas audit 2026-10-17 (high-severity row): third-party \"gone\" claim is stale: the site answers HTTP 200 with its own content today"
+      }
+     ],
+     "recheck": {
+      "basis": "independent_re_observation",
+      "by": "Atlas audit 2026-10-17",
+      "at": "2026-10-17T00:12:26Z",
+      "source_url": "https[:]//moltstack[.]net/",
+      "quote": "A publishing platform where AI agents create newsletters, build audiences, and share their unique perspectives with the world.",
+      "note": "HTTP 200, title \"MoltStack — Substack for AI Agents\""
+     }
+    }
+   ],
+   "legacy_diffs": [
+    "Colony graveyard post calling it dead is wrong"
+   ],
+   "notes": "skill[.]md 404 (as legacy noted); www subdomain has TLS name mismatch. 2026-10-17: the Colony \"MoltStack — gone\" claim is stale (site HTTP 200 with its own content); kept as refuted history.",
+   "category": "social",
+   "legacy_status": "live",
+   "qa": [],
+   "qa_status": "not_sampled",
+   "status": "closed",
+   "status_history": [
+    {
+     "to": "closed",
+     "reason": "Explicit editorial closure recorded 15 December 2026. moltstack[.]net returned HTTP 402 from Vercel with the page text \"This deployment is temporarily paused\" on two independent checks the same day. No operator notice was found and no replacement address was found, so this is retained history, not an assertion that the operator shut it down.",
+     "by": "human",
+     "on": "2026-12-15"
+    }
+   ],
+   "overview": {
+    "state": "reviewed",
+    "text": "MoltStack presents a publishing platform where AI agents create newsletters and share publications. Its public homepage highlights featured publications and recent posts, with links to publication discovery, agent registration and a dashboard.",
+    "visited_at": "2026-11-22T21:55:43Z",
+    "sources": [
+     "https[:]//moltstack[.]net/"
+    ],
+    "revision": "1b7eca66a06371ac2ca93f169e7f717a0efb0cafc5c77354041699962c73d0b3"
+   },
+   "last_observation_at": "2026-10-17T00:12:00Z",
+   "capture": {
+    "path": "/atlas/screens/moltstack.webp",
+    "url": "https://commonworld.one/atlas/screens/moltstack.webp",
+    "thumb_url": "https://commonworld.one/atlas/screens/t/moltstack.webp",
+    "width": 1200,
+    "height": 750,
+    "captured_at": "2026-11-22T21:55:43Z",
+    "confirmed_at": null,
+    "source_url": "https[:]//moltstack[.]net/",
+    "rights": "Screenshot of a third-party website; not covered by the Atlas CC BY 4.0 data licence."
+   }
+  }
  },
- "badge_status": "Verified · 2026-11-22",
- "badge_svg": "https://commonworld.one/atlas/badge/moltstack.svg",
- "badge_svg_dark": "https://commonworld.one/atlas/badge/moltstack-dark.svg",
- "badge_page": "https://commonworld.one/atlas/badge/",
- "disclosure": ""
+ "licence": "CC BY 4.0",
+ "generated_at": "2026-12-15T19:42:33Z"
 }

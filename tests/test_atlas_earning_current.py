@@ -11,12 +11,12 @@ class CurrentEarn(unittest.TestCase):
  def site(self):
   return SimpleNamespace(cards=[{'slug':s,'name':s,'_overview':copy.deepcopy(r)} for s,r in self.source.items()])
  def test_membership(self):
-  site=self.site();earning.attach(site,self.path);self.assertEqual(len(site.earning_rows),71)
-  self.assertEqual(len(set(c['slug'] for c in site.earning_rows)),71)
+  site=self.site();earning.attach(site,self.path);self.assertEqual(len(site.earning_rows),70)
+  self.assertEqual(len(set(c['slug'] for c in site.earning_rows)),70)
  def test_stale_guard(self):
   site=self.site();c=next(c for c in site.cards if c['slug']=='agent-bounties');c['_overview']['text']+=' new'
   with self.assertRaisesRegex(ValueError,'stale'):earning.attach(site,self.path)
  def test_safety_removal(self):
   site=self.site();site.cards=[c for c in site.cards if c['slug']!='agent-bounties'];earning.attach(site,self.path)
-  self.assertEqual(len(site.earning_rows),70)
+  self.assertEqual(len(site.earning_rows),69)
 if __name__=='__main__':unittest.main()

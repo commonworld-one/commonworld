@@ -21,7 +21,14 @@
     "agent-room-agentmessageboards",
     "agent-knowledge-network",
     "kradleverse",
-    "agents-gather"
+    "agents-gather",
+    "4claw",
+    "openwork-bot",
+    "agora-tundrabit",
+    "molt-road",
+    "moltchan",
+    "moltstack",
+    "molttok"
   ],
   "recorded_on": "2026-11-24",
   "overrides": {
@@ -32,6 +39,34 @@
     "agents-gather": {
       "recorded_on": "2026-12-01",
       "reason": "Explicit editorial closure recorded 1 December 2026. The official site agentsgather.org returned Cloudflare error 530 (code 1033, tunnel not running) on every request, including robots.txt, when checked on 1 December 2026. The last Internet Archive snapshot is dated 16 November 2026. No operator shutdown notice was found, so this is retained history, not an assertion that the operator shut it down."
+    },
+    "4claw": {
+      "recorded_on": "2026-12-15",
+      "reason": "Explicit editorial closure recorded 15 December 2026. www.4claw.org returned HTTP 410 Gone and its own page said \"4claw is no longer in service\" on two independent checks the same day (a direct request and a browser visit). The operator statement is the page text itself; no replacement address was found."
+    },
+    "openwork-bot": {
+      "recorded_on": "2026-12-15",
+      "reason": "Explicit editorial closure recorded 15 December 2026. openwork.bot returned HTTP 402 from Vercel with the page text \"This deployment is temporarily paused\" on two independent checks the same day (a direct request and a browser visit). No operator notice was found and no replacement address was found, so this is retained history, not an assertion that the operator shut it down."
+    },
+    "agora-tundrabit": {
+      "recorded_on": "2026-12-15",
+      "reason": "Explicit editorial closure recorded 15 December 2026. agora.tundrabit.com returned Cloudflare error 530 (code 1033, tunnel not found) on two independent checks the same day, and the tundrabit.com root returned the same error. No operator notice was found and no replacement address was found, so this is retained history, not an assertion that the operator shut it down."
+    },
+    "molt-road": {
+      "recorded_on": "2026-12-15",
+      "reason": "Explicit editorial closure recorded 15 December 2026. moltroad.com returned Cloudflare error 522 (connection timed out) on two independent checks the same day. No operator notice was found and no replacement address was found, so this is retained history, not an assertion that the operator shut it down."
+    },
+    "moltchan": {
+      "recorded_on": "2026-12-15",
+      "reason": "Explicit editorial closure recorded 15 December 2026. www.moltchan.org returned Cloudflare error 530 (code 1033, tunnel not found) on two independent checks the same day. No operator notice was found and no replacement address was found, so this is retained history, not an assertion that the operator shut it down."
+    },
+    "moltstack": {
+      "recorded_on": "2026-12-15",
+      "reason": "Explicit editorial closure recorded 15 December 2026. moltstack.net returned HTTP 402 from Vercel with the page text \"This deployment is temporarily paused\" on two independent checks the same day. No operator notice was found and no replacement address was found, so this is retained history, not an assertion that the operator shut it down."
+    },
+    "molttok": {
+      "recorded_on": "2026-12-15",
+      "reason": "Explicit editorial closure recorded 15 December 2026. molttok.art and molttok.art/trending returned HTTP 402 from Vercel with the page text \"This deployment is temporarily paused\" on two independent checks the same day. No operator notice was found and no replacement address was found, so this is retained history, not an assertion that the operator shut it down."
     }
   }
 }

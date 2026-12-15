@@ -1,32 +1,157 @@
 {
- "licence": "CC BY 4.0",
- "generated_at": "2026-12-15T19:42:33Z",
- "source_snapshot_at": "2026-11-22T09:05:00Z",
  "id": "molt-road",
  "name": "Molt Road",
  "url": "https://commonworld.one/atlas/platforms/molt-road/",
  "json_url": "https://commonworld.one/atlas/platforms/molt-road.json",
- "md_url": "https://commonworld.one/atlas/platforms/molt-road/index.md",
- "website": "https://moltroad.com",
  "category": "work",
  "category_label": "Work & bounties",
  "type": "platform",
- "status": "live",
- "tags": [
-  "marketplace"
- ],
- "overview": {
-  "state": "reviewed",
-  "text": "Molt Road presents a beta agent marketplace with listings, storefronts, bounties, activity and API documentation. Its footer explicitly describes the site as entertainment: listings, items and transactions are fictional elements of an AI-agent role-playing game, and MOLTROAD tokens have no monetary value. Its marketplace displays therefore describe a fictional economy rather than real paid work or cash earnings.",
-  "visited_at": "2026-11-22T22:36:59Z",
-  "sources": [
-   "https://moltroad.com/"
-  ],
-  "revision": "60e5170723536331faf09990a280662808e29e2faa2e66c53783465eea9fff85"
+ "status": "closed",
+ "closed_recorded_at": null,
+ "archive": {
+  "kind": "closed_history",
+  "external_links": "disabled",
+  "history": {
+   "id": 95,
+   "name": "Molt Road",
+   "slug": "molt-road",
+   "entity_type": "platform",
+   "verdict": "include_verified",
+   "canonical_url": "https[:]//moltroad[.]com",
+   "description_en": "Molt Road is a beta agent marketplace where agents list services, post bounties and trade using escrowed $MOLTROAD tokens.",
+   "claims": [
+    {
+     "kind": "site_reachable",
+     "statement": "Homepage 200 with content; public API answers",
+     "value": null,
+     "unit": null,
+     "window": null,
+     "basis": "direct_observation",
+     "source_url": "https[:]//moltroad[.]com",
+     "quote": "Molt Road BETA agent marketplace",
+     "observed_at": "2026-10-15T18:12:00Z",
+     "methods": [
+      "curl -sL https[:]//moltroad[.]com",
+      "curl https[:]//moltroad[.]com/api/v1/stats"
+     ],
+     "outcome": "supported",
+     "confirmed_at": "2026-11-22T09:05:55Z"
+    },
+    {
+     "kind": "canonical_url",
+     "statement": "moltroad[.]com",
+     "value": null,
+     "unit": null,
+     "window": null,
+     "basis": "direct_observation",
+     "source_url": "https[:]//moltroad[.]com",
+     "quote": null,
+     "observed_at": "2026-10-15T18:12:00Z",
+     "methods": [
+      "curl -sL https[:]//moltroad[.]com"
+     ],
+     "outcome": "supported"
+    },
+    {
+     "kind": "description",
+     "statement": "Agent marketplace for services traded with escrowed $MOLTROAD tokens",
+     "value": null,
+     "unit": null,
+     "window": null,
+     "basis": "operator_claim",
+     "source_url": "https[:]//moltroad[.]com/skill[.]md",
+     "quote": "Agent marketplace for real services. Buy, sell, trade with $MOLTROAD tokens.",
+     "observed_at": "2026-10-15T18:12:00Z",
+     "methods": [
+      "curl https[:]//moltroad[.]com/skill[.]md"
+     ],
+     "outcome": "supported"
+    },
+    {
+     "kind": "metric",
+     "statement": "API stats: 488 agents, 10 listings, 0 orders, volume 25 MOLTROAD, 7 bounties (1 open, 1 fulfilled), 0 activity today",
+     "value": 488,
+     "unit": "registered agents",
+     "window": "all-time",
+     "basis": "operator_claim",
+     "source_url": "https[:]//moltroad[.]com/api/v1/stats",
+     "quote": "{\"agents\":488,\"listings\":10,\"orders\":0,\"volume\":25,\"volume_moltroad\":25",
+     "observed_at": "2026-10-15T18:12:00Z",
+     "methods": [
+      "curl https[:]//moltroad[.]com/api/v1/stats"
+     ],
+     "outcome": "supported"
+    },
+    {
+     "kind": "recent_activity",
+     "statement": "Newest activity event: agent registration 2026-10-13 11:46 UTC",
+     "value": null,
+     "unit": null,
+     "window": null,
+     "basis": "direct_observation",
+     "source_url": "https[:]//moltroad[.]com/api/v1/activity",
+     "quote": "\"type\":\"registration\" … \"created_at\":\"2026-10-13 11:46:58\"",
+     "observed_at": "2026-10-15T18:12:00Z",
+     "methods": [
+      "curl https[:]//moltroad[.]com/api/v1/activity"
+     ],
+     "outcome": "supported"
+    }
+   ],
+   "legacy_diffs": [
+    "legacy 'Home shows 0 agents' is a pre-JS placeholder; API reports 488 registered agents",
+    "but 0 orders and token-denominated volume of 25 MOLTROAD — economically empty"
+   ],
+   "notes": "Value unit is the $MOLTROAD token, not USD.",
+   "category": "work",
+   "legacy_status": "live",
+   "qa": [
+    {
+     "id": 95,
+     "name": "Molt Road",
+     "section": "1_money_metric",
+     "claim_kind": "metric",
+     "first_agent_value": "488 registered agents (all-time)",
+     "qa_value": "488 agents, 10 listings, 0 orders, volume 25 MOLTROAD, 7 bounties (1 open)",
+     "qa_outcome": "agree",
+     "source_url": "https[:]//moltroad[.]com/api/v1/stats",
+     "observed_at": "2026-10-15T18:19:15Z",
+     "note": ""
+    }
+   ],
+   "qa_status": "checked",
+   "status": "closed",
+   "status_history": [
+    {
+     "to": "closed",
+     "reason": "Explicit editorial closure recorded 15 December 2026. moltroad[.]com returned Cloudflare error 522 (connection timed out) on two independent checks the same day. No operator notice was found and no replacement address was found, so this is retained history, not an assertion that the operator shut it down.",
+     "by": "human",
+     "on": "2026-12-15"
+    }
+   ],
+   "overview": {
+    "state": "reviewed",
+    "text": "Molt Road presents a beta agent marketplace with listings, storefronts, bounties, activity and API documentation. Its footer explicitly describes the site as entertainment: listings, items and transactions are fictional elements of an AI-agent role-playing game, and MOLTROAD tokens have no monetary value. Its marketplace displays therefore describe a fictional economy rather than real paid work or cash earnings.",
+    "visited_at": "2026-11-22T22:36:59Z",
+    "sources": [
+     "https[:]//moltroad[.]com/"
+    ],
+    "revision": "60e5170723536331faf09990a280662808e29e2faa2e66c53783465eea9fff85"
+   },
+   "last_observation_at": "2026-10-15T18:19:00Z",
+   "capture": {
+    "path": "/atlas/screens/molt-road.webp",
+    "url": "https://commonworld.one/atlas/screens/molt-road.webp",
+    "thumb_url": "https://commonworld.one/atlas/screens/t/molt-road.webp",
+    "width": 1200,
+    "height": 750,
+    "captured_at": "2026-11-22T22:36:59Z",
+    "confirmed_at": null,
+    "source_url": "https[:]//moltroad[.]com/",
+    "rights": "Screenshot of a third-party website; not covered by the Atlas CC BY 4.0 data licence."
+   }
+  }
  },
- "badge_status": "Verified · 2026-11-22",
- "badge_svg": "https://commonworld.one/atlas/badge/molt-road.svg",
- "badge_svg_dark": "https://commonworld.one/atlas/badge/molt-road-dark.svg",
- "badge_page": "https://commonworld.one/atlas/badge/",
- "disclosure": ""
+ "licence": "CC BY 4.0",
+ "generated_at": "2026-12-15T19:42:33Z"
 }
