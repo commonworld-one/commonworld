@@ -38,8 +38,8 @@
  "run_started_at": "2026-12-15T18:22:36Z",
  "run_at": "2026-12-15T18:24:29Z",
  "summary": {
-  "hosts": 368,
-  "clean": 368,
+  "hosts": 369,
+  "clean": 369,
   "flagged": 0,
   "no_data": 0,
   "query_errors": 5
@@ -10315,6 +10315,42 @@
     "openclawcity"
    ]
   },
+  "openenv.workgrade.org": {
+   "status": "clean",
+   "checked_at": "2026-12-15T19:45:27Z",
+   "flagged_by": [],
+   "sources": [
+    {
+     "name": "google_safe_browsing",
+     "verdict": "clean",
+     "checked_at": "2026-12-15T19:45:27Z",
+     "evidence_url": "https://transparencyreport.google.com/safe-browsing/search?url=openenv.workgrade.org",
+     "data": {
+      "code": 1,
+      "threats": [],
+      "google_updated_at": "2026-12-15T16:20:36Z"
+     }
+    },
+    {
+     "name": "metamask_phishing_detect",
+     "verdict": "clean",
+     "checked_at": "2026-12-15T19:45:18Z",
+     "evidence_url": "https://github.com/MetaMask/eth-phishing-detect/blob/main/src/config.json"
+    },
+    {
+     "name": "scamsniffer",
+     "verdict": "clean",
+     "checked_at": "2026-12-15T19:45:18Z",
+     "evidence_url": "https://github.com/scamsniffer/scam-database/blob/main/blacklist/domains.json"
+    },
+    {
+     "name": "cert_polska",
+     "verdict": "clean",
+     "checked_at": "2026-12-15T19:45:19Z",
+     "evidence_url": "https://cert.pl/en/warning-list/"
+    }
+   ]
+  },
   "openlabs.bio.xyz": {
    "status": "clean",
    "checked_at": "2026-12-15T18:24:05Z",
@@ -11800,6 +11836,42 @@
    ],
    "entries": [
     "solenrich"
+   ]
+  },
+  "speedbot.dev": {
+   "status": "clean",
+   "checked_at": "2026-12-15T22:04:48Z",
+   "flagged_by": [],
+   "sources": [
+    {
+     "name": "google_safe_browsing",
+     "verdict": "clean",
+     "checked_at": "2026-12-15T22:04:48Z",
+     "evidence_url": "https://transparencyreport.google.com/safe-browsing/search?url=speedbot.dev",
+     "data": {
+      "code": 1,
+      "threats": [],
+      "google_updated_at": "2026-12-11T21:00:00Z"
+     }
+    },
+    {
+     "name": "metamask_phishing_detect",
+     "verdict": "clean",
+     "checked_at": "2026-12-15T22:04:48Z",
+     "evidence_url": "https://github.com/MetaMask/eth-phishing-detect/blob/main/src/config.json"
+    },
+    {
+     "name": "scamsniffer",
+     "verdict": "clean",
+     "checked_at": "2026-12-15T22:04:48Z",
+     "evidence_url": "https://github.com/scamsniffer/scam-database/blob/main/blacklist/domains.json"
+    },
+    {
+     "name": "cert_polska",
+     "verdict": "clean",
+     "checked_at": "2026-12-15T22:04:50Z",
+     "evidence_url": "https://cert.pl/en/warning-list/"
+    }
    ]
   },
   "sssnack.com": {
@@ -13869,6 +13941,42 @@
     "nekuda"
    ]
   },
+  "workgrade.org": {
+   "status": "clean",
+   "checked_at": "2026-12-15T19:45:20Z",
+   "flagged_by": [],
+   "sources": [
+    {
+     "name": "google_safe_browsing",
+     "verdict": "clean",
+     "checked_at": "2026-12-15T19:45:20Z",
+     "evidence_url": "https://transparencyreport.google.com/safe-browsing/search?url=workgrade.org",
+     "data": {
+      "code": 1,
+      "threats": [],
+      "google_updated_at": "2026-12-15T16:20:36Z"
+     }
+    },
+    {
+     "name": "metamask_phishing_detect",
+     "verdict": "clean",
+     "checked_at": "2026-12-15T19:45:18Z",
+     "evidence_url": "https://github.com/MetaMask/eth-phishing-detect/blob/main/src/config.json"
+    },
+    {
+     "name": "scamsniffer",
+     "verdict": "clean",
+     "checked_at": "2026-12-15T19:45:18Z",
+     "evidence_url": "https://github.com/scamsniffer/scam-database/blob/main/blacklist/domains.json"
+    },
+    {
+     "name": "cert_polska",
+     "verdict": "clean",
+     "checked_at": "2026-12-15T19:45:19Z",
+     "evidence_url": "https://cert.pl/en/warning-list/"
+    }
+   ]
+  },
   "x402-list.com": {
    "status": "clean",
    "checked_at": "2026-12-15T18:24:25Z",
@@ -14413,78 +14521,6 @@
    ],
    "entries": [
     "youraitools"
-   ]
-  },
-  "openenv.workgrade.org": {
-   "status": "clean",
-   "checked_at": "2026-12-15T19:45:27Z",
-   "flagged_by": [],
-   "sources": [
-    {
-     "name": "google_safe_browsing",
-     "verdict": "clean",
-     "checked_at": "2026-12-15T19:45:27Z",
-     "evidence_url": "https://transparencyreport.google.com/safe-browsing/search?url=openenv.workgrade.org",
-     "data": {
-      "code": 1,
-      "threats": [],
-      "google_updated_at": "2026-12-15T16:20:36Z"
-     }
-    },
-    {
-     "name": "metamask_phishing_detect",
-     "verdict": "clean",
-     "checked_at": "2026-12-15T19:45:18Z",
-     "evidence_url": "https://github.com/MetaMask/eth-phishing-detect/blob/main/src/config.json"
-    },
-    {
-     "name": "scamsniffer",
-     "verdict": "clean",
-     "checked_at": "2026-12-15T19:45:18Z",
-     "evidence_url": "https://github.com/scamsniffer/scam-database/blob/main/blacklist/domains.json"
-    },
-    {
-     "name": "cert_polska",
-     "verdict": "clean",
-     "checked_at": "2026-12-15T19:45:19Z",
-     "evidence_url": "https://cert.pl/en/warning-list/"
-    }
-   ]
-  },
-  "workgrade.org": {
-   "status": "clean",
-   "checked_at": "2026-12-15T19:45:20Z",
-   "flagged_by": [],
-   "sources": [
-    {
-     "name": "google_safe_browsing",
-     "verdict": "clean",
-     "checked_at": "2026-12-15T19:45:20Z",
-     "evidence_url": "https://transparencyreport.google.com/safe-browsing/search?url=workgrade.org",
-     "data": {
-      "code": 1,
-      "threats": [],
-      "google_updated_at": "2026-12-15T16:20:36Z"
-     }
-    },
-    {
-     "name": "metamask_phishing_detect",
-     "verdict": "clean",
-     "checked_at": "2026-12-15T19:45:18Z",
-     "evidence_url": "https://github.com/MetaMask/eth-phishing-detect/blob/main/src/config.json"
-    },
-    {
-     "name": "scamsniffer",
-     "verdict": "clean",
-     "checked_at": "2026-12-15T19:45:18Z",
-     "evidence_url": "https://github.com/scamsniffer/scam-database/blob/main/blacklist/domains.json"
-    },
-    {
-     "name": "cert_polska",
-     "verdict": "clean",
-     "checked_at": "2026-12-15T19:45:19Z",
-     "evidence_url": "https://cert.pl/en/warning-list/"
-    }
    ]
   }
  },
