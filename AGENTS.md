@@ -86,8 +86,9 @@ GitHub namespace `io.github.commonworld-one`, so no DNS record is involved.
 description to 100 characters. `mcp-publisher validate <file>` checks both files offline.
 
 Publishing runs only from the manual `Publish MCP servers to the Official MCP Registry` workflow
-(`workflow_dispatch`, GitHub OIDC, no stored secret). Bump `version` in the file you publish first: the
-registry keeps every published version and rejects a name and version that already exists.
+(`workflow_dispatch`, GitHub OIDC, no stored secret). Bump `version` in the file you change: the registry
+keeps every published version. Both steps pass `--skip-existing`, so a rerun, or a run where only one file
+changed, accepts the identical active version instead of failing.
 
 ## Hard rules
 

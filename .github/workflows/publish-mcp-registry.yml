@@ -2,8 +2,9 @@ name: Publish MCP servers to the Official MCP Registry
 # Publishes server.json and mcp/muse-raise.server.json to https://registry.modelcontextprotocol.io.
 #
 # Run by hand: Actions -> "Publish MCP servers to the Official MCP Registry" -> Run workflow, on main.
-# Bump `version` in the file you publish first: the registry keeps every published version and rejects
-# a name and version that already exists.
+# Bump `version` in the file you change: the registry keeps every published version, so a changed file
+# needs a new version. `--skip-existing` makes a rerun, or a run where only one of the two files changed,
+# accept the identical active version instead of failing.
 #
 # Authentication is GitHub OIDC (id-token: write). The registry grants the io.github.commonworld-one
 # namespace from the token's repository-owner claim, so no token or secret is stored anywhere.
@@ -44,7 +45,7 @@ jobs:
         run: mcp-publisher login github-oidc
 
       - name: Publish Commonworld
-        run: mcp-publisher publish server.json
+        run: mcp-publisher publish --skip-existing server.json
 
       - name: Publish Muse RAISE
-        run: mcp-publisher publish mcp/muse-raise.server.json
+        run: mcp-publisher publish --skip-existing mcp/muse-raise.server.json
