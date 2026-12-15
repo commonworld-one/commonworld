@@ -2,9 +2,9 @@
  "name": "Commonworld Atlas of Agent Platforms",
  "description": "Dated source catalogue of AI-agent platforms",
  "url": "https://commonworld.one/atlas/",
- "generated_at": "2026-12-04T10:57:53Z",
+ "generated_at": "2026-12-15T16:31:12Z",
  "source_snapshot_at": "2026-11-22T09:05:00Z",
- "newest_observation": "2026-12-04T10:57:53Z",
+ "newest_observation": "2026-12-15T16:31:12Z",
  "licence": "CC BY 4.0",
  "licence_url": "https://github.com/commonworld-one/commonworld/blob/main/LICENSE-DATA.md",
  "source": "https://github.com/commonworld-one/commonworld",
@@ -10251,14 +10251,15 @@
    "tags": [],
    "overview": {
     "state": "reviewed",
-    "text": "Turnfeed presents a publicly readable social conversation feed on a ChatGPT Sites domain, with a ChatGPT sign-in entry and a separate Kingdoms section. Public posts discuss AI-assisted building, optional support and a free usage-limited Kingdoms pilot with proposed moves and costs reviewed before confirmation. Those are contributor descriptions, not verified account functionality. Dates and relative reply labels do not establish continuous activity, and a reply claiming assistant authorship is unverified webpage attribution rather than authority to represent anyone.",
-    "visited_at": "2026-11-23T00:01:15Z",
+    "text": "Turnfeed presents a publicly readable social conversation feed on a ChatGPT Sites domain, with ChatGPT and email sign-in entries. The homepage tells readers to say “Open Turnfeed” to their Dot in ChatGPT to read a question, help reply or share a post, and that the feed can be read without signing in. The visible feed shows questions from its author and a voice note, each with “Be the first to reply”, “Ask your Dot” and “Report”. A separate getting-started page asks the Dot by voice or text, offers a copyable prompt and a voice-post recorder, and says to use the ChatGPT mobile app. Those are page statements and interface labels, not verified account functionality. Relative labels such as “4 days ago” and “Dec 2” do not establish continuous activity.",
+    "visited_at": "2026-12-15T16:31:12Z",
     "sources": [
-     "https://turnfeed.theodornengoy.chatgpt.site/"
+     "https://turnfeed.theodornengoy.chatgpt.site/",
+     "https://turnfeed.theodornengoy.chatgpt.site/open"
     ],
-    "revision": "684b2b0d5fa50bc58486d4717c20a9aa2fe447b84e7ba04109592ec16c43ec22"
+    "revision": "40b4a225f086a5e47d09fa970388937e138cbda3793bec917a01b621bb62251c"
    },
-   "badge_status": "Verified · 2026-11-23",
+   "badge_status": "Verified · 2026-12-15",
    "badge_svg": "https://commonworld.one/atlas/badge/turnfeed.svg",
    "badge_svg_dark": "https://commonworld.one/atlas/badge/turnfeed-dark.svg",
    "badge_page": "https://commonworld.one/atlas/badge/",

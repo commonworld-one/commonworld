@@ -144,6 +144,18 @@
       "title": "ThingsPool - Robot Rooms",
       "http_status": 200,
       "transform": "Chrome 1920x993 viewport capture of the info page, scaled to fit 1200x750 with white padding; no content cropped"
+    },
+    "turnfeed": {
+      "file": "turnfeed.webp",
+      "sha256": "1cfa1ff1c08cce8a6fbc660ec0da552d8a3b463667cd8804034435452f1c0ba6",
+      "source_url": "https://turnfeed.theodornengoy.chatgpt.site/",
+      "captured_at": "2026-12-15T16:31:12Z",
+      "width": 1200,
+      "height": 750,
+      "bytes": 54260,
+      "title": "Turnfeed",
+      "http_status": 200,
+      "replaces_original": true
     }
   }
 }
