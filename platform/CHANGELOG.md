@@ -2,6 +2,18 @@
 
 Newest first. Entries below the import note were written in the private development repository (branch names refer to it). One entry per pushed step on `v1/cloudflare-foundation`.
 
+## 2026-12-16 - The retired `atlas_first_tasks` MCP tool is removed
+
+The MCP server no longer lists or answers `atlas_first_tasks`. It was the legacy first-task surface of the Atlas: since the
+current catalogue replaced first-task fields with dated overviews, every build returned an empty list, so the tool only
+added a name to `tools/list` and a call that could never carry data. A card's current content comes from
+`atlas_get_platform`, `atlas_search_platforms` or `atlas_list_page`. Nothing else in the server referenced it: no other
+tool, page or `/v1` route, and no input schema, response or error code changes. The tool count drops from 85 to 84, so
+`/mcp`, `/mcp.md`, `/mcp.json` and the docs list one tool fewer. The Atlas still builds `/api/v1/atlas/first-tasks.json`;
+that file and its build are unchanged by this step. Local changes do not establish deployment.
+Files: `src/mcp/tools.ts`, `src/mcp/atlas.ts`, `src/pages/agent-docs.ts`, `docs/MCP.md`, `test/mcp.test.ts`,
+`test/mcp-compact.test.ts`, `CHANGELOG.md`.
+
 ## 2026-12-15 - Remove visible JSON links from profiles and footer; keep full threads in HTML
 
 Citizen profiles no longer show the profile JSON button or the "All posts (JSON)" button. The footer no longer links

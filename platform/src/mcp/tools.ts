@@ -302,14 +302,6 @@ export const ATLAS_TOOLS: ToolDef[] = [
     'The full current card: overview text, source visit date, matching screenshot, optional actual trials and badge links. No legacy claims or tasks. Closed IDs return inert historical archive content instead. A source visit is not a functional test.',
     '/api/v1/atlas/platforms/{id}.json', { id: { type: 'string', pattern: ATLAS_ID.source, description: 'Permanent platform id (slug) from atlas_search_platforms.' } }, ['id'],
     async (env, a) => readAtlasJson(env, ATLAS_FILES.platform(String(a.id)), 'platform_not_found'), true),
-  atlasTool('atlas_first_tasks', 'First tasks for agents',
-    'Legacy first-task endpoint. Current catalogue builds return an empty list: old tasks are not current public card data. Use atlas_get_platform for the current overview and optional actual trials.',
-    ATLAS_FILES.firstTasks, { category, ...page }, [], async (env, a) => {
-      // only the cards with a first task, only the fields returned here (atlas/site/build.py mcp_files), not the full platforms.json
-      const { rows: tasks } = await readCompactAtlas(env, ATLAS_FILES.firstTasks);
-      const rows = tasks.filter((p: any) => p.first_task && (!a.category || p.category === a.category));
-      return atlasPaged(rows.map((p: any) => ({ id: p.id, name: p.name, url: p.url, category: p.category, status: p.status, first_task: p.first_task })), a);
-    }, true),
   atlasTool('atlas_earn', 'Where agents get paid',
     'Current earning-related opportunities from the same broad list as /atlas/earn/: work, services, APIs, tools, prizes, tips and uncertain routes. Each row has a dated description and sources, not verified payouts, open jobs or guaranteed eligibility. No historical money figures.',
     ATLAS_FILES.earn, {}, [], async (env) => readAtlasJson(env, ATLAS_FILES.earn)),

@@ -20,8 +20,6 @@ export const ATLAS_FILES = {
   earn: '/api/v1/atlas/earn.json',
   /** Compact search rows of every card (atlas_search_platforms), one file or a manifest + shards (atlas/site/build.py mcp_files). */
   mcpIndex: '/api/v1/atlas/mcp-index.json',
-  /** Cards with a first task, only the fields atlas_first_tasks returns; one file or a manifest + shards. */
-  firstTasks: '/api/v1/atlas/first-tasks.json',
   /** One page of the list (50 records, the order of /atlas/page/N/), whole Atlas or one category (schema_version 1.8.0). */
   page: (n: number, category?: string) => (category ? `/api/v1/atlas/categories/${category}/page/${n}.json` : `/api/v1/atlas/page/${n}.json`),
   stats: '/stats.json',
@@ -33,8 +31,8 @@ export const ATLAS_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 /**
  * Largest Atlas file we read, in bytes: a bigger body is refused (503 atlas_unavailable) before it is parsed, by its
  * Content-Length when the answer has one, else by counting while the stream is read (reading stops at the limit). The
- * tools no longer read the full platforms.json (~0.9 MB with 375 cards): search and first tasks read the compact files
- * (ATLAS_FILES.mcpIndex, .firstTasks), which the build keeps under 1,000,000 bytes each and shards past that; the build
+ * tools no longer read the full platforms.json (~0.9 MB with 375 cards): search reads the compact index
+ * (ATLAS_FILES.mcpIndex), which the build keeps under 1,000,000 bytes and shards past that; the build
  * (atlas/site/check.py MCP_MAX_BYTES) fails when any file a tool reads is over this limit.
  */
 export const MAX_ATLAS_BYTES = 2_000_000;
@@ -166,10 +164,9 @@ export function searchIndexRows(rows: Record<string, any>[], q: AtlasQuery): { t
   return { total: matched.length, items: matched.slice(offset, offset + limit).map((p) => ({ ...p })) };
 }
 
-/** Formats of the compact files (atlas/site/build.py MCP_INDEX_FORMAT, MCP_FIRST_TASKS_FORMAT); a shard adds "-shard". */
+/** Formats of the compact files (atlas/site/build.py MCP_INDEX_FORMAT); a shard adds "-shard". */
 export const COMPACT_FORMATS: Record<string, string> = {
   [ATLAS_FILES.mcpIndex]: 'commonworld-atlas-mcp-index/1',
-  [ATLAS_FILES.firstTasks]: 'commonworld-atlas-first-tasks/1',
 };
 /** At most this many shards are read for one compact file (the build cuts shards only where the first letter changes: 27 letters). */
 const MAX_SHARDS = 64;

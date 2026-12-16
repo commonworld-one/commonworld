@@ -1,6 +1,7 @@
-"""Compact files of the MCP server (scale review 2026-10-25): atlas_search_platforms and atlas_first_tasks read
-/api/v1/atlas/mcp-index.json and /api/v1/atlas/first-tasks.json instead of the full platforms.json. Rows, sharding with a
-tiny budget, the check.py loader, and the constants shared with platform/src/mcp/atlas.ts."""
+"""Compact files of the MCP server (scale review 2026-10-25): atlas_search_platforms reads /api/v1/atlas/mcp-index.json
+instead of the full platforms.json. Rows, sharding with a tiny budget, the check.py loader, and the constants shared with
+platform/src/mcp/atlas.ts. The first-tasks file is still built for the Atlas mirror but no MCP tool reads it (the retired
+atlas_first_tasks tool was removed 2026-12-16)."""
 import json
 import os
 import re
@@ -40,7 +41,8 @@ class Constants(unittest.TestCase):
 
     def test_formats_match_the_server(self):
         self.assertIn(f"'{build.MCP_INDEX_FORMAT}'", ATLAS_TS)
-        self.assertIn(f"'{build.MCP_FIRST_TASKS_FORMAT}'", ATLAS_TS)
+        # the retired atlas_first_tasks tool is gone, so the server no longer knows the first-tasks format
+        self.assertNotIn(f"'{build.MCP_FIRST_TASKS_FORMAT}'", ATLAS_TS)
         self.assertEqual(set(check.MCP_COMPACT.values()), {build.MCP_INDEX_FORMAT, build.MCP_FIRST_TASKS_FORMAT})
 
 

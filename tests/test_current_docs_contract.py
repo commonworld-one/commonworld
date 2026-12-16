@@ -98,7 +98,8 @@ class CurrentDocsContract(unittest.TestCase):
         self.assertEqual(build.iso(build.parse_time('2026-11-24T22:00:49Z', preserve_seconds=True)), '2026-11-24T22:00:49Z')
         self.assertEqual(build.iso(build.parse_time('2026-11-24T23:00:49+01:00', preserve_seconds=True)), '2026-11-24T22:00:49Z')
         source = (ROOT / 'platform/src/pages/agent-docs.ts').read_text()
-        self.assertIn('retired first-task surface is empty', source)
+        self.assertNotIn('retired first-task surface', source)
+        self.assertNotIn('atlas_first_tasks', source)
         self.assertNotIn('categories, first tasks, earn', source)
         self.assertNotIn('Read current_limitation first', (ROOT / 'platform/src/pages/api-page.ts').read_text())
 
