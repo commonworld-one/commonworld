@@ -3425,8 +3425,9 @@ def search_index(site, budget=None):
     return {path: doc | {'shards': shards}} | out
 
 
-# Compact files of the MCP server (platform/src/mcp/tools.ts, scale review 2026-10-25): atlas_search_platforms and
-# atlas_first_tasks read these instead of the full platforms.json, which stays published unchanged.
+# Compact files of the MCP server (platform/src/mcp/tools.ts, scale review 2026-10-25): atlas_search_platforms reads the
+# index instead of the full platforms.json, which stays published unchanged. The first-tasks file is retired: the
+# atlas_first_tasks tool was removed 2026-12-16 and no MCP tool reads it, but its URL stays published for compatibility.
 MCP_INDEX_PATH = '/api/v1/atlas/mcp-index.json'
 MCP_FIRST_TASKS_PATH = '/api/v1/atlas/first-tasks.json'
 MCP_INDEX_FORMAT = 'commonworld-atlas-mcp-index/1'
@@ -3439,8 +3440,10 @@ MCP_FIRST_TASK_FIELDS = ['id', 'name', 'url', 'category', 'status', 'first_task'
 MCP_GZ_BUDGET = 200 * 1024  # per file, gzipped (check.py); past it the file becomes a manifest + shards by first letter
 MCP_RAW_BUDGET = 1_000_000  # per file, raw bytes (check.py); the MCP server refuses any Atlas file over 2,000,000 bytes
 MCP_MAX_BYTES = 2_000_000   # = MAX_ATLAS_BYTES in platform/src/mcp/atlas.ts (tests/test_mcp_index.py keeps them equal)
-MCP_NOTE = ('Internal file of the Commonworld MCP server (atlas_search_platforms, atlas_first_tasks); its shape may change. '
+MCP_NOTE = ('Internal file of the Commonworld MCP server (atlas_search_platforms); its shape may change. '
             'For data use /api/v1/atlas/platforms.json (stable, versioned).')
+MCP_TASKS_NOTE = ('Retired first-tasks file: the atlas_first_tasks MCP tool was removed 2026-12-16 and no tool reads this file. '
+                  'It stays published for compatibility; its shape may change. For data use /api/v1/atlas/platforms.json (stable, versioned).')
 
 
 def mcp_row(r):
@@ -3456,12 +3459,12 @@ def raw_size(obj):
     return len(json.dumps(obj, ensure_ascii=False, separators=(',', ':')).encode())
 
 
-def compact_files(path, fmt, head, rows, letters, gz_budget=None, raw_budget=None):
+def compact_files(path, fmt, head, rows, letters, gz_budget=None, raw_budget=None, note=None):
     """{path: document} of one compact MCP file: the whole list in one file while it fits both budgets (gzipped and raw),
     else a manifest at `path` and contiguous shards by first letter at <path without .json>/<n>-<a>-<z>.json, in list
     order, like search_index(). Every file carries the build's snapshot_id; the manifest says how many rows in total."""
     gz_budget, raw_budget = gz_budget or MCP_GZ_BUDGET, raw_budget or MCP_RAW_BUDGET
-    doc = {'format': fmt, 'note': MCP_NOTE} | head | {'total': len(rows)}
+    doc = {'format': fmt, 'note': note or MCP_NOTE} | head | {'total': len(rows)}
     whole = doc | {'rows': rows}
     if gz_size(whole) <= gz_budget and raw_size(whole) <= raw_budget:
         return {path: whole}
@@ -3480,7 +3483,7 @@ def mcp_files(recs, letters, head, gz_budget=None, raw_budget=None):
     tasks = [(r, l) for r, l in zip(recs, letters) if r.get('first_task') is not None]
     return (compact_files(MCP_INDEX_PATH, MCP_INDEX_FORMAT, head, [mcp_row(r) for r in recs], letters, gz_budget, raw_budget)
             | compact_files(MCP_FIRST_TASKS_PATH, MCP_FIRST_TASKS_FORMAT, head, [{k: r.get(k) for k in MCP_FIRST_TASK_FIELDS} for r, _ in tasks],
-                            [l for _, l in tasks], gz_budget, raw_budget))
+                            [l for _, l in tasks], gz_budget, raw_budget, note=MCP_TASKS_NOTE))
 
 
 def snapshot_id_of(recs):
@@ -3639,7 +3642,7 @@ def build_api_docs(site):
 <h2 id="pages">Paged lists</h2>
 <p>Since <code>schema_version</code> 1.8.0 the list also comes in pages of {PAGE_SIZE} records, the same records as <code>platforms.json</code> in the order of the HTML pages: <a href="{V}{api_v1.page_json(1)}"><code>{V}{api_v1.page_json(1)}</code></a>, <code>{V}/atlas/page/&lt;N&gt;.json</code> (all entries, A to Z, like <a href="{b}/">/atlas/</a> and <code>/atlas/page/&lt;N&gt;/</code>) <code>{V}/atlas/categories/&lt;category&gt;/page/&lt;N&gt;.json</code> (one category, live first, like the category pages) and <code>{V}/atlas/platforms/page/&lt;N&gt;.json</code> (the A–Z table <a href="{b}/platforms/">/atlas/platforms/</a> and <code>/atlas/platforms/page/&lt;N&gt;/</code>: the same records and order as the whole list, with <code>url</code> naming the A–Z page). Every page carries <code>snapshot_id</code>, <code>page</code>, <code>per_page</code>, <code>pages</code>, <code>total</code>, <code>count</code>, <code>has_more</code>, <code>next</code>, <code>prev</code> and <code>first</code>, plus <code>url</code> (the HTML page) and <code>md_url</code> (its Markdown twin). {e(api_v1.PAGE_WALK_RULE)} The number of pages is also in <a href="{V}/atlas/index.json">atlas/index.json</a> (<code>counts.pages</code>, <code>categories[].pages</code>). MCP clients read the same pages with the tool <code>atlas_list_page</code>. {e(api_v1.PAGING_CONTRACT)} {e(api_v1.PAGE_ONE_RULE)} A <code>.json</code> file that does not exist under <code>/api/</code> answers HTTP 404 with a JSON error body <code>{e(api_v1.NOT_FOUND_SHAPE)}</code>.</p>
 <h2 id="mcp-files">Compact files of the MCP server</h2>
-<p>The MCP tools <code>atlas_search_platforms</code> and <code>atlas_first_tasks</code> at <code>/mcp</code> read two small files instead of the full <code>platforms.json</code>: <code>{V}/atlas/mcp-index.json</code> (one row per entry with only the fields a search result carries) and <code>{V}/atlas/first-tasks.json</code> (only the entries with a first task). Each stays under {MCP_GZ_BUDGET // 1024} KB gzipped and {MCP_RAW_BUDGET:,} bytes; past that it becomes a manifest with <code>shards</code> cut by first letter (<code>{V}/atlas/mcp-index/&lt;n&gt;-&lt;a&gt;-&lt;z&gt;.json</code>). They carry the same records as <code>platforms.json</code> and the build’s <code>snapshot_id</code>, but they are internal to the MCP server: their shape may change without a <code>schema_version</code> bump. For data, use <code>platforms.json</code>, the paged lists or the per-entry files, which keep working.</p>
+<p>The MCP tool <code>atlas_search_platforms</code> at <code>/mcp</code> reads one small file instead of the full <code>platforms.json</code>: <code>{V}/atlas/mcp-index.json</code> (one row per entry with only the fields a search result carries). It stays under {MCP_GZ_BUDGET // 1024} KB gzipped and {MCP_RAW_BUDGET:,} bytes; past that it becomes a manifest with <code>shards</code> cut by first letter (<code>{V}/atlas/mcp-index/&lt;n&gt;-&lt;a&gt;-&lt;z&gt;.json</code>). It carries the same records as <code>platforms.json</code> and the build’s <code>snapshot_id</code>, but it is internal to the MCP server: its shape may change without a <code>schema_version</code> bump. <code>{V}/atlas/first-tasks.json</code> is a retired file kept published for compatibility: the <code>atlas_first_tasks</code> MCP tool was removed on 2026-12-16 and no tool reads it. For data, use <code>platforms.json</code>, the paged lists or the per-entry files, which keep working.</p>
 <h2 id="ids">IDs</h2>
 <p>An entry ID is its permanent URL slug (for example <code>{e(ex)}</code>). Never construct or guess an ID: take it from <a href="{V}/atlas/platforms.json">platforms.json</a> or a category file. An ID that is not listed there does not exist, and the request returns 404.</p>
 <h2 id="examples">Examples</h2>

@@ -152,7 +152,7 @@ CHANGELOG = [
 # The location is still an open question (Q6): every page URL is made by page_json() below, so moving them is one edit here.
 PAGE_SIZE = 50
 PAGING_CONTRACT = ('One paging contract everywhere: `page`, 1-based, 50 per page, as in /api/v1/atlas/page/{page}.json. The MCP tools '
-                   'atlas_list_page, atlas_search_platforms and atlas_first_tasks take `page`; `offset` is only a deprecated alias '
+                   'atlas_list_page and atlas_search_platforms take `page`; `offset` is only a deprecated alias '
                    '(page = floor(offset / 50) + 1) and the response names the page used.')
 PAGE_WALK_RULE = ('Start at page 1 and follow `next` until `has_more` is false. Every page of one build carries the same `snapshot_id`; '
                   'if it changes between two pages, the list was rebuilt in between: start again from page 1. '

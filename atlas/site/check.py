@@ -718,7 +718,7 @@ def load_compact(path, fmt):
     counts right. Returns (doc, files, fails)."""
     fails, fp = [], os.path.join(DIST, path.lstrip('/'))
     if not os.path.isfile(fp):
-        return {}, [], [f'{path} missing (the MCP tools atlas_search_platforms / atlas_first_tasks read it)']
+        return {}, [], [f'{path} missing (built with the Atlas; the MCP server reads the search index)']
     doc, files = json.load(open(fp, encoding='utf-8')), [fp]
     if doc.get('format') != fmt: fails.append(f'{path}: format {doc.get("format")!r}, expected {fmt!r}')
     if doc.get('shards'):
