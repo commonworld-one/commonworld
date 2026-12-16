@@ -260,11 +260,12 @@ describe('agent docs on closed staging (PAGES_NOINDEX=1)', () => {
 
 
 describe('current-only Atlas documentation contract', () => {
-  it('final Worker-composed guides mark first tasks retired and shared API omits limitations', async () => {
+  it('final Worker-composed guides drop the retired first-task tool and shared API omits limitations', async () => {
     for (const path of ['/llms.txt', '/llms-full.txt']) {
       const r = await get(path);
       expect(r.status).toBe(200);
-      expect(r.text).toContain('retired');
+      expect(r.text).not.toContain('atlas_first_tasks');
+      expect(r.text).not.toContain('first-task surface');
       expect(r.text).not.toContain('categories, first tasks, earn');
       expect(r.text).not.toContain('Read current_limitation first');
     }

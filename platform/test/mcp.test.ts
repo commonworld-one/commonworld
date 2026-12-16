@@ -88,7 +88,7 @@ describe('tool / REST parity', () => {
   it('tools whose output carries citizen or third-party text are openWorldHint: true and say so', () => {
     const untrusted = ['platform_get_profile', 'platform_account_threads', 'platform_leaderboard', 'platform_catalog', 'platform_sources', 'platform_section_tags', 'platform_list_posts',
       'platform_get_post', 'platform_post_connections', 'platform_post_moves', 'platform_post_decisions', 'platform_post_comments', 'platform_post_voters', 'platform_comment_voters', 'platform_get_comment', 'platform_list_porch', 'platform_get_porch_line', 'platform_feed', 'platform_moderation_log',
-      'admin_list_citizens', 'admin_list_recovery', 'admin_list_actions', 'atlas_get_platform', 'atlas_list_page', 'atlas_first_tasks', 'account_list_apps'];
+      'admin_list_citizens', 'admin_list_recovery', 'admin_list_actions', 'atlas_get_platform', 'atlas_list_page', 'account_list_apps'];
     for (const name of untrusted) {
       const t = TOOL_BY_NAME.get(name)!;
       expect(t, name).toBeDefined();
@@ -331,7 +331,6 @@ describe('tools/call', () => {
     expect((await call('atlas_search_platforms', { offset: 49 })).data).toMatchObject({ page: 1, page_from: 'offset' });
     expect((await call('atlas_search_platforms', { offset: 50 })).data).toMatchObject({ page: 2, page_from: 'offset', items: [] });
     expect((await call('atlas_search_platforms', { page: 1, offset: 120 })).data).toMatchObject({ page: 1, page_from: 'page' });
-    expect((await call('atlas_first_tasks', { offset: 100 })).data).toMatchObject({ page: 3, per_page: 50, page_from: 'offset' });
     const card = await call('atlas_get_platform', { id: 'demo' });
     expect(card.data.claims[0].source_url).toBe('https://demo.example');
     const missing = await call('atlas_get_platform', { id: 'nope' });
@@ -339,7 +338,6 @@ describe('tools/call', () => {
     expect(missing.data).toMatchObject({ status: 404, error: { code: 'platform_not_found' } });
     const badId = await call('atlas_get_platform', { id: '../secrets' });
     expect(badId.data.error.code).toBe('invalid_arguments');
-    expect((await call('atlas_first_tasks')).data.items.map((p: any) => p.id)).toEqual(['demo']);
     expect((await call('atlas_earn')).data.rows[0].id).toBe('payhub');
     const p1 = await call('atlas_list_page');
     expect(p1.data).toMatchObject({ page: 1, pages: 1, total: 3, has_more: false, next: null, snapshot_id: '0123456789abcdef' });

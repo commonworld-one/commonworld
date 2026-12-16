@@ -1,7 +1,7 @@
 /**
- * MCP Atlas search and first tasks read compact files (scale review 2026-10-25), not the full platforms.json:
+ * The MCP Atlas search reads a compact file (scale review 2026-10-25), not the full platforms.json:
  * - over the REAL Atlas build (CI builds it, CW_REQUIRE_ATLAS_DIST=1): the old path (platforms.json + searchPlatforms, as the
- *   tools read it before) and the new path (the tools as they are, over mcp-index.json / first-tasks.json) give byte-identical
+ *   tool read it before) and the new path (the tool as it is, over mcp-index.json) give byte-identical
  *   results for a set of queries and every page, and the new path never reads platforms.json;
  * - sharded files (manifest + shards) give the same results as one file; anything unexpected in them fails closed (503);
  * - an Atlas file over MAX_ATLAS_BYTES is refused by its Content-Length before reading, and a stream is cut at the limit.
@@ -30,7 +30,6 @@ function assets(files: Files) {
 }
 
 const search = TOOL_BY_NAME.get('atlas_search_platforms')!;
-const firstTasks = TOOL_BY_NAME.get('atlas_first_tasks')!;
 const str = (v: unknown) => (typeof v === 'string' ? v : undefined);
 const bool = (v: unknown) => (typeof v === 'boolean' ? v : undefined);
 
@@ -39,11 +38,6 @@ function oldSearch(list: any, a: Record<string, unknown>) {
   const res = searchPlatforms(Array.isArray(list.platforms) ? list.platforms : [], { query: str(a.query), category: str(a.category), status: str(a.status), tag: str(a.tag), limit: Number.MAX_SAFE_INTEGER, offset: 0 });
   return { ...atlasPaged(res.items, a), generated_at: list.generated_at, licence: list.licence };
 }
-function oldFirstTasks(list: any, a: Record<string, unknown>) {
-  const rows = (Array.isArray(list.platforms) ? list.platforms : []).filter((p: any) => p.first_task && (!a.category || p.category === a.category));
-  return atlasPaged(rows.map((p: any) => ({ id: p.id, name: p.name, url: p.url, category: p.category, status: p.status, first_task: p.first_task })), a);
-}
-
 /** Every query of the comparison: filters alone and combined, then every page of each (and one past the end). */
 function searchQueries(list: any): Record<string, unknown>[] {
   const ps: any[] = list.platforms;
@@ -85,22 +79,9 @@ describe('real Atlas build: old path (platforms.json) vs new path (compact files
     expect(a.reads.every((p) => p === ATLAS_FILES.mcpIndex || p.startsWith('/api/v1/atlas/mcp-index/'))).toBe(true);
   });
 
-  it.skipIf(!hasReal)('atlas_first_tasks: identical results for every category and page, platforms.json never read', async () => {
-    const list = JSON.parse(real[ATLAS_FILES.platforms]);
-    const a = assets(real);
-    const cats = [undefined, ...new Set(list.platforms.map((p: any) => p.category))];
-    for (const category of cats) {
-      for (let page = 1; page <= 3; page++) {
-        const q = { ...(category ? { category } : {}), page };
-        expect(JSON.stringify(await firstTasks.atlas!({ ASSETS: a } as any, q)), JSON.stringify(q)).toBe(JSON.stringify(oldFirstTasks(list, q)));
-      }
-    }
-    expect(a.reads).not.toContain(ATLAS_FILES.platforms);
-  });
-
   it.skipIf(!hasReal)('the compact files are much smaller than platforms.json and under the read limit', () => {
     const size = (p: string) => new TextEncoder().encode(real[p]).byteLength;
-    const compact = Object.keys(real).filter((p) => p === ATLAS_FILES.mcpIndex || p === ATLAS_FILES.firstTasks || /\/(mcp-index|first-tasks)\//.test(p));
+    const compact = Object.keys(real).filter((p) => p === ATLAS_FILES.mcpIndex || /\/mcp-index\//.test(p));
     for (const p of compact) expect(size(p), p).toBeLessThan(MAX_ATLAS_BYTES);
     // Current full overviews are shared with people, so compaction saves metadata/whitespace rather than dropping text.
     expect(size(ATLAS_FILES.mcpIndex)).toBeLessThan(size(ATLAS_FILES.platforms));
@@ -126,7 +107,7 @@ function shard(doc: any, dir: string, cuts: number[]): Files {
 }
 
 /** A synthetic Atlas of 130 cards (three pages) as the build writes it: platforms.json + one-file compact index. */
-function synthetic(): { list: any; index: any; tasks: any } {
+function synthetic(): { list: any; index: any } {
   const cats = ['social', 'work', 'payments'];
   const platforms = Array.from({ length: 130 }, (_, i) => {
     const id = `${String.fromCharCode(97 + (i % 26))}card-${i}`;
@@ -141,25 +122,20 @@ function synthetic(): { list: any; index: any; tasks: any } {
   const head = { snapshot_id: 'feedfacefeedface', generated_at: '2026-10-25T00:00:00Z', licence: 'CC BY 4.0' };
   const F = ['id', 'name', 'url', 'json_url', 'website', 'category', 'category_label', 'type', 'status', 'summary', 'tags', 'has_money_flow', 'key_number', 'verified_at', 'evidence_level', 'disclosure', 'md_url', 'preview', 'link_safety', 'badge_status', 'badge_svg', 'badge_svg_dark', 'badge_page', 'overview', 'earning_opportunity', 'closed_recorded_at', 'archive'];
   const rows = platforms.map((p: any) => ({ ...Object.fromEntries(F.filter((k) => Object.hasOwn(p, k)).map((k) => [k, p[k]])), has_first_task: p.first_task !== null }));
-  const trows = platforms.filter((p) => p.first_task !== null).map((p) => ({ id: p.id, name: p.name, url: p.url, category: p.category, status: p.status, first_task: p.first_task }));
   return {
     list: { ...head, platforms },
     index: { format: 'commonworld-atlas-mcp-index/1', note: 'n', ...head, total: rows.length, rows },
-    tasks: { format: 'commonworld-atlas-first-tasks/1', note: 'n', ...head, total: trows.length, rows: trows },
   };
 }
 
 describe('sharded compact files', () => {
-  const { list, index, tasks } = synthetic();
-  const sharded: Files = { ...shard(index, '/api/v1/atlas/mcp-index', [40, 90]), ...shard(tasks, '/api/v1/atlas/first-tasks', [10]) };
+  const { list, index } = synthetic();
+  const sharded: Files = shard(index, '/api/v1/atlas/mcp-index', [40, 90]);
 
   it('a manifest + shards gives the same results as the full list, read in order', async () => {
     const a = assets(sharded);
     for (const q of [{}, { query: 'mcp' }, { tag: 'x402' }, { status: 'closed' }, { has_first_task: true }, { has_money_flow: false, category: 'work' }, { page: 2 }, { page: 3 }, { page: 4 }]) {
       expect(JSON.stringify(await search.atlas!({ ASSETS: a } as any, q)), JSON.stringify(q)).toBe(JSON.stringify(oldSearch(list, q)));
-    }
-    for (const q of [{}, { category: 'social' }, { page: 2 }]) {
-      expect(JSON.stringify(await firstTasks.atlas!({ ASSETS: a } as any, q))).toBe(JSON.stringify(oldFirstTasks(list, q)));
     }
     expect(a.reads.filter((p) => p.startsWith('/api/v1/atlas/mcp-index/')).sort()).toEqual(Object.keys(sharded).filter((p) => p.startsWith('/api/v1/atlas/mcp-index/')).sort());
   });
@@ -238,13 +214,6 @@ describe('Atlas scoped tool guidance', () => {
     expect(await tool.atlas!({ASSETS:a} as any,{})).toEqual(doc);
     expect(tool.description).toMatch(/Current earning/);
     expect(tool.description).not.toMatch(/Historical sourced money/);
-  });
-  it('does not advertise current work or successful first-task runs', () => {
-    for (const name of ['atlas_first_tasks']) {
-      const tool=TOOL_BY_NAME.get(name)!;
-      expect(tool.description).toMatch(/Legacy/);
-      expect(tool.description).toMatch(/current/);
-    }
   });
   it('returns derived current-only counts and their source note', async () => {
     const counts={platforms:349,live:349};
