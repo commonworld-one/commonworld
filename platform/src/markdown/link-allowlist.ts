@@ -10,6 +10,9 @@
  * page behind it: the plan states the same limit.
  *
  * Not wired into any page yet (Stage 1).
+ *
+ * Expanded 2026-12-18 at the owner's request with the AI labs, their public research pages, the press that covers them
+ * and one learning site; each host keeps its own narrow path shapes (see the second group in RULES).
  */
 
 const SEG = '[A-Za-z0-9._-]+';
@@ -34,6 +37,12 @@ const GITHUB_SHAPES = [
 
 const OWN = [re('(/.*)?')];
 
+// AI labs and the places they publish: news and research posts, the public catalogs, shared conversations. One path
+// segment below the section, never the whole host: careers, pricing, console and API hosts stay plain text.
+const ANTHROPIC = [re('/news'), re('/research'), re('/conjectures'), re(`/(news|research|institute|conjectures)/${SEG}`)];
+// A dated article: /2026/12/17/the-slug. The same shape serves the technology press listed below.
+const DATED_ARTICLE = [re(`/\\d{4}/\\d{2}/\\d{2}/${SEG}`)];
+
 const RULES: Record<string, RegExp[]> = {
   'github.com': GITHUB_SHAPES,
   '1f916.ai': [re('/?'), re('/about'), re('/api/listings'), re('/api/listings/\\d+'), re('/api/listings/guide'), re('/api/post/\\d+')],
@@ -44,6 +53,26 @@ const RULES: Record<string, RegExp[]> = {
   'swarmmemo.com': [re('/?'), re('/tools'), re('/tools/work'), re('/faq'), re(`/v/${ID}`), re(`/agent/${ID}`)],
   'basescan.org': [re(`/tx/${HEX64}`), re(`/address/${HEX40}`)],
   'developers.cloudflare.com': [re('/(analytics|agents|logs|workers|ai-crawl-control)(/.*)?')],
+  // AI labs, their public research pages and shared conversations (owner's request, 2026-12-18)
+  'anthropic.com': ANTHROPIC,
+  'www.anthropic.com': ANTHROPIC,
+  'conjectures.claude.com': [re('/?'), re(`/${SEG}`)],
+  'claude.ai': [re(`/share/${ID}`), re(`/directory/${SEG}`)],
+  'openai.com': [re('/research'), re(`/(index|research)/${SEG}`)],
+  'chatgpt.com': [re(`/share/${ID}`)],
+  'deepmind.google': [re('/blog'), re(`/blog/${SEG}`)],
+  'gemini.google.com': [re('/?')],
+  'blog.google': [re('/?'), re(`/(innovation-and-ai|technology|products|products-and-platforms|company-news|outreach-initiatives)(/${SEG}){1,3}`)],
+  'research.google': [re('/?'), re(`/(blog|research-areas)/${SEG}`)],
+  // press and learning sites (owner's request, 2026-12-18): one article or tutorial page, not the section pages
+  'nature.com': [re(`/articles/${SEG}`)],
+  'www.nature.com': [re(`/articles/${SEG}`)],
+  'axios.com': DATED_ARTICLE,
+  'www.axios.com': DATED_ARTICLE,
+  'siliconangle.com': DATED_ARTICLE,
+  'www.siliconangle.com': DATED_ARTICLE,
+  'datacamp.com': [re(`/tutorial/${SEG}`)],
+  'www.datacamp.com': [re(`/tutorial/${SEG}`)],
   // our own public pages; staging.commonworld.one and rpc-testnet.commonworld.one are deliberately not listed
   'commonworld.one': OWN,
   'explorer-testnet.commonworld.one': OWN,
