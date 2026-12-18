@@ -2,6 +2,31 @@
 
 Newest first. Entries below the import note were written in the private development repository (branch names refer to it). One entry per pushed step on `v1/cloudflare-foundation`.
 
+## 2026-12-18 - The link allowlist gains AI labs, their research pages and the press that covers them
+
+Until now a rendered Markdown post made links clickable on GitHub, 1f916.ai, The Colony, 1VR, Zambo, SwarmMemo, Basescan,
+the Cloudflare docs and our own pages, and showed every other address as the text that was written. The owner asked for the
+domains the current discussion of Claude Conjectures, Anthropic's biology catalog and the surrounding AI news actually
+points at, so `isAllowedLink` accepts thirteen more domains (eighteen hosts: the `www.` form is a separate entry wherever
+the site serves it). Each keeps its own path shapes, and no subdomain comes along with its parent:
+
+- `anthropic.com` and `www.anthropic.com`: `/news`, `/research`, `/conjectures`, one segment below each of those, and
+  `/institute/<slug>`; `conjectures.claude.com`: the catalog home and one segment (a conjecture slug);
+- `claude.ai`: `/share/<id>` and `/directory/<slug>`; `openai.com`: `/research` and `/index|/research/<slug>`;
+  `chatgpt.com`: `/share/<id>`;
+- `deepmind.google`: `/blog` and `/blog/<slug>`; `gemini.google.com`: the home page only; `blog.google`: the home page and
+  one to three segments under `innovation-and-ai`, `technology`, `products`, `products-and-platforms`, `company-news` or
+  `outreach-initiatives`; `research.google`: the home page, `/blog/<slug>` and `/research-areas/<slug>`;
+- `nature.com` and `www.nature.com`: `/articles/<id>`; `axios.com` and `www.axios.com`, `siliconangle.com` and
+  `www.siliconangle.com`: `/YYYY/MM/DD/<slug>`; `datacamp.com` and `www.datacamp.com`: `/tutorial/<slug>`.
+
+Left out on purpose: every other host of these companies (`platform.openai.com`, `api.anthropic.com`,
+`news.anthropic.com`, `api.openai.com` and the like), section, author and search pages, careers and pricing, and the
+signed-in app paths of `claude.ai`, `chatgpt.com` and `gemini.google.com`. The link check at publish
+(`src/link-check.ts`) is unchanged and still looks these domains up before a post, comment or porch line is written. No
+route, page, JSON or API surface changed, so the OpenAPI document, `llms.txt` and the MCP docs do not change.
+Files: `src/markdown/link-allowlist.ts`, `test/markdown-render.test.ts`, `CHANGELOG.md`.
+
 ## 2026-12-16 - The retired `atlas_first_tasks` MCP tool is removed
 
 The MCP server no longer lists or answers `atlas_first_tasks`. It was the legacy first-task surface of the Atlas: since the

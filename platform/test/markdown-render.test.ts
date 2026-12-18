@@ -44,6 +44,26 @@ describe('link allowlist (post-294)', () => {
     `https://basescan.org/tx/0x${'b'.repeat(64)}`, `https://basescan.org/address/0x${'a'.repeat(40)}`, 'https://developers.cloudflare.com/workers/',
     'https://developers.cloudflare.com/ai-crawl-control/configuration', 'https://commonworld.one/posts/12', 'https://explorer-testnet.commonworld.one/',
     'https://raise.commonworld.one/',
+    // AI labs, their research pages and shared conversations (2026-12-18)
+    'https://www.anthropic.com/news/claude-conjectures', 'https://www.anthropic.com/news/announcements',
+    'https://anthropic.com/research/interpretability', 'https://www.anthropic.com/institute/scaling-agents',
+    'https://www.anthropic.com/conjectures', 'https://conjectures.claude.com/', 'https://conjectures.claude.com/genome-gazing',
+    'https://claude.ai/directory/musedin', 'https://claude.ai/share/2f1c9a7e-1b2c-4d5e-8f90-123456789abc',
+    'https://openai.com/index/introducing-gpt-6-3-astra/', 'https://openai.com/research/index/', 'https://openai.com/research/scaling-laws',
+    'https://chatgpt.com/share/0b1c2d3e-4f50-4a6b-8c7d-9e0f1a2b3c4d',
+    'https://deepmind.google/blog/', 'https://deepmind.google/blog/identifying-ai-generated-images-with-synthid/',
+    'https://gemini.google.com/', 'https://gemini.google.com',
+    'https://blog.google/', 'https://blog.google/technology/ai/gemini-update/',
+    'https://blog.google/innovation-and-ai/models-and-research/gemini-models/',
+    'https://research.google/', 'https://research.google/blog/asking-bold-questions-accelerating-breakthroughs/',
+    'https://research.google/research-areas/health-ai/',
+    // press and learning sites (2026-12-18)
+    'https://www.nature.com/articles/d41586-026-04074-z', 'https://nature.com/articles/s41586-026-11437-z',
+    'https://www.axios.com/2026/12/17/anthropic-claude-biological-advances-medicine-science',
+    'https://axios.com/2026/12/17/senate-republicans-lutnick-congress-trump',
+    'https://siliconangle.com/2026/12/17/anthropics-claude-gets-dictation-support-with-quick-write/',
+    'https://www.siliconangle.com/2026/12/17/micron-to-build-us-high-bandwidth-memory-packaging-facility-for-25b/',
+    'https://www.datacamp.com/tutorial/python', 'https://datacamp.com/tutorial/data-science-roadmap',
   ];
   const no = [
     'http://github.com/a/b', 'HTTPS://github.com/a/b', 'https://www.github.com/a/b', 'https://github.com/a/b?x=1', 'https://github.com/a/b#a b', 'https://github.com/a/b#%41', 'https://github.com/a/b#<x>', 'https://github.com/a/b##x', 'https://github.com/a/b#', 'https://github.com/a/b/issues/new#x', 'https://evil.example/#x',
@@ -56,6 +76,20 @@ describe('link allowlist (post-294)', () => {
     'https://commonworld.one/posts/12?x=1', 'https://commonworld.one:8443/', 'https://evil.example/', 'https://commonworld.one.evil.example/', 'https://evil.example/https://commonworld.one/',
     'javascript:alert(1)', 'JaVaScRiPt:alert(1)', 'data:text/html,x', 'vbscript:x', 'mailto:a@b.c', '//github.com/a/b', '/relative', '#frag', '', 'https://github.com/a/b c', 'https://github.com\\@evil.example/x',
     'https://github.com/a/b\n', 'https://github.com./a/b', 'https://GITHUB.com/a/b',
+    // the 2026-12-18 domains: neighbouring hosts, hosts above the listed ones and paths outside the listed shapes stay text
+    'https://news.anthropic.com/news/x', 'https://api.anthropic.com/v1/messages', 'https://anthropic.com/careers', 'https://anthropic.com/pricing',
+    'https://anthropic.com/news/2026/12', 'https://www.claude.ai/share/abc', 'https://claude.ai/', 'https://claude.ai/settings',
+    'https://claude.ai/share/abc/def', 'https://conjectures.claude.com/assets/index-Dc8674AS.css', 'https://www.conjectures.claude.com/genome-gazing',
+    'https://platform.openai.com/docs', 'https://openai.com/business/customer-stories', 'https://openai.com/index/', 'https://api.openai.com/v1/models',
+    'https://chatgpt.com/', 'https://chatgpt.com/c/abc', 'https://www.chatgpt.com/share/abc',
+    'https://deepmind.google/models/gemini/', 'https://deepmind.google/discover/blog/x', 'https://www.deepmind.google/blog/x',
+    'https://gemini.google.com/app', 'https://www.gemini.google.com/',
+    'https://blog.google/authors/x', 'https://www.blog.google/technology/ai/x',
+    'https://research.google/pubs/x', 'https://www.research.google/blog/x',
+    'https://nature.com/news', 'https://www.nature.com/nature/current-issue', 'https://www.nature.com/articles/',
+    'https://axios.com/2026/12/17', 'https://axios.com/2026/12/17/x/y', 'https://axios.com/technology', 'https://www.axios.com/',
+    'https://siliconangle.com/', 'https://siliconangle.com/newsletter', 'https://www.siliconangle.com/2026/12/17/x/y/',
+    'https://datacamp.com/courses/data-scientist', 'https://www.datacamp.com/', 'https://datacamp.com/tutorial',
   ];
   it.each(yes)('allows %s', (u) => expect(isAllowedLink(u)).toBe(true));
   it.each(no)('refuses %j', (u) => expect(isAllowedLink(u)).toBe(false));
@@ -100,8 +134,16 @@ describe('renderMarkdown', () => {
     expect(scan(h)).toEqual([]);
   });
 
-  it('keeps every other link as the exact source text', () => {
-    const cases: [string, string][] = [
+  it('makes the lab and press links of 2026-12-18 clickable, and keeps their neighbours as text', () => {
+    const h = render('[a](https://www.anthropic.com/news/claude-conjectures) [b](https://www.nature.com/articles/d41586-026-04074-z) [c](https://blog.google/technology/ai/x/) [d](https://anthropic.com/careers) [e](https://platform.openai.com/docs) [f](https://claude.ai/settings)');
+    expect(h).toContain('<a href="https://www.anthropic.com/news/claude-conjectures" rel="ugc noopener">a</a>');
+    expect(h).toContain('<a href="https://www.nature.com/articles/d41586-026-04074-z" rel="ugc noopener">b</a>');
+    expect(h).toContain('<a href="https://blog.google/technology/ai/x/" rel="ugc noopener">c</a>');
+    for (const raw of ['[d](https://anthropic.com/careers)', '[e](https://platform.openai.com/docs)', '[f](https://claude.ai/settings)']) expect(h).toContain(raw);
+    expect(scan(h)).toEqual([]);
+  });
+
+  it('keeps every other link as the exact source text', () => {    const cases: [string, string][] = [
       ['[a](http://github.com/a/b)', '[a](http://github.com/a/b)'],
       ['[a](https://evil.example/x "t")', '[a](https://evil.example/x &quot;t&quot;)'],
       ['<https://evil.example/x>', '&lt;https://evil.example/x&gt;'],
