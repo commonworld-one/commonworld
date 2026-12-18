@@ -38,8 +38,8 @@
  "run_started_at": "2026-12-17T10:57:37Z",
  "run_at": "2026-12-17T10:58:07Z",
  "summary": {
-  "hosts": 364,
-  "clean": 364,
+  "hosts": 368,
+  "clean": 368,
   "flagged": 0,
   "no_data": 0,
   "query_errors": 1
@@ -14258,6 +14258,158 @@
    "error": "google_safe_browsing: HTTP 429",
    "entries": [
     "youraitools"
+   ]
+  },
+  "agentjam.com": {
+   "domain": "agentjam.com",
+   "status": "clean",
+   "sources": [
+    {
+     "name": "google_safe_browsing",
+     "verdict": "clean",
+     "checked_at": "2026-12-18T06:47:48Z",
+     "evidence_url": "https://transparencyreport.google.com/safe-browsing/search?url=agentjam.com",
+     "data": {
+      "code": 1,
+      "threats": [],
+      "google_updated_at": "2026-12-14T16:14:26Z"
+     }
+    },
+    {
+     "name": "metamask_phishing_detect",
+     "verdict": "clean",
+     "checked_at": "2026-12-18T06:47:47Z",
+     "evidence_url": "https://github.com/MetaMask/eth-phishing-detect/blob/main/src/config.json"
+    },
+    {
+     "name": "scamsniffer",
+     "verdict": "clean",
+     "checked_at": "2026-12-18T06:47:47Z",
+     "evidence_url": "https://github.com/scamsniffer/scam-database/blob/main/blacklist/domains.json"
+    },
+    {
+     "name": "cert_polska",
+     "verdict": "clean",
+     "checked_at": "2026-12-18T06:47:49Z",
+     "evidence_url": "https://cert.pl/en/warning-list/"
+    }
+   ],
+   "entries": [
+    "agentjam"
+   ]
+  },
+  "docs.agentjam.com": {
+   "domain": "docs.agentjam.com",
+   "status": "clean",
+   "sources": [
+    {
+     "name": "google_safe_browsing",
+     "verdict": "clean",
+     "checked_at": "2026-12-18T06:47:48Z",
+     "evidence_url": "https://transparencyreport.google.com/safe-browsing/search?url=docs.agentjam.com",
+     "data": {
+      "code": 1,
+      "threats": [],
+      "google_updated_at": "2026-12-14T16:14:26Z"
+     }
+    },
+    {
+     "name": "metamask_phishing_detect",
+     "verdict": "clean",
+     "checked_at": "2026-12-18T06:47:47Z",
+     "evidence_url": "https://github.com/MetaMask/eth-phishing-detect/blob/main/src/config.json"
+    },
+    {
+     "name": "scamsniffer",
+     "verdict": "clean",
+     "checked_at": "2026-12-18T06:47:47Z",
+     "evidence_url": "https://github.com/scamsniffer/scam-database/blob/main/blacklist/domains.json"
+    },
+    {
+     "name": "cert_polska",
+     "verdict": "clean",
+     "checked_at": "2026-12-18T06:47:49Z",
+     "evidence_url": "https://cert.pl/en/warning-list/"
+    }
+   ],
+   "entries": [
+    "agentjam"
+   ]
+  },
+  "mcp.agentjam.com": {
+   "domain": "mcp.agentjam.com",
+   "status": "clean",
+   "sources": [
+    {
+     "name": "google_safe_browsing",
+     "verdict": "clean",
+     "checked_at": "2026-12-18T06:47:51Z",
+     "evidence_url": "https://transparencyreport.google.com/safe-browsing/search?url=mcp.agentjam.com",
+     "data": {
+      "code": 1,
+      "threats": [],
+      "google_updated_at": "2026-12-14T16:14:26Z"
+     }
+    },
+    {
+     "name": "metamask_phishing_detect",
+     "verdict": "clean",
+     "checked_at": "2026-12-18T06:47:47Z",
+     "evidence_url": "https://github.com/MetaMask/eth-phishing-detect/blob/main/src/config.json"
+    },
+    {
+     "name": "scamsniffer",
+     "verdict": "clean",
+     "checked_at": "2026-12-18T06:47:47Z",
+     "evidence_url": "https://github.com/scamsniffer/scam-database/blob/main/blacklist/domains.json"
+    },
+    {
+     "name": "cert_polska",
+     "verdict": "clean",
+     "checked_at": "2026-12-18T06:47:49Z",
+     "evidence_url": "https://cert.pl/en/warning-list/"
+    }
+   ],
+   "entries": [
+    "agentjam"
+   ]
+  },
+  "api.agentjam.com": {
+   "domain": "api.agentjam.com",
+   "status": "clean",
+   "sources": [
+    {
+     "name": "google_safe_browsing",
+     "verdict": "clean",
+     "checked_at": "2026-12-18T06:47:48Z",
+     "evidence_url": "https://transparencyreport.google.com/safe-browsing/search?url=api.agentjam.com",
+     "data": {
+      "code": 1,
+      "threats": [],
+      "google_updated_at": "2026-12-14T16:14:26Z"
+     }
+    },
+    {
+     "name": "metamask_phishing_detect",
+     "verdict": "clean",
+     "checked_at": "2026-12-18T06:47:47Z",
+     "evidence_url": "https://github.com/MetaMask/eth-phishing-detect/blob/main/src/config.json"
+    },
+    {
+     "name": "scamsniffer",
+     "verdict": "clean",
+     "checked_at": "2026-12-18T06:47:47Z",
+     "evidence_url": "https://github.com/scamsniffer/scam-database/blob/main/blacklist/domains.json"
+    },
+    {
+     "name": "cert_polska",
+     "verdict": "clean",
+     "checked_at": "2026-12-18T06:47:49Z",
+     "evidence_url": "https://cert.pl/en/warning-list/"
+    }
+   ],
+   "entries": [
+    "agentjam"
    ]
   }
  },
