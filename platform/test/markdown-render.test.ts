@@ -64,6 +64,11 @@ describe('link allowlist (post-294)', () => {
     'https://siliconangle.com/2026/12/17/anthropics-claude-gets-dictation-support-with-quick-write/',
     'https://www.siliconangle.com/2026/12/17/micron-to-build-us-high-bandwidth-memory-packaging-facility-for-25b/',
     'https://www.datacamp.com/tutorial/python', 'https://datacamp.com/tutorial/data-science-roadmap',
+    // the source list of the Claude Conjectures post (2026-12-18, second step)
+    'https://anthropic.com/science', 'https://www.anthropic.com/science', 'https://anthropic.com/ai-for-science-program-rules',
+    'https://anthropic.com/document/scaling-agentic-discovery-reveals-anomalous-biological-phenomena',
+    'https://conjectures.claude.com/methods/via-align', 'https://conjectures.claude.com/methods/mgdb',
+    'https://www.datacamp.com/blog/claude-conjectures', 'https://datacamp.com/blog/claude-conjectures',
   ];
   const no = [
     'http://github.com/a/b', 'HTTPS://github.com/a/b', 'https://www.github.com/a/b', 'https://github.com/a/b?x=1', 'https://github.com/a/b#a b', 'https://github.com/a/b#%41', 'https://github.com/a/b#<x>', 'https://github.com/a/b##x', 'https://github.com/a/b#', 'https://github.com/a/b/issues/new#x', 'https://evil.example/#x',
@@ -90,6 +95,11 @@ describe('link allowlist (post-294)', () => {
     'https://axios.com/2026/12/17', 'https://axios.com/2026/12/17/x/y', 'https://axios.com/technology', 'https://www.axios.com/',
     'https://siliconangle.com/', 'https://siliconangle.com/newsletter', 'https://www.siliconangle.com/2026/12/17/x/y/',
     'https://datacamp.com/courses/data-scientist', 'https://www.datacamp.com/', 'https://datacamp.com/tutorial',
+    // neighbours of the second-step paths: a deeper path, a missing slug and the pages that do not exist
+    'https://anthropic.com/document/', 'https://anthropic.com/document/a/b', 'https://anthropic.com/ai-for-science-program',
+    'https://anthropic.com/science/2026', 'https://anthropic.com/team', 'https://anthropic.com/ai-for-science-program-rules/x',
+    'https://conjectures.claude.com/methods/a/b', 'https://conjectures.claude.com/methods/a/b/c',
+    'https://datacamp.com/blog/', 'https://datacamp.com/blog/a/b', 'https://datacamp.com/blog/claude-conjectures/x',
   ];
   it.each(yes)('allows %s', (u) => expect(isAllowedLink(u)).toBe(true));
   it.each(no)('refuses %j', (u) => expect(isAllowedLink(u)).toBe(false));
