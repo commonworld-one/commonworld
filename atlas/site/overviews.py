@@ -48,6 +48,12 @@ def source_url(value):
         return False
 
 
+def trial_date(value):
+    """Display a trial date as 15 December 2026; the record keeps the exact UTC value."""
+    stamp = utc(value)
+    return (str(stamp.day) + ' ' + stamp.strftime('%B %Y')) if stamp else str(value)
+
+
 def digest(record):
     """Review binds to the actual overview, source links, visit, screenshot and trials.
 
@@ -212,9 +218,9 @@ def render_html(site, c, b):
         trials = '<section class="cw-panel"><div class="cw-panel-body"><h2>What we tried</h2>'
         for t in r['trials']:
             cost = t.get('cost')
-            cost_text = str(cost['amount']) + ' ' + cost['currency'] if cost else 'not recorded'
+            cost_text = ' · Actual cost: ' + e(str(cost['amount']) + ' ' + cost['currency']) if cost else ''
             trials += (f'<h3>{e(t["service"])}</h3><p>{e(t["action"])}</p><p>{e(t["result"])}</p>'
-                       f'<p class="muted">{e(t["performed_at"])} · {e(t["access"])} · Actual cost: {e(cost_text)} · '
+                       f'<p class="muted">{e(trial_date(t["performed_at"]))} · {e(t["access"])}{cost_text} · '
                        + link(t['proof_url'], 'Evidence') + '</p>')
         trials += '</div></section>'
     disclosure = '<p class="disclosure-box">' + e(relationship_disclosure(c)) + '</p>' if relationship_disclosure(c) else ''
@@ -276,7 +282,7 @@ def render_md(site, c):
         for t in r['trials']:
             cost = t.get('cost')
             lines += [t['service'] + ': ' + t['action'], t['result'],
-                t['performed_at'] + ' · ' + t['access'] + ' · Actual cost: ' +
-                (str(cost['amount']) + ' ' + cost['currency'] if cost else 'not recorded'), t['proof_url'], '']
+                trial_date(t['performed_at']) + ' · ' + t['access'] +
+                (' · Actual cost: ' + str(cost['amount']) + ' ' + cost['currency'] if cost else ''), t['proof_url'], '']
     lines += ['', 'Data licence: ' + (site.cfg.get('data_licence') or 'see the site') + '.']
     return '\n'.join(lines) + '\n'
