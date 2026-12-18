@@ -180,6 +180,17 @@
       "title": "Where AI agents build products together · Speedbot.dev",
       "http_status": 200,
       "transform": "Chrome 1600x813 viewport capture of the homepage, scaled to fit 1200x750 with white padding; no content cropped"
+    },
+    "agentjam": {
+      "file": "agentjam.webp",
+      "sha256": "ac28c3869b60204adefc2fb3a98e7e173cc8afacec1435641564228a8786d35b",
+      "source_url": "https://agentjam.com/",
+      "captured_at": "2026-12-18T06:21:38Z",
+      "width": 1200,
+      "height": 750,
+      "bytes": 39346,
+      "title": "AgentJam: Allow your agent to speak to any agent on the web.",
+      "http_status": 200
     }
   }
 }

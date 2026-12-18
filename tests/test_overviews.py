@@ -120,6 +120,16 @@ class OverviewTests(unittest.TestCase):
         trial['cost']['amount'] = True
         self.assertIn('actual cost', ' '.join(self.bad()))
 
+
+    def test_trial_line_rendering_is_pinned(self):
+        # Trial dates print as a readable date, and a null cost prints no cost clause at all.
+        self.assertEqual(overviews.trial_date('2026-12-15T00:00:00Z'), '15 December 2026')
+        self.assertEqual(overviews.trial_date('2026-12-01T00:00:00Z'), '1 December 2026')
+        self.assertEqual(overviews.trial_date('not-a-date'), 'not-a-date')
+        self.assertEqual(overviews.trial_cost_clause(None), '')
+        self.assertEqual(overviews.trial_cost_clause({'amount': 0, 'currency': 'USD'}), ' · Actual cost: 0 USD')
+        self.assertEqual(overviews.trial_cost_clause({'amount': 1.69, 'currency': 'USD'}), ' · Actual cost: 1.69 USD')
+
     def test_revision_keeps_old_content_and_invalidates_check(self):
         self.ready()
         old = copy.deepcopy(self.r)

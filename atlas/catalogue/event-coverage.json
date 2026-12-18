@@ -1805,6 +1805,11 @@
       "revision": "1645159d4f90962e2771b612b298c03560f27713062478b50530122061d86e1f",
       "date": "2026-12-15",
       "type": "added"
+    },
+    "agentjam": {
+      "revision": "a9ed59d744db0e6b4dc8fa2b319af6d43839e43ad6fae9677f2746aaa0e63990",
+      "date": "2026-12-18",
+      "type": "added"
     }
   },
   "closed": {
@@ -2003,6 +2008,11 @@
     "speedbot-dev": {
       "sha256": "1d48ebad74fe7cc29964b9815fab13c19cef0f6f32aae52a23bfc3fecda305b9",
       "date": "2026-12-15",
+      "type": "added"
+    },
+    "agentjam": {
+      "sha256": "f813a11db824855372e6aeffce6dfcb8c218868461fd6a1aff260f94bda00d5f",
+      "date": "2026-12-18",
       "type": "added"
     }
   },
