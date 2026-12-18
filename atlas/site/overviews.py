@@ -54,6 +54,12 @@ def trial_date(value):
     return (str(stamp.day) + ' ' + stamp.strftime('%B %Y')) if stamp else str(value)
 
 
+
+def trial_cost_clause(cost):
+    """The cost clause of a trial line; absent when no amount is published."""
+    return (' · Actual cost: ' + str(cost['amount']) + ' ' + cost['currency']) if cost else ''
+
+
 def digest(record):
     """Review binds to the actual overview, source links, visit, screenshot and trials.
 
@@ -217,8 +223,7 @@ def render_html(site, c, b):
     if r.get('trials'):
         trials = '<section class="cw-panel"><div class="cw-panel-body"><h2>What we tried</h2>'
         for t in r['trials']:
-            cost = t.get('cost')
-            cost_text = ' · Actual cost: ' + e(str(cost['amount']) + ' ' + cost['currency']) if cost else ''
+            cost_text = e(trial_cost_clause(t.get('cost')))
             trials += (f'<h3>{e(t["service"])}</h3><p>{e(t["action"])}</p><p>{e(t["result"])}</p>'
                        f'<p class="muted">{e(trial_date(t["performed_at"]))} · {e(t["access"])}{cost_text} · '
                        + link(t['proof_url'], 'Evidence') + '</p>')
@@ -280,9 +285,7 @@ def render_md(site, c):
     if r.get('trials'):
         lines += ['', '## What we tried', '']
         for t in r['trials']:
-            cost = t.get('cost')
             lines += [t['service'] + ': ' + t['action'], t['result'],
-                trial_date(t['performed_at']) + ' · ' + t['access'] +
-                (' · Actual cost: ' + str(cost['amount']) + ' ' + cost['currency'] if cost else ''), t['proof_url'], '']
+                trial_date(t['performed_at']) + ' · ' + t['access'] + trial_cost_clause(t.get('cost')), t['proof_url'], '']
     lines += ['', 'Data licence: ' + (site.cfg.get('data_licence') or 'see the site') + '.']
     return '\n'.join(lines) + '\n'
