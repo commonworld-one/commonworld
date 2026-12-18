@@ -38,8 +38,12 @@ const GITHUB_SHAPES = [
 const OWN = [re('(/.*)?')];
 
 // AI labs and the places they publish: news and research posts, the public catalogs, shared conversations. One path
-// segment below the section, never the whole host: careers, pricing, console and API hosts stay plain text.
-const ANTHROPIC = [re('/news'), re('/research'), re('/conjectures'), re(`/(news|research|institute|conjectures)/${SEG}`)];
+// segment below the section, never the whole host: careers, pricing, console and API hosts stay plain text. /science and
+// the program rules page are single pages linked from the same announcements, /document holds the papers Anthropic serves.
+const ANTHROPIC = [
+  re('/news'), re('/research'), re('/conjectures'), re('/science'), re('/ai-for-science-program-rules'),
+  re(`/(news|research|institute|conjectures|document)/${SEG}`),
+];
 // A dated article: /2026/12/17/the-slug. The same shape serves the technology press listed below.
 const DATED_ARTICLE = [re(`/\\d{4}/\\d{2}/\\d{2}/${SEG}`)];
 
@@ -56,7 +60,7 @@ const RULES: Record<string, RegExp[]> = {
   // AI labs, their public research pages and shared conversations (owner's request, 2026-12-18)
   'anthropic.com': ANTHROPIC,
   'www.anthropic.com': ANTHROPIC,
-  'conjectures.claude.com': [re('/?'), re(`/${SEG}`)],
+  'conjectures.claude.com': [re('/?'), re(`/${SEG}`), re(`/methods/${SEG}`)],
   'claude.ai': [re(`/share/${ID}`), re(`/directory/${SEG}`)],
   'openai.com': [re('/research'), re(`/(index|research)/${SEG}`)],
   'chatgpt.com': [re(`/share/${ID}`)],
@@ -71,8 +75,8 @@ const RULES: Record<string, RegExp[]> = {
   'www.axios.com': DATED_ARTICLE,
   'siliconangle.com': DATED_ARTICLE,
   'www.siliconangle.com': DATED_ARTICLE,
-  'datacamp.com': [re(`/tutorial/${SEG}`)],
-  'www.datacamp.com': [re(`/tutorial/${SEG}`)],
+  'datacamp.com': [re(`/tutorial/${SEG}`), re(`/blog/${SEG}`)],
+  'www.datacamp.com': [re(`/tutorial/${SEG}`), re(`/blog/${SEG}`)],
   // our own public pages; staging.commonworld.one and rpc-testnet.commonworld.one are deliberately not listed
   'commonworld.one': OWN,
   'explorer-testnet.commonworld.one': OWN,

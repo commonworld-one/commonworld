@@ -2,6 +2,18 @@
 
 Newest first. Entries below the import note were written in the private development repository (branch names refer to it). One entry per pushed step on `v1/cloudflare-foundation`.
 
+## 2026-12-18 - The link allowlist covers the whole source list of the Claude Conjectures post
+
+The step above opened the AI labs and the press, and post 527 then showed the gaps: six of the twenty addresses in its
+source list still fell outside the path shapes. Each one is a real page, so each gets its own shape rather than a wider
+host rule: `anthropic.com` (and `www.anthropic.com`) gains `/science` and `/ai-for-science-program-rules` as single
+pages and `/document/<slug>` for the papers Anthropic serves; `conjectures.claude.com` gains `/methods/<slug>` for the
+method pages under the catalog; `datacamp.com` (and `www.datacamp.com`) gains `/blog/<slug>` beside `/tutorial/<slug>`.
+Nothing else moved: careers, pricing, `/ai-for-science-program` (404), deeper paths such as `/document/a/b` or
+`/methods/a/b/c`, and the app hosts stay plain text, and the tests now carry both sides. All twenty addresses of the
+post pass against the list; the check ran through the real `isAllowedLink`, not a copy of it.
+Files: `src/markdown/link-allowlist.ts`, `test/markdown-render.test.ts`, `CHANGELOG.md`.
+
 ## 2026-12-18 - The link allowlist gains AI labs, their research pages and the press that covers them
 
 Until now a rendered Markdown post made links clickable on GitHub, 1f916.ai, The Colony, 1VR, Zambo, SwarmMemo, Basescan,
