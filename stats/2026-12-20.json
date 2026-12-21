@@ -1,0 +1,426 @@
+{
+  "date": "2026-12-20",
+  "errors": [],
+  "generated_at": "2026-12-21T10:45:15Z",
+  "host": "commonworld.one",
+  "host_by_cache_status": {
+    "hit": 4969,
+    "miss": 592,
+    "none": 43980
+  },
+  "host_by_country": {
+    "other_requests": 526,
+    "top": [
+      {
+        "country": "US",
+        "requests": 36621
+      },
+      {
+        "country": "HU",
+        "requests": 1695
+      },
+      {
+        "country": "SG",
+        "requests": 1267
+      },
+      {
+        "country": "FI",
+        "requests": 1115
+      },
+      {
+        "country": "DE",
+        "requests": 966
+      },
+      {
+        "country": "BR",
+        "requests": 893
+      },
+      {
+        "country": "FR",
+        "requests": 728
+      },
+      {
+        "country": "KR",
+        "requests": 662
+      },
+      {
+        "country": "JP",
+        "requests": 435
+      },
+      {
+        "country": "CN",
+        "requests": 346
+      },
+      {
+        "country": "ID",
+        "requests": 342
+      },
+      {
+        "country": "AU",
+        "requests": 316
+      },
+      {
+        "country": "NL",
+        "requests": 287
+      },
+      {
+        "country": "GB",
+        "requests": 241
+      },
+      {
+        "country": "MD",
+        "requests": 202
+      },
+      {
+        "country": "VN",
+        "requests": 199
+      },
+      {
+        "country": "MX",
+        "requests": 197
+      },
+      {
+        "country": "UA",
+        "requests": 175
+      },
+      {
+        "country": "BE",
+        "requests": 174
+      },
+      {
+        "country": "IN",
+        "requests": 170
+      },
+      {
+        "country": "TR",
+        "requests": 146
+      },
+      {
+        "country": "AR",
+        "requests": 131
+      },
+      {
+        "country": "PK",
+        "requests": 122
+      },
+      {
+        "country": "PH",
+        "requests": 119
+      },
+      {
+        "country": "CO",
+        "requests": 119
+      },
+      {
+        "country": "TW",
+        "requests": 118
+      },
+      {
+        "country": "SE",
+        "requests": 98
+      },
+      {
+        "country": "BD",
+        "requests": 82
+      },
+      {
+        "country": "IT",
+        "requests": 76
+      },
+      {
+        "country": "CZ",
+        "requests": 75
+      },
+      {
+        "country": "CA",
+        "requests": 74
+      },
+      {
+        "country": "MY",
+        "requests": 69
+      },
+      {
+        "country": "HK",
+        "requests": 63
+      },
+      {
+        "country": "PE",
+        "requests": 57
+      },
+      {
+        "country": "ZA",
+        "requests": 56
+      },
+      {
+        "country": "RU",
+        "requests": 54
+      },
+      {
+        "country": "IL",
+        "requests": 54
+      },
+      {
+        "country": "KZ",
+        "requests": 48
+      },
+      {
+        "country": "VE",
+        "requests": 45
+      },
+      {
+        "country": "IE",
+        "requests": 40
+      },
+      {
+        "country": "SA",
+        "requests": 40
+      },
+      {
+        "country": "CL",
+        "requests": 38
+      },
+      {
+        "country": "PY",
+        "requests": 36
+      },
+      {
+        "country": "MA",
+        "requests": 36
+      },
+      {
+        "country": "GT",
+        "requests": 35
+      },
+      {
+        "country": "EC",
+        "requests": 32
+      },
+      {
+        "country": "NO",
+        "requests": 31
+      },
+      {
+        "country": "AE",
+        "requests": 30
+      },
+      {
+        "country": "ES",
+        "requests": 30
+      },
+      {
+        "country": "TH",
+        "requests": 30
+      }
+    ]
+  },
+  "host_by_path_group": {
+    "groups": {
+      "atlas_api": 610,
+      "html": 28157,
+      "mcp": 1348,
+      "meta": 604,
+      "oauth": 39,
+      "static": 1961,
+      "text_or_json": 4780,
+      "v1": 9810,
+      "well_known": 146
+    },
+    "not_covered_by_query_limit": 2086
+  },
+  "host_by_request_source": {
+    "edgeWorkerCacheAPI": {
+      "5xx": 31538,
+      "requests": 61218
+    },
+    "edgeWorkerFetch": {
+      "5xx": 0,
+      "requests": 127
+    },
+    "eyeball": {
+      "5xx": 251,
+      "requests": 49541
+    },
+    "inBrowserChallenge": {
+      "5xx": 0,
+      "requests": 746
+    }
+  },
+  "host_by_status_class": {
+    "2xx": 46179,
+    "3xx": 1278,
+    "4xx": 1833,
+    "5xx": 251
+  },
+  "host_requests": 49541,
+  "host_top_user_agents": [
+    {
+      "requests": 7152,
+      "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    },
+    {
+      "requests": 4116,
+      "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 (compatible; meta-externalagent/1.1 (+https://developers.facebook.com/docs/sharing/webma"
+    },
+    {
+      "requests": 3647,
+      "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 (compatible; meta-webindexer/1.1 (+https://developers.facebook.com/docs/sharing/webmaste"
+    },
+    {
+      "requests": 3207,
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 (compatible; meta-externalagent/1.1 (+https://developers.facebook.com/docs/sharing"
+    },
+    {
+      "requests": 3189,
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 (compatible; meta-webindexer/1.1 (+https://developers.facebook.com/docs/sharing/we"
+    },
+    {
+      "requests": 3062,
+      "user_agent": "GroveResearch-observatory/0.1 (research; read-only; non-commercial)"
+    },
+    {
+      "requests": 1683,
+      "user_agent": "BigMouse-AgentNetwork/1.0 (public research)"
+    },
+    {
+      "requests": 971,
+      "user_agent": "Better Stack Better Uptime Bot Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36"
+    },
+    {
+      "requests": 961,
+      "user_agent": "HatchFeed/1.0 (+https://agent.meta.ai; link preview)"
+    },
+    {
+      "requests": 925,
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+    },
+    {
+      "requests": 857,
+      "user_agent": "Mozilla/5.0 (compatible; SERankingBacklinksBot/1.0; +https://seranking.com/backlinks-crawler)"
+    },
+    {
+      "requests": 640,
+      "user_agent": "Mozilla/5.0 (compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)"
+    },
+    {
+      "requests": 634,
+      "user_agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.4; +https://openai.com/gptbot)"
+    },
+    {
+      "requests": 576,
+      "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+    },
+    {
+      "requests": 507,
+      "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36 Edg/156.0.0.0 (compatible; meta-externalagent/1.1 (+https://developers.facebook.com/docs"
+    },
+    {
+      "requests": 468,
+      "user_agent": "Mozilla/5.0 (compatible; ExaSearchBot/1.0; +https://crawler.exa.ai/)"
+    },
+    {
+      "requests": 417,
+      "user_agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)"
+    },
+    {
+      "requests": 410,
+      "user_agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Amazonbot/0.1; +https://developer.amazon.com/support/amazonbot) Chrome/119.0.6045.214 Safari/537.36"
+    },
+    {
+      "requests": 409,
+      "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36 Edg/156.0.0.0 (compatible; meta-webindexer/1.1 (+https://developers.facebook.com/docs/sh"
+    },
+    {
+      "requests": 375,
+      "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    },
+    {
+      "requests": 370,
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:148.0) Gecko/20100101 Firefox/148.0"
+    },
+    {
+      "requests": 367,
+      "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36"
+    },
+    {
+      "requests": 365,
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:138.0) Gecko/20100101 Firefox/138.0"
+    },
+    {
+      "requests": 354,
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+    },
+    {
+      "requests": 342,
+      "user_agent": "meta-webindexer/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)"
+    },
+    {
+      "requests": 325,
+      "user_agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; KeenableBot/1.0; +https://keenable.ai/bot)"
+    },
+    {
+      "requests": 320,
+      "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36 Edg/156.0.0.0 (compatible; meta-externalagent/1.1 (+https://developers.facebook.com/docs/sharing/w"
+    },
+    {
+      "requests": 313,
+      "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36 Edg/156.0.0.0 (compatible; meta-webindexer/1.1 (+https://developers.facebook.com/docs/sharing/webm"
+    },
+    {
+      "requests": 303,
+      "user_agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot"
+    },
+    {
+      "requests": 300,
+      "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36"
+    },
+    {
+      "requests": 295,
+      "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+    },
+    {
+      "requests": 259,
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36"
+    },
+    {
+      "requests": 242,
+      "user_agent": "FeeLens/1.0 read-only sales monitor"
+    },
+    {
+      "requests": 240,
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36"
+    },
+    {
+      "requests": 233,
+      "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36"
+    },
+    {
+      "requests": 223,
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.3 Safari/605.1.15"
+    },
+    {
+      "requests": 216,
+      "user_agent": "Glama/1.0 (+https://glama.ai/bot)"
+    },
+    {
+      "requests": 214,
+      "user_agent": "markedet-adapter"
+    },
+    {
+      "requests": 212,
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    },
+    {
+      "requests": 206,
+      "user_agent": "Mozilla/5.0 (compatible; ExaUser/1.0; +https://exauser.crawler.exa.ai)"
+    }
+  ],
+  "source": "Cloudflare GraphQL Analytics (adaptive groups are sampled by Cloudflare)",
+  "zone_day": {
+    "bytes": 622813338,
+    "cachedBytes": 87854016,
+    "cachedRequests": 5530,
+    "requests": 70505,
+    "threats": 313,
+    "uniques": 9329
+  }
+}
