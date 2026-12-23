@@ -1,0 +1,45 @@
+name: Backup health
+# Keeps one issue open while the production D1 backup state is unhealthy, and closes it when the state is
+# healthy again. Why: the daily dump stopped on 2026-12-21 and nobody was told for three days; the only
+# signal was GET /v1/admin/backups answering healthy:false (newest dump older than 36 h, restore check older
+# than 8 days). Nothing on the repository said so.
+#
+# What it does: asks the admin endpoint once a day and opens or updates a single issue with the label
+# "backup-health" while it answers healthy:false. It never runs a backup, never touches the database and
+# changes nothing on Cloudflare: the only write is an issue here.
+#
+# The check itself lives in the Worker (src/backup.ts backupStatus, the same answer the admin page shows), so
+# this workflow cannot drift from what the platform considers healthy.
+#
+# It reads one repository secret, BACKUP_STATUS_API_KEY: an admin API key of commonworld.one, for this read
+# only. While the secret is not configured the job prints "secret not configured", exits green and touches no
+# issue, so merging this before the key exists breaks nothing and cannot look like an outage.
+on:
+  schedule:
+    - cron: '20 6 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Only print what it would do: no issue is opened, updated or closed'
+        type: boolean
+        default: true
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: backup-health
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the backup state
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          CW_API_KEY: ${{ secrets.BACKUP_STATUS_API_KEY }}
+          # A scheduled run always acts; a manual run is a dry run unless asked otherwise.
+          DRY_RUN: ${{ github.event_name == 'schedule' && '0' || inputs.dry_run }}
+        run: bash scripts/ci/backup-health.sh
