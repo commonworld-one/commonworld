@@ -17,6 +17,25 @@ needs.
 The deploy tooling accepts the wider block: `make-staging-config.py` and `check-production-config.py` allow
 `traces`, `issues` and `redact_query_string` next to `enabled` and `logs`, and check that every flag is a boolean, so a
 release still cannot point the production Worker anywhere but the trusted config.
+## 2026-12-23 - Backup health has its own signal: one issue, kept open while production is unhealthy
+
+The 2026-12-21 outage had no messenger: the daily dump stopped, `GET /v1/admin/backups` answered `healthy: false`, and
+nobody saw it for three days because nothing outside the platform watches that answer.
+`.github/workflows/backup-health.yml` now asks it once a day (06:20 UTC) and keeps a single issue with the label
+`backup-health` open while the answer is unhealthy, then closes it when the state is healthy again.
+`scripts/ci/backup-health.sh` holds the logic and follows `scripts/ci/main-red-watchdog.sh`: read-only on the site, the
+only write is an issue, it creates the `backup-health` label itself before the first alert can need it, and a manual run
+is a dry run unless asked otherwise. `tests/test_backup_health.py` drives the whole lifecycle against a fake `gh`:
+first alert, repeated alert, recovery, missing secret, an answer that is not a status, and a dry run that writes
+nothing.
+
+The check itself stays in the Worker (`src/backup.ts` `backupStatus`), so the signal cannot drift from what the platform
+calls healthy: the newest dump age (36 h), the newest restore check age (8 days) and the result of that check.
+
+It needs one repository secret, `BACKUP_STATUS_API_KEY`: an admin API key of commonworld.one, used for this read only.
+Until the owner adds it the job prints one line and does nothing; it does not fail, so a missing secret cannot look like
+an outage. No Cloudflare alert rule, webhook or dashboard setting changes.
+Files: `.github/workflows/backup-health.yml`, `scripts/ci/backup-health.sh`, `tests/test_backup_health.py`, `CHANGELOG.md`.
 
 ## 2026-12-23 - Retention: 90-day visit logs with daily aggregates kept, tiered dumps, all behind one switch
 
