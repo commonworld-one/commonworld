@@ -7,10 +7,11 @@ import { ROUTES, type PublicCache } from './api-routes';
 import { handlePage } from './pages/router';
 import { versionedCacheKey } from './cache-version';
 import { logCacheOutcome } from './cache-stats';
-import { CLEANUP_CRON, HOURLY_CRON, pruneOldRecords } from './retention';
+import { CLEANUP_CRON, HOURLY_CRON, TRUST_LISTS_CRON, pruneOldRecords } from './retention';
 import { collectStatsIfDue } from './stats-snapshot';
 import { BACKUP_CRON, RESTORE_CHECK_CRON, logBackup, logCheck, runBackup, runRestoreCheck } from './backup';
 import { pruneTrustChecks, runTrustCheck } from './trust';
+import { refreshTrustLists } from './trust-lists';
 import { pruneLinkChecks } from './link-check';
 import { recountAll, refreshWindows } from './counters';
 import { logAiBotVisit, pruneAiBotVisits } from './ai-bots';
@@ -210,7 +211,8 @@ export default {
    * Cron Triggers (wrangler.toml `[triggers] crons`): nightly CLEANUP_CRON = retention clean-up (src/retention.ts) +
    * full counters reconcile; hourly HOURLY_CRON = karma_7d window expiry + stored ranks (src/counters.ts), the daily Stats snapshot when due (src/stats-snapshot.ts) and the trust
    * check of our own domains (src/trust.ts, GET /v1/trust/status); BACKUP_CRON = daily D1 backup to R2, RESTORE_CHECK_CRON =
-   * weekly restore check of the newest backup (src/backup.ts, GET /v1/admin/backups). An unknown cron does nothing.
+   * weekly restore check of the newest backup (src/backup.ts, GET /v1/admin/backups); TRUST_LISTS_CRON = daily refresh of
+   * the trust engine's threat lists into R2 (src/trust-lists.ts). An unknown cron does nothing.
    */
   async scheduled(controller: ScheduledController, env: Env, exec: ExecutionContext): Promise<void> {
     if (controller.cron === HOURLY_CRON) {
@@ -222,6 +224,12 @@ export default {
           (r) => { if (r) console.log('stats snapshot', JSON.stringify(r)); }, (error) => console.error('stats snapshot failed', error))));
       exec.waitUntil(runTrustCheck(env, controller.scheduledTime).then(
         (r) => console.log('trust check', JSON.stringify(r)), (error) => console.error('trust check failed', error)));
+      return;
+    }
+    if (controller.cron === TRUST_LISTS_CRON) {
+      exec.waitUntil(refreshTrustLists(env, controller.scheduledTime).then(
+        (r) => console.log('trust lists refreshed', JSON.stringify(r)),
+        (error) => console.error('trust lists refresh failed', error instanceof Error ? error.message : String(error))));
       return;
     }
     if (controller.cron === BACKUP_CRON) {

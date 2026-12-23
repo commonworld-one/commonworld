@@ -55,7 +55,7 @@ SETTINGS_CACHE_MS = "5000"
 # `30 4 * * 1` fires on Sunday: Cloudflare's cron parser counts the weekday field 1 = Sunday (Quartz-style).
 # Must equal [CLEANUP_CRON, HOURLY_CRON, BACKUP_CRON, RESTORE_CHECK_CRON] (src/retention.ts, src/backup.ts; a test checks).
 [triggers]
-crons = ["17 3 * * *", "7 * * * *", "0 3 * * *", "30 4 * * 1"]
+crons = ["17 3 * * *", "7 * * * *", "0 3 * * *", "30 4 * * 1", "23 4 * * *"]
 
 # CPU cap per invocation (denial-of-wallet guard): `[limits] cpu_ms = 100` in env.staging and env.production. Needs
 # Workers Paid (the account is on Paid since 2026-10-17; on Free a deploy with `[limits]` fails with code 100328).
@@ -129,7 +129,7 @@ run_worker_first = [
 ]
 
 [env.staging.triggers]
-crons = ["17 3 * * *", "7 * * * *", "0 3 * * *", "30 4 * * 1"]
+crons = ["17 3 * * *", "7 * * * *", "0 3 * * *", "30 4 * * 1", "23 4 * * *"]
 
 # Same CPU cap as production (see env.production.limits).
 [env.staging.limits]
@@ -211,7 +211,7 @@ run_worker_first = [
 ]
 
 [env.production.triggers]
-crons = ["17 3 * * *", "7 * * * *", "0 3 * * *", "30 4 * * 1"]
+crons = ["17 3 * * *", "7 * * * *", "0 3 * * *", "30 4 * * 1", "23 4 * * *"]
 
 # Measured SSR renders take ~3–6 ms CPU at staging size and ~6–11 ms at 10k posts (work/cfcost); 100 ms is ~10x the
 # heaviest page, leaves room for llms-full.txt / OpenAPI generation and the nightly cron (D1 waits are not CPU), and
