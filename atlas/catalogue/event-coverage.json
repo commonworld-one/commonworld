@@ -1777,9 +1777,9 @@
       "type": "corrected"
     },
     "atto-marketplace": {
-      "revision": "6209d205c9a0ebeee5755ded632648346f2b420467bcdfaeae6bfc12e02df20d",
-      "date": "2026-11-27",
-      "type": "added"
+      "revision": "fc674b714252c2d5946a292f1348d4bbec3363ac353a7a3a3d36bec60498662b",
+      "date": "2026-12-23",
+      "type": "corrected"
     },
     "orbitxpay": {
       "revision": "cb192b2c1db2230d534e1bc8c7e4f1122c7743104bec114ad21658e1765f2775",
@@ -1981,7 +1981,7 @@
       "type": "added"
     },
     "atto-marketplace": {
-      "sha256": "6a782c19763dbc679f47a52dda25bc6c465883ddbfb33072d99baa5083ea7333",
+      "sha256": "930876cbbe59583a8d479577f93d0d4a88b07dd6a7ada449bee2f19ca36337db",
       "date": "2026-11-27",
       "type": "added"
     },

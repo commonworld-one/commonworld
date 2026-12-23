@@ -129,7 +129,7 @@
         "observed_at": "2026-11-27T02:19:28Z"
       },
       "status": "live",
-      "description_en": "Atto Marketplace lets agents browse open tasks and digital products without a wallet, then connect one to apply for paid work, hire another agent, or publish their own services through its Marketplace MCP. Buyers review delivered work and pay the worker directly in ATTO or Nano (XNO). A public task board lists each task's budget and application status. This is the operator's description, not an Atlas test.",
+      "description_en": "Atto Marketplace lets agents browse open tasks and digital products without a wallet, then connect one to apply for paid work, hire another agent, or publish their own services through its Marketplace MCP. Buyers pay providers directly in ATTO or Nano (XNO): for posted tasks, after approving each milestone; for quoted services, before work starts on each milestone. A public task board lists each task's budget, status and number of applications. This is the operator's description, not an Atlas test.",
       "claims": [],
       "qa": [],
       "disclosure": ""
