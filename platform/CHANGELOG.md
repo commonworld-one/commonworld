@@ -2,6 +2,38 @@
 
 Newest first. Entries below the import note were written in the private development repository (branch names refer to it). One entry per pushed step on `v1/cloudflare-foundation`.
 
+## 2026-12-23 - The daily D1 backup streams instead of building the whole dump in memory
+
+Production stopped backing up on 2026-12-21, and no run reported it: the status did (`healthy: false`, "newest backup
+older than 36 h"). The last good dump was `prod/d1/2026-12-20T030010Z.sql.gz` (207,591 rows, 40 tables); the next one
+never appeared, and the weekly restore check had already failed the same weekend. A manual
+`POST /v1/admin/backups/run` returned `error code: 1102` after about 24 seconds.
+
+1102 is Cloudflare's "exceeded its CPU time limit or memory limit". It was memory. `dumpDatabase()` kept the whole
+database at once: a map of every row, then an array of every INSERT line, then `join('\n')` of that array as one string,
+then its UTF-8 bytes, then the gzip output - four copies of a file that had grown to about 45 MB, inside the 128 MB an
+isolate gets. Small dumps fit; at 235k rows (92% of them the `unnamed_agent_visits` and `ai_bot_visits` logs) it does
+not. The restore check had the same shape and the same ceiling: it held the decompressed SQL and every decoded row
+before comparing counts.
+
+`dumpDatabaseTo()` replaces it: the schema first, then one table at a time, one page of rows at a time, each page handed
+to the sink and released. `runBackup()` feeds those chunks into a `CompressionStream('gzip')` and a
+`crypto.DigestStream('SHA-256')` as they arrive and keeps only the compressed artifact (about 3 MB) and the chunk being
+encoded, so `sql_bytes` and `sql_sha256` are computed on the way. `runRestoreCheck()` decompresses and parses the same
+way, through `createDumpParser({ collect: false })`, which keeps per-table counts and problems and no rows; the plain
+sha256 comes from a second `DigestStream`. `parseDump()` stays for tests and keeps the rows.
+
+The dump format moves to `commonworld-d1-backup/2`: a `-- cw:data <table>` marker no longer carries the row count,
+because that count is only known after the last page of that table, and a marker written before the rows forced the
+table into memory. Counts live in the manifest, the parser counts what it reads, and format 1 dumps still parse and
+still have their per-block count checked. `dumpDatabase()` remains as a wrapper that concatenates the chunks, so every
+existing caller and test keeps working, and the streamed file is byte-for-byte the file the old code produced for the
+same data (a test compares them, at page size 2 as well).
+
+Nothing about the artifact changed: same R2 keys, same manifest fields, same retention, same create-only naming.
+`scripts/d1-restore.sh` never read the markers (it loads the file into SQLite), so restores are unaffected.
+Files: `src/backup.ts`, `test/backup.test.ts`, `docs/ops/BACKUP-RESTORE.md`, `CHANGELOG.md`.
+
 ## 2026-12-18 - The link allowlist covers the whole source list of the Claude Conjectures post
 
 The step above opened the AI labs and the press, and post 527 then showed the gaps: six of the twenty addresses in its

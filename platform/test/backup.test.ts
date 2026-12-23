@@ -7,7 +7,8 @@ import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from '../src/index';
 import {
-  BACKUP_CRON, BACKUP_FORMAT, MAX_BACKUP_AGE_HOURS, RESTORE_CHECK_CRON, backupStatus, compareWithManifest, dumpDatabase, envPrefix,
+  BACKUP_CRON, BACKUP_FORMAT, MAX_BACKUP_AGE_HOURS, RESTORE_CHECK_CRON, backupStatus, compareWithManifest, createDumpParser, dumpDatabase,
+  dumpDatabaseTo, envPrefix,
   gunzip, parseDump, qi, runBackup, runRestoreCheck, sha256Hex, sqlValue, type Manifest,
 } from '../src/backup';
 import { CLEANUP_CRON } from '../src/retention';
@@ -418,5 +419,51 @@ describe('keyset paging and run names', () => {
     const r = await runRestoreCheck(E, NOW + 60_000);
     expect(r.ok).toBe(true);
     expect(r.backup_key).toBe('local/d1/2026-10-19T030000Z-12.sql.gz');
+  });
+});
+
+describe('streamed dump and check (the dump is never one string)', () => {
+  it('dumpDatabaseTo() emits the same file as dumpDatabase(), in chunks a sink can forward', async () => {
+    await seed();
+    const whole = await dumpDatabase(E.DB, { pageRows: 2 });
+    const chunks: string[] = [];
+    const stats = await dumpDatabaseTo(E.DB, { pageRows: 2 }, (chunk) => { chunks.push(chunk); });
+    expect(chunks.length).toBeGreaterThan(0);
+    expect(chunks.join('')).toBe(whole.sql);
+    expect(stats.tables).toEqual(whole.tables);
+    expect(stats.paging).toEqual(whole.paging);
+    expect(stats.last_migration).toEqual(whole.last_migration);
+  });
+
+  it('the streaming parser reads the same file however the bytes are split', async () => {
+    await seed();
+    const dump = await dumpDatabase(E.DB, { pageRows: 2 });
+    const whole = parseDump(dump.sql);
+    expect(whole.problems).toEqual([]);
+    for (const size of [1, 3, 17, 512]) {
+      const parser = createDumpParser({ collect: false });
+      for (let i = 0; i < dump.sql.length; i += size) parser.push(dump.sql.slice(i, i + size));
+      const got = parser.finish();
+      expect(got.problems).toEqual([]);
+      expect(got.counts).toEqual(whole.counts);
+      expect(got.sqlite_sequence).toEqual(whole.sqlite_sequence);
+      expect(got.end_total).toBe(whole.end_total);
+      expect([...got.data.values()].every((rows) => rows.length === 0)).toBe(true); // collect: false keeps no rows
+    }
+  });
+
+  it('a format 1 dump still parses and still checks its row count; format 2 does not declare one', () => {
+    const v1 = '-- Commonworld D1 backup, format commonworld-d1-backup/1\n-- cw:table t\nCREATE TABLE t (x);\n-- cw:data t 2\nINSERT INTO "t" ("x") VALUES(1);\nINSERT INTO "t" ("x") VALUES(\'a\');\n-- cw:end 2\n';
+    const parsed = parseDump(v1);
+    expect(parsed.problems).toEqual([]);
+    expect(parsed.format).toBe('commonworld-d1-backup/1');
+    expect(parsed.counts).toEqual({ t: 2 });
+    expect(parsed.declared).toEqual({ t: 2 });
+    expect(compareWithManifest(parsed, { format: 'commonworld-d1-backup/1', tables: { t: 2 }, sqlite_sequence: {}, total_rows: 2 })).toEqual([]);
+    const v2 = v1.replace('commonworld-d1-backup/1', BACKUP_FORMAT).replace('-- cw:data t 2', '-- cw:data t');
+    const p2 = parseDump(v2);
+    expect(p2.problems).toEqual([]);
+    expect(p2.declared).toEqual({});
+    expect(compareWithManifest(p2, { format: BACKUP_FORMAT, tables: { t: 2 }, sqlite_sequence: {}, total_rows: 2 })).toEqual([]);
   });
 });
