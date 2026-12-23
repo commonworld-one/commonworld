@@ -4,7 +4,8 @@
  *
  *   runTrustCheck(env, now)   HOURLY_CRON: checks TRUST_DOMAINS against every default source (Google Safe Browsing,
  *                             MetaMask eth-phishing-detect, ScamSniffer, CERT Polska) and stores one row per domain in
- *                             trust_checks (migration 0015). Never throws into the cron.
+ *                             trust_checks (migration 0015). Never throws into the cron. The three blocklists come from
+ *                             the R2 cache filled by TRUST_LISTS_CRON (src/trust-lists.ts), not from the network.
  *   GET /v1/trust/status      public: latest result per domain with every source's answer, last_run_at, recent runs.
  *
  * No GitHub token lives here: alerts and the heartbeat are a GitHub Action in the public repo that reads this endpoint
@@ -14,6 +15,7 @@ import type { Ctx } from './context';
 import type { Env } from './env';
 import { cappedFetchLike } from './capped-fetch';
 import { json } from './http';
+import { cachedTrustListFetch } from './trust-lists';
 import { checkDomains, DEFAULT_SOURCES, ENGINE, ENGINE_VERSION, normalizeDomain, type CheckContext, type FetchLike, type SourceResult, type Verdict } from './trust-engine/index.ts';
 
 export const TRUST_DOMAINS = ['commonworld.one', 'www.commonworld.one', 'staging.commonworld.one'];
@@ -29,12 +31,14 @@ export function trustDomains(env: Env): string[] {
 
 export interface TrustRunResult { run_at: string; domains: number; flagged: string[]; source_errors: number }
 
-/** Default fetch for the hourly check: every source body read under its size cap (src/capped-fetch.ts). */
+/** Default fetch for the hourly check: every source body read under its size cap (src/capped-fetch.ts); the three
+ *  blocklists are served from the R2 cache (src/trust-lists.ts) so the hourly run does not download them again. */
 const cappedGlobalFetch = cappedFetchLike((u, init) => globalThis.fetch(u, init as RequestInit));
 
 export async function runTrustCheck(env: Env, now: number = Date.now(), ctx: Partial<CheckContext> = {}): Promise<TrustRunResult> {
   const configured = trustDomains(env);
-  const report = await checkDomains(configured, { sources: DEFAULT_SOURCES, ctx: { timeoutMs: 15000, retries: 2, fetch: cappedGlobalFetch, ...ctx } });
+  const fetchImpl = ctx.fetch ?? cachedTrustListFetch(env, cappedGlobalFetch, () => now);
+  const report = await checkDomains(configured, { sources: DEFAULT_SOURCES, ctx: { timeoutMs: 15000, retries: 2, ...ctx, fetch: fetchImpl } });
   const runAt = new Date(now).toISOString().replace(/\.\d{3}Z$/, 'Z');
   const stmts = [];
   const flagged: string[] = [];

@@ -8,6 +8,8 @@ export const RETENTION_DAYS = 30;
 export const CLEANUP_CRON = '17 3 * * *';
 /** Hourly Cron Trigger: karma_7d window expiry + stored ranks (src/counters.ts refreshWindows). Also in wrangler.toml. */
 export const HOURLY_CRON = '7 * * * *';
+/** Daily Cron Trigger: refresh the trust engine's threat lists into R2 (src/trust-lists.ts). Also in wrangler.toml. */
+export const TRUST_LISTS_CRON = '23 4 * * *';
 
 export interface CleanupResult { daily_usage: number; idempotency_keys: number; login_links: number; sessions: number }
 
