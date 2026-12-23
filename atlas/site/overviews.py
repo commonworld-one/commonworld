@@ -3,6 +3,7 @@
 This is the new editorial source. The old snapshot remains an immutable migration
 input and an API v1 compatibility archive, not an editing form for this source.
 """
+import catalogue_safety
 import earning
 import copy
 import hashlib
@@ -177,9 +178,10 @@ def attach(site, doc, allow_drafts=False, expected=None):
             # structure, receipt, capture and selection checks above.
             if c.get('status') == 'closed':
                 continue
-            urls = list(r['sources']) + [c.get('canonical_url')] + [t.get('proof_url') for t in r.get('trials', [])]
-            for u in filter(None, urls):
-                host = urlsplit(u).hostname.lower().removeprefix('www.').rstrip('.')
+            # The host set comes from one definition shared with the daily check
+            # (atlas/tools/link_safety.py), so a host this gate requires is always a
+            # host the report has asked the trust engine about.
+            for host in catalogue_safety.required_hosts(r, c.get('canonical_url')):
                 if (hosts.get(host) or {}).get('status') != 'clean':
                     raise ValueError(slug + ': source domain lacks a clean safety result: ' + host)
     site.catalogue_mode = True

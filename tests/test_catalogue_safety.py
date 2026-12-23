@@ -39,6 +39,30 @@ class CatalogueSafety(unittest.TestCase):
             self.assertEqual(set(hosts),{'official.example','prose.example','source.example','proof.example','result.example','capture.example'})
             self.assertEqual(hosts['capture.example'],['sample'])
 
+    def test_report_asks_about_every_host_the_publication_gate_requires(self):
+        """One definition for both sides: a card's own-site evidence URL must reach the daily report.
+
+        AgentJam (2026-12-18) cited https://commonworld.one/posts/480 as its actual-use evidence; the gate
+        required a clean answer for it, the check never asked, so every build from 18 December failed.
+        """
+        with tempfile.TemporaryDirectory() as td:
+            cat=Path(td)
+            record={'text':'Evidence on our own site','sources':['https://docs.example/'],
+                    'trials':[{'performed_at':'2026-12-15T00:00:00Z','proof_url':'https://commonworld.one/posts/480'},
+                              {'performed_at':'2026-12-18T00:00:00Z','proof_url':'https://www.proof.example/x'}]}
+            (cat/'overviews.json').write_text(json.dumps({'cards':{'sample':record}}))
+            snap={'platforms':[{'slug':'sample','canonical_url':'https://official.example/'}]}
+            with patch.object(ls,'DATA',td):hosts=ls.catalogue_hosts(cat,snap,[])
+            self.assertEqual(set(hosts),{'official.example','docs.example','commonworld.one','proof.example'})
+            self.assertEqual(hosts['commonworld.one'],['sample'])
+            self.assertEqual(cs.required_hosts(record,'https://official.example/'),
+                             ['commonworld.one','docs.example','official.example','proof.example'])
+
+    def test_required_hosts_skips_missing_and_malformed_evidence(self):
+        record={'sources':['https://docs.example/'],'trials':[{'proof_url':None},{'proof_url':'not a url'},{'result':'no url'}]}
+        self.assertEqual(cs.required_hosts(record,'https://official.example/'),['docs.example','official.example'])
+        self.assertEqual(cs.required_hosts({},None),[])
+
     def test_legacy_snapshot_fields_do_not_create_safety_inputs(self):
         with tempfile.TemporaryDirectory() as td:
             cat=Path(td)

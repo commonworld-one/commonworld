@@ -1,4 +1,30 @@
 """Catalogue safety projections. Source records and review bindings stay immutable."""
+from urllib.parse import urlsplit
+
+
+def host(url):
+    """The key a safety answer is stored under: lower case, no leading www., no trailing dot."""
+    try:
+        return (urlsplit(url).hostname or '').lower().removeprefix('www.').rstrip('.')
+    except ValueError:
+        return ''
+
+
+def required_hosts(record, canonical_url):
+    """Hosts publication needs a clean safety answer for, for one current card.
+
+    Both sides read this one definition: the publication gate (atlas/site/overviews.py
+    attach) refuses a card whose host has no clean result, and the daily check
+    (atlas/tools/link_safety.py) asks the trust engine about the hosts to store. A set
+    defined twice drifts: the gate kept asking about a card's actual-use evidence URL
+    while the check never queried it (AgentJam, 2026-12-18).
+
+    Our own hosts are included: a card may cite Commonworld itself as the evidence of an
+    actual use, and publication requires a clean answer for every host it cites.
+    """
+    urls = [canonical_url, *(record.get('sources') or []),
+            *(t.get('proof_url') for t in record.get('trials') or [])]
+    return sorted({h for h in (host(u) for u in urls if isinstance(u, str) and u) if h})
 
 
 def active_document(doc, gone):
