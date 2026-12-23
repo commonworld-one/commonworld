@@ -483,6 +483,12 @@
       "path": "/v1/admin/backups/run",
       "level": "admin",
       "note": "run the D1 backup or the restore check now"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/retention/run",
+      "level": "admin",
+      "note": "run the retention jobs (visit fold, visit roll-up and prune, dump prune) now, in the cron's mode"
     }
   ]
 }
