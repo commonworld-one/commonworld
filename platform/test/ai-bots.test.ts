@@ -1,5 +1,6 @@
 import { createExecutionContext, waitOnExecutionContext } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
+import { NON_200_PATH } from '../src/ai-bots';
 import { beforeEach, describe, expect, it } from 'vitest';
 import worker from '../src/index';
 import botsJson from '../policy/ai-bots.json';
@@ -111,7 +112,7 @@ describe('AI bot visit log', () => {
     expect(await rows()).toEqual([
       { day, bot: 'ClaudeBot', path: '/v1/posts', status: 200, count: 1 },
       { day, bot: 'GPTBot', path: '/health', status: 200, count: 2 },
-      { day, bot: 'GPTBot', path: '/no-such-page', status: 404, count: 1 },
+      { day, bot: 'GPTBot', path: '/no-such-page', status: 404, count: 1 }, // a named bot keeps its path
     ]);
   });
 
@@ -305,7 +306,7 @@ describe('unnamed agents (heuristic, not verified)', () => {
     const day = new Date().toISOString().slice(0, 10);
     expect(await unnamedRows()).toEqual([
       { day, class: 'generic-http-client', family: 'curl', path: '/llms.txt', status: 200, count: 2 },
-      { day, class: 'unnamed-agent', family: '', path: '/no-such-page', status: 404, count: 1 },
+      { day, class: 'unnamed-agent', family: '', path: NON_200_PATH, status: 404, count: 1 },
     ]);
     expect((await rows()).map((r: any) => r.bot)).toEqual(['GPTBot']);
     const cols = (await env.DB.prepare('PRAGMA table_info(unnamed_agent_visits)').all<{ name: string }>()).results.map((c) => c.name);

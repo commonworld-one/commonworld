@@ -2,6 +2,49 @@
 
 Newest first. Entries below the import note were written in the private development repository (branch names refer to it). One entry per pushed step on `v1/cloudflare-foundation`.
 
+## 2026-12-23 - Retention: 90-day visit logs with daily aggregates kept, tiered dumps, all behind one switch
+
+The owner set the storage scheme: raw visit logs are kept 90 days and then deleted by a regular job, what they said
+about a day is aggregated and kept forever, dumps are kept 14 days (daily), 8 weeks (weekly) and 12 months (monthly),
+and the restore check keeps running weekly on the newest dump. Deleting old rows and old dumps cannot be undone, so
+both jobs ship behind `RETENTION_MODE` (`src/retention-mode.ts`): unset or `off` does nothing at all, `dry-run` logs
+what it would delete, `on` deletes. Merging this deletes nothing.
+
+**Visit logs.** `pruneVisitLogs()` (`src/ai-bots.ts`) finds every day older than `VISIT_RETENTION_DAYS` (unset = the
+old 400 days; 90 is the agreed value), writes one `visit_daily` row for it (hits, distinct bots, distinct families,
+distinct paths, 2xx/4xx/5xx split, top 20 paths as JSON), and only then deletes that day's raw rows. `visit_daily`
+(one row per day, migration 0030) is never pruned. At most 60 days per run, so one invocation stays short after a
+pause. A day whose raw rows are already gone is not rolled up again.
+
+**What a day keeps (the stronger variant the owner chose).** Named AI bots keep their full detail: one row per bot,
+verified flag, category, path and status. Unnamed clients keep only the day's top 20 paths; `compactUnnamedVisits()`
+folds every other path into one `(other)` row per class, family and status after the day ends, records the day in
+`visit_compacted` and never touches it again. A non-200 request from an unnamed client never carries a path at all: it
+is written as `(non-200)` with its status, so scanners on random paths cannot grow the table.
+
+Measured on production for 2026-12-22: 5,199 unnamed rows and 4,941 distinct paths that day, 3,303 of the week's paths
+seen exactly once; after the fold the day keeps 39 rows on the top 20 paths, 6 `(other)` rows and 13 `(non-200)` rows,
+about 58 instead of 5,199. The named table keeps its 3,106 rows. The inflow goes from about 6,760 rows a day across both
+tables, growing with the long tail, to about 3,100-3,200 a day, most of it named bots, which is bounded by the site's
+own paths: a 90-day window settles near 280,000-300,000 rows instead of passing a million at 400 days.
+
+**Dumps.** `pruneBackups()` (`src/backup.ts`) keeps every run of the last 14 days, the newest run of each of the last 8
+weeks and the newest of each of the last 12 months, never the newest run, and deletes a run's `.sql.gz` and
+`.manifest.json` together. It is code rather than an R2 lifecycle rule because a rule cannot say "the newest of each
+week". The bucket rule stays as a backstop and has to be raised from 35 days to about 400 days before monthly dumps can
+survive a year - that is a dashboard change for the owner, not a code change.
+
+**What the first run frees: nothing yet.** The oldest day in both visit tables is 2026-10-20, so with a 90-day window
+the cut-off (2026-09-24) is before the first row; the rule starts deleting around 2027-01-18. At about 3,300 rows a day
+the logs settle near 300,000 rows instead of growing to 400 days (over a million). The two log tables are 215,963 of
+the 235,708 rows in the database today, 11.2 MB of its 19.8 MB of row payload.
+
+Unique visitors are not tracked anywhere: both tables are counters, so the aggregates carry hits, distinct bots,
+distinct families, distinct paths, the status split and the top paths, and nothing about individual people.
+Files: `src/retention-mode.ts`, `src/ai-bots.ts`, `src/backup.ts`, `src/index.ts`, `src/env.ts`,
+`migrations/0030_visit_daily.sql`, `test/visit-retention.test.ts`, `test/backup-retention.test.ts`, `test/helpers.ts`,
+`docs/ops/RETENTION.md`, `docs/ops/BACKUP-RESTORE.md`, `CHANGELOG.md`.
+
 ## 2026-12-23 - The daily D1 backup streams instead of building the whole dump in memory
 
 Production stopped backing up on 2026-12-21, and no run reported it: the status did (`healthy: false`, "newest backup

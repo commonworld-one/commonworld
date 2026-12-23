@@ -40,6 +40,7 @@
  * isolate limit (Cloudflare error 1102, production stopped on 2026-12-21).
  */
 import type { Env } from './env';
+import { retentionMode, type RetentionMode } from './retention-mode';
 
 export const BACKUP_CRON = '0 3 * * *';
 // Sunday 04:30 UTC: Cloudflare's cron parser counts the weekday field 1 = Sunday (Quartz-style).
@@ -781,6 +782,72 @@ export function logBackup(r: BackupResult): void {
 export function logCheck(r: CheckResult & { check_key: string }): void {
   const line = `d1 restore check ${r.ok ? 'PASS' : 'FAIL'} backup=${r.backup_key ?? 'none'} age_h=${r.age_hours ?? 'n/a'} tables=${r.table_count ?? 'n/a'} rows=${r.total_rows ?? 'n/a'} result=${r.check_key}${r.ok ? '' : ` problems: ${r.problems.join('; ')}`}`;
   if (r.ok) console.log(line); else console.error(line);
+}
+
+
+/** Dump retention (owner decision 2026-12-23): every run of the last 14 days, the newest run of each of the last 8 weeks, the newest of each of the last 12 months. */
+export const BACKUP_DAILY_DAYS = 14;
+export const BACKUP_WEEKLY_WEEKS = 8;
+export const BACKUP_MONTHLY_MONTHS = 12;
+
+export interface BackupPruneResult { mode: RetentionMode; kept: number; deleted: number; would_delete: string[] }
+
+const stemDay = (s: string): string | null => { const m = /^(\d{4}-\d{2}-\d{2})/.exec(s); return m ? m[1] : null; };
+/** The instant a run started, from its name (`2026-12-20T030010Z`, `...-2`, or an old `2026-12-20` = midnight). */
+const stemInstant = (s: string): number | null => {
+  const m = /^(\d{4}-\d{2}-\d{2})(?:T(\d{2})(\d{2})(\d{2})Z)?/.exec(s);
+  if (!m) return null;
+  return Date.parse(m[2] ? `${m[1]}T${m[2]}:${m[3]}:${m[4]}Z` : `${m[1]}T00:00:00Z`);
+};
+const weekStart = (day: string): string => {
+  const t = new Date(`${day}T00:00:00Z`);
+  return new Date(t.getTime() - ((t.getUTCDay() + 6) % 7) * 86_400_000).toISOString().slice(0, 10);
+};
+
+/**
+ * Deletes the dumps the retention does not keep. A run is its `.sql.gz` and its `.manifest.json` (same stem); the
+ * newest run is never deleted, and neither is anything the tiers keep. `RETENTION_MODE` decides whether anything
+ * happens at all (off by default).
+ */
+export async function pruneBackups(env: Env, now: number = Date.now(), mode: RetentionMode = retentionMode(env), keyPrefix?: string): Promise<BackupPruneResult> {
+  const { r2, prefix } = backupTarget(env, keyPrefix);
+  const result: BackupPruneResult = { mode, kept: 0, deleted: 0, would_delete: [] };
+  if (mode === 'off') return result;
+  const keys = (await listAll(r2, `${prefix}/d1/`)).map((o) => o.key);
+  // A run is a complete pair: its artifact and its manifest. An artifact whose manifest never arrived is not a run
+  // (runBackup can stop between the two puts), so it is neither kept as a representative nor deleted here.
+  const have = new Set(keys);
+  const stems = [...new Set(keys.map(stem))]
+    .filter((s) => stemDay(s) !== null && have.has(`${prefix}/d1/${s}.sql.gz`) && have.has(`${prefix}/d1/${s}.manifest.json`))
+    .sort(byStem);
+  if (!stems.length) return result;
+  const newest = stems[stems.length - 1];
+  const today = new Date(now).toISOString().slice(0, 10);
+  const todayMs = Date.parse(`${today}T00:00:00Z`);
+  const dailyCut = now - BACKUP_DAILY_DAYS * 86_400_000;
+  const newestPerWeek = new Map<string, string>();
+  const newestPerMonth = new Map<string, string>();
+  for (const s of stems) { // ascending, so the last one wins
+    const day = stemDay(s)!;
+    newestPerWeek.set(weekStart(day), s);
+    newestPerMonth.set(day.slice(0, 7), s);
+  }
+  const keep = new Set<string>();
+  for (const s of stems) {
+    if (s === newest) { keep.add(s); continue; }
+    const day = stemDay(s)!;
+    if ((stemInstant(s) ?? 0) >= dailyCut) { keep.add(s); continue; } // the run's own time, not its day's midnight
+    const weeksAgo = (todayMs - Date.parse(`${weekStart(day)}T00:00:00Z`)) / (7 * 86_400_000);
+    if (newestPerWeek.get(weekStart(day)) === s && weeksAgo <= BACKUP_WEEKLY_WEEKS) { keep.add(s); continue; }
+    const monthsAgo = (Number(today.slice(0, 4)) - Number(day.slice(0, 4))) * 12 + (Number(today.slice(5, 7)) - Number(day.slice(5, 7)));
+    if (newestPerMonth.get(day.slice(0, 7)) === s && monthsAgo <= BACKUP_MONTHLY_MONTHS) { keep.add(s); continue; }
+  }
+  result.kept = [...keep].length;
+  const doomed = keys.filter((k) => stems.includes(stem(k)) && !keep.has(stem(k))).sort();
+  if (mode === 'dry-run') { result.would_delete = doomed; return result; }
+  for (const key of doomed) await r2.delete(key);
+  result.deleted = doomed.length;
+  return result;
 }
 
 // ---------- status (admin) ----------

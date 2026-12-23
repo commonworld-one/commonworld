@@ -9,11 +9,11 @@ import { versionedCacheKey } from './cache-version';
 import { logCacheOutcome } from './cache-stats';
 import { CLEANUP_CRON, HOURLY_CRON, pruneOldRecords } from './retention';
 import { collectStatsIfDue } from './stats-snapshot';
-import { BACKUP_CRON, RESTORE_CHECK_CRON, logBackup, logCheck, runBackup, runRestoreCheck } from './backup';
+import { BACKUP_CRON, RESTORE_CHECK_CRON, logBackup, logCheck, pruneBackups, runBackup, runRestoreCheck } from './backup';
 import { pruneTrustChecks, runTrustCheck } from './trust';
 import { pruneLinkChecks } from './link-check';
 import { recountAll, refreshWindows } from './counters';
-import { logAiBotVisit, pruneAiBotVisits } from './ai-bots';
+import { compactUnnamedVisits, logAiBotVisit, pruneVisitLogs } from './ai-bots';
 import { MCP_ME_PATH, MCP_PATH, handleMcp, wantsMcpPage } from './mcp/server';
 import { canonicalHostRedirect } from './hosts';
 import { handleOAuthApi, isOAuthApiPath } from './oauth/endpoints';
@@ -237,9 +237,19 @@ export default {
       (deleted) => console.log('retention cleanup', JSON.stringify(deleted)),
       (error) => console.error('retention cleanup failed', error),
     ));
-    // AI crawler visit log keeps AI_BOT_RETENTION_DAYS (400) days (src/ai-bots.ts)
-    exec.waitUntil(pruneAiBotVisits(env, controller.scheduledTime).then(
-      (n) => console.log('ai-bot log pruned', n), (error) => console.error('ai-bot log prune failed', error)));
+    // Visit logs, in this order and never in parallel: first fold each finished day of the unnamed log (top paths stay,
+    // the long tail becomes one '(other)' row per class/family/status), then roll each day older than
+    // VISIT_RETENTION_DAYS into visit_daily and delete it (src/ai-bots.ts). Running them at the same time would let
+    // the roll-up read a day while the fold deletes its rows. Destructive, so both do nothing unless RETENTION_MODE
+    // says so (src/retention-mode.ts).
+    exec.waitUntil(compactUnnamedVisits(env, controller.scheduledTime).then(
+      (r) => { console.log('unnamed visits compacted', JSON.stringify(r)); },
+      (error) => { console.error('visit compaction failed', error); },
+    ).then(() => pruneVisitLogs(env, controller.scheduledTime)).then(
+      (r) => console.log('visit logs', JSON.stringify(r)), (error) => console.error('visit log prune failed', error)));
+    // Dump retention: 14 days of runs, the newest of the last 8 weeks and of the last 12 months (src/backup.ts).
+    exec.waitUntil(pruneBackups(env, controller.scheduledTime).then(
+      (r) => console.log('backup retention', JSON.stringify(r)), (error) => console.error('backup retention failed', error)));
     exec.waitUntil(pruneTrustChecks(env, controller.scheduledTime).then(
       (n) => console.log('trust checks pruned', n), (error) => console.error('trust checks prune failed', error)));
     // allowed link checks at publish after 90 days (src/link-check.ts); rejections stay
