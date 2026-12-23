@@ -21,6 +21,8 @@ import { capFor } from './capped-fetch';
 import { readUpTo } from './http';
 import type { FetchLike } from './trust-engine/types.ts';
 
+type FetchResponse = Awaited<ReturnType<FetchLike>>;
+
 export const TRUST_LIST_PREFIX = 'trust-lists/';
 /** A stored list older than this is still used, with a warning (the daily refresh should have replaced it). */
 export const TRUST_LIST_MAX_AGE_MS = 24 * 3_600_000;
@@ -130,18 +132,37 @@ export function cachedTrustListFetch(env: Env, base: FetchLike, now: () => numbe
   return async (input, init) => {
     const spec = TRUST_LISTS.find((l) => l.url === input);
     if (!spec || !env.BACKUPS) return base(input, init);
+    // On a miss the hourly run downloads the list and leaves it in R2, so the cache is warm from the first run after a
+    // deploy instead of waiting for the next daily refresh. The body goes through the same validation before it is stored.
+    const fill = async (reason: string): Promise<FetchResponse> => {
+      const res = await base(input, init);
+      if (!res.ok) return res;
+      const text = await res.text();
+      if (text.length >= spec.minBytes && looksLikeList(text, spec)) {
+        try {
+          await env.BACKUPS!.put(trustListKey(spec.id), text, {
+            customMetadata: { fetched_at: new Date(now()).toISOString(), source_url: spec.url, bytes: String(text.length), filled_by: 'hourly' },
+          });
+          console.log('trust list cache filled by the hourly run', spec.id, reason);
+        } catch (error) {
+          console.warn('trust list cache fill failed', spec.id, error instanceof Error ? error.message : String(error));
+        }
+      }
+      return { ok: true, status: res.status, text: async () => text };
+    };
+
     // The whole read is guarded, body included: a failed stream falls back to the network like a missing object does.
     try {
       const stored = await env.BACKUPS.get(trustListKey(spec.id));
       if (!stored) {
         console.warn('trust list cache miss, downloading', spec.id);
-        return base(input, init);
+        return fill('miss');
       }
       const text = await stored.text();
       if (text.length < spec.minBytes) {
         // an empty or truncated copy would read as "everything is clean": download instead
         console.warn('trust list cache too small, downloading', spec.id, text.length);
-        return base(input, init);
+        return fill('too small');
       }
       const fetchedAt = stored.customMetadata?.fetched_at ?? (stored.uploaded ? stored.uploaded.toISOString() : '');
       const age = fetchedAt ? now() - Date.parse(fetchedAt) : Number.POSITIVE_INFINITY;
@@ -151,7 +172,7 @@ export function cachedTrustListFetch(env: Env, base: FetchLike, now: () => numbe
       return { ok: true, status: 200, text: async () => text };
     } catch (error) {
       console.warn('trust list cache read failed, downloading', spec.id, error instanceof Error ? error.message : String(error));
-      return base(input, init);
+      return fill('read failed');
     }
   };
 }
