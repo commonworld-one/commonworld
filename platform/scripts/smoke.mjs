@@ -52,17 +52,29 @@ const vars = { base: baseUrl.origin, environment: environment ?? environmentFor(
 const ua = 'commonworld-smoke/1 (+https://github.com/commonworld-one/commonworld/blob/main/docs/DEPLOY.md)';
 const runOpts = { retries: opt.retries, delayMs: opt.delay, userAgent: ua, signal: () => AbortSignal.timeout(15_000) };
 
+// Cloudflare Access in front of staging (Zero Trust service token): with CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET
+// set, every request carries the two Access headers. Unset (production, local) nothing changes, so the runner stays
+// usable against any host. See docs/DEPLOY.md, "Cloudflare Access on staging".
+const accessId = (process.env.CF_ACCESS_CLIENT_ID ?? '').trim();
+const accessSecret = (process.env.CF_ACCESS_CLIENT_SECRET ?? '').trim();
+const accessHeaders = accessId && accessSecret ? { 'CF-Access-Client-Id': accessId, 'CF-Access-Client-Secret': accessSecret } : null;
+if (accessId && !accessSecret) console.warn('CF_ACCESS_CLIENT_ID is set without CF_ACCESS_CLIENT_SECRET: sending no Access headers');
+const smokeFetch = accessHeaders
+  ? (url, init = {}) => fetch(url, { ...init, headers: { ...(init.headers ?? {}), ...accessHeaders } })
+  : fetch;
+if (accessHeaders) console.log('access: sending the service token headers');
+
 const checks = list.checks.filter((e) => !only || only.has(e.id));
 if (only && checks.length !== only.size) { console.error(`--only names unknown ids: ${[...only].filter((id) => !checks.some((e) => e.id === id)).join(', ')}`); process.exit(2); }
 console.log(`smoke ${vars.base} (environment ${vars.environment ?? 'not set'}), ${checks.length} entries from ${path.relative(process.cwd(), opt.list) || opt.list}`);
 if (checks.some((e) => !e.skip && /\{post\}/.test(JSON.stringify(e)))) {
-  await discover(vars, fetch, runOpts);
+  await discover(vars, smokeFetch, runOpts);
   console.log(vars.post !== undefined ? `post for {post}: ${vars.post} (newest public post)` : `post discovery failed: ${vars.discoveryError}`);
 }
 
 const results = [];
 for (const entry of checks) {
-  const r = await runEntry(entry, vars, fetch, runOpts);
+  const r = await runEntry(entry, vars, smokeFetch, runOpts);
   results.push({ entry, ...r });
   console.log(r.line);
   if (gha && r.result === 'FAIL') console.log(`::error title=Route smoke ${entry.id} (${entry.added_by})::${r.line.replace(/\r?\n/g, ' ')}`);

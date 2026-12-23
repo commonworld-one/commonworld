@@ -37,9 +37,20 @@ export function writeState(s: State): void {
   fs.writeFileSync(STATE_FILE, JSON.stringify(s, null, 2), { mode: 0o600 });
 }
 
+/**
+ * Cloudflare Access on staging: the service token headers. Global setup runs outside Playwright's request fixture, so
+ * `extraHTTPHeaders` from the config does not reach this fetch; without them /health answers with the Access login page
+ * and setup throws before any spec runs. Empty when the variables are unset (production, local).
+ */
+const accessId = (process.env.CF_ACCESS_CLIENT_ID ?? '').trim();
+const accessSecret = (process.env.CF_ACCESS_CLIENT_SECRET ?? '').trim();
+export const ACCESS_HEADERS: Record<string, string> = accessId && accessSecret
+  ? { 'CF-Access-Client-Id': accessId, 'CF-Access-Client-Secret': accessSecret }
+  : {};
+
 /** Minimal fetch wrapper used by global setup (outside Playwright's request fixture). */
 export async function call(method: string, p: string, opts: { key?: string; body?: unknown; headers?: Record<string, string> } = {}) {
-  const headers: Record<string, string> = { ...(opts.headers ?? {}) };
+  const headers: Record<string, string> = { ...ACCESS_HEADERS, ...(opts.headers ?? {}) };
   if (opts.key) headers.authorization = `Bearer ${opts.key}`;
   if (opts.body !== undefined) headers['content-type'] = 'application/json';
   const res = await fetch(BASE_URL + p, { method, headers, body: opts.body === undefined ? undefined : JSON.stringify(opts.body), redirect: 'manual' });

@@ -78,6 +78,45 @@ The values of `CLOUDFLARE_DEPLOY_TOKEN` and `CLOUDFLARE_D1_TOKEN` exist only in 
 Because the Cloudflare token is an *environment* secret, GitHub hands it to the job only after the approval. A
 workflow run on a pull request, a fork or any other branch never gets it.
 
+## Cloudflare Access on staging
+
+`staging.commonworld.one` sits behind Cloudflare Access (Zero Trust, account team domain `papi27.cloudflareaccess.com`),
+so a request without an Access session or a service token never reaches the Worker. Production, `raise` and the other
+hosts are not behind Access.
+
+The application and its policies are created in the Cloudflare dashboard (Zero Trust → Access → Applications); this
+section describes the state the repository expects. Two policies on the application:
+
+| Policy | Action | Who |
+|---|---|---|
+| Owners | Allow | `riga.balticzone@gmail.com`, `nerd27dk@commonworld.one` (one-time PIN by email) |
+| Automation | Service Auth | the Access service token `staging-automation` |
+
+Everything that talks to staging from a machine sends the service token as two headers: `CF-Access-Client-Id` and
+`CF-Access-Client-Secret`, from the environment variables `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET`. The
+scripts support them already:
+
+- `platform/scripts/smoke.mjs`: with both set, every request carries the headers; unset, nothing changes;
+- `platform/e2e/support/env.ts` and `platform/e2e/playwright.config.ts`: with both set, the global-setup fetch and every
+  page load carry them (and Playwright tracing is off, because a retained trace records the headers verbatim);
+- the *Smoke test (staging)*, *Route smoke list (staging)* and *Read the status* steps send them when the environment
+  provides them.
+
+**Not wired to GitHub secrets yet, and deliberately so.** `tests/test_deploy_tools.py` requires the `resolve`, `build`,
+`verify` and `e2e` jobs of `deploy-staging.yml` to contain no `secrets.` and no `environment:`: they run code from the
+commit being deployed, so a secret there could be read by any pull request. With Access on staging, that policy and the
+deploy checks conflict - the checks cannot pass without a credential. Two ways out, both a decision for the owner:
+
+1. a second, unlisted hostname for the same Worker (`staging-<something>.commonworld.one`) that is not behind Access and
+   is used only by the deploy checks, with the public staging host closed; or
+2. put the token into those jobs and relax the guard, accepting that a pull request can read a credential that only
+   opens staging.
+
+Until one is chosen, staging stays without Access.
+
+A missing or expired token shows up as a failed smoke/e2e/heartbeat run, not as a broken site: Access answers the
+request itself before the Worker sees it.
+
 ## Release flow
 
 1. **Branch.** Work happens on a branch, never directly on `main` for platform code.

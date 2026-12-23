@@ -9,9 +9,14 @@
  * where Playwright publishes no Chrome build).
  */
 import { defineConfig, devices } from '@playwright/test';
-import { BASE_URL } from './support/env';
+import { ACCESS_HEADERS, BASE_URL } from './support/env';
 
 const executablePath = process.env.PW_CHROMIUM_EXECUTABLE || undefined;
+
+// Cloudflare Access in front of staging: with both variables set every request and page load carries the service token
+// headers (docs/DEPLOY.md, "Cloudflare Access on staging"), and tracing is off: a retained trace records the request
+// headers verbatim and the failure artifacts are uploaded, so a failing run would publish the client secret.
+const accessHeaders = Object.keys(ACCESS_HEADERS).length ? ACCESS_HEADERS : undefined;
 const browserUse = { ...devices['Desktop Chrome'], launchOptions: { executablePath } };
 
 export default defineConfig({
@@ -23,7 +28,7 @@ export default defineConfig({
   retries: 0,
   timeout: 60_000,
   reporter: [['list'], ['html', { outputFolder: './playwright-report', open: 'never' }]],
-  use: { baseURL: BASE_URL, trace: 'retain-on-failure' },
+  use: { baseURL: BASE_URL, trace: accessHeaders ? 'off' : 'retain-on-failure', ...(accessHeaders ? { extraHTTPHeaders: accessHeaders } : {}) },
   projects: [
     { name: 'api', testMatch: /api\/.*\.spec\.ts/ },
     { name: 'phone', testMatch: /pages\/.*\.spec\.ts/, use: { ...browserUse, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 } },

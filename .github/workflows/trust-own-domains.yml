@@ -30,8 +30,12 @@ jobs:
       - name: Read the status
         id: read
         run: |
+          access=()
+          if [ -n "${CF_ACCESS_CLIENT_ID:-}" ] && [ -n "${CF_ACCESS_CLIENT_SECRET:-}" ]; then
+            access=(-H "CF-Access-Client-Id: $CF_ACCESS_CLIENT_ID" -H "CF-Access-Client-Secret: $CF_ACCESS_CLIENT_SECRET")
+          fi
           for i in 1 2 3; do
-            if curl -fsS --max-time 30 -H 'accept: application/json' -A 'CommonworldTrustHeartbeat/1.0 (+https://github.com/commonworld-one/commonworld)' "$STATUS_URL" -o status.json; then break; fi
+            if curl -fsS --max-time 30 ${access[@]+"${access[@]}"} -H 'accept: application/json' -A 'CommonworldTrustHeartbeat/1.0 (+https://github.com/commonworld-one/commonworld)' "$STATUS_URL" -o status.json; then break; fi
             rm -f status.json; sleep $((i * 15))
           done
           if [ ! -s status.json ]; then echo "::error::cannot read $STATUS_URL"; echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0; fi
