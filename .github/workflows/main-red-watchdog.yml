@@ -15,7 +15,8 @@ name: Main red watchdog
 # "main" ruleset; a check that does not report on a commit is ignored, so the list can run ahead of the
 # ruleset without false alarms.
 #
-# Scheduled workflows can be delayed at busy times; that only shifts the check, it does not skip it.
+# The label "main-red" is created by the script the first time it is needed. Scheduled workflows can be
+# delayed at busy times; that only shifts the check, it does not skip it.
 on:
   schedule:
     - cron: '*/30 * * * *'
