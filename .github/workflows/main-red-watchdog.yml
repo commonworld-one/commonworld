@@ -1,0 +1,57 @@
+name: Main red watchdog
+# Keeps one issue open while main stays red on its required checks for longer than the threshold, and
+# closes it again when main is green. Why: main was red from 18 to 23 December 2026 and nobody noticed
+# for five days (atlas, build and platform failing), because nothing on the repository says "this branch
+# has been broken since yesterday".
+#
+# What it does: reads the check runs of the commits on main, measures how long the current red run has
+# lasted, and opens or updates a single issue with the label "main-red" once the threshold is passed.
+# What it never does: push, merge, re-run a job, deploy or block anything. The issue is the only signal,
+# so a flaky check cannot stop a merge through this workflow.
+#
+# Threshold: 2 hours during the day (08:00-22:00 Europe/Riga) and 6 hours at night, so an overnight
+# breakage is waiting in the morning instead of paging at 03:00. Both numbers live at the top of
+# scripts/ci/main-red-watchdog.sh. The check names that count as "red" are the required checks of the
+# "main" ruleset; a check that does not report on a commit is ignored, so the list can run ahead of the
+# ruleset without false alarms.
+#
+# Scheduled workflows can be delayed at busy times; that only shifts the check, it does not skip it.
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Only print what it would do: no issue is opened or closed'
+        type: boolean
+        default: true
+      commit:
+        description: 'Evaluate this commit instead of the head of main (testing)'
+        required: false
+        type: string
+      threshold_hours:
+        description: 'Use one threshold for day and night, in hours (testing)'
+        required: false
+        type: string
+permissions:
+  contents: read
+  checks: read
+  issues: write
+concurrency:
+  group: main-red-watchdog
+  cancel-in-progress: false
+jobs:
+  watchdog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Watch main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          # A scheduled run always acts; a manual run is a dry run unless asked otherwise.
+          DRY_RUN: ${{ github.event_name == 'schedule' && '0' || inputs.dry_run }}
+          COMMIT: ${{ inputs.commit }}
+          THRESHOLD_HOURS: ${{ inputs.threshold_hours }}
+        run: bash scripts/ci/main-red-watchdog.sh
