@@ -37,6 +37,17 @@ Until the owner adds it the job prints one line and does nothing; it does not fa
 an outage. No Cloudflare alert rule, webhook or dashboard setting changes.
 Files: `.github/workflows/backup-health.yml`, `scripts/ci/backup-health.sh`, `tests/test_backup_health.py`, `CHANGELOG.md`.
 
+## 2026-12-23 - Retention is on in production, with a manual trigger
+
+The owner approved the scheme as a whole, so `RETENTION_MODE = "on"` in `[env.production.vars]`; staging keeps
+`dry-run`. Nothing is older than the 90-day window before 2027-01-18, so the first runs delete no visit rows - they
+fold each finished day's long tail into `(other)` rows and start writing `visit_daily` as days cross the cut-off.
+
+`POST /v1/admin/retention/run` (admin) runs the three jobs now, in the cron's order and with the cron's mode: fold the
+unnamed log, roll each day older than `VISIT_RETENTION_DAYS` into `visit_daily` and delete its raw rows, then prune
+dumps. It returns `mode` and each job's result, so an operator can see exactly what the cron would do without waiting
+for 03:17 UTC. The MCP tool is `admin_run_retention` (destructive, confirm).
+
 ## 2026-12-23 - Retention: 90-day visit logs with daily aggregates kept, tiered dumps, all behind one switch
 
 The owner set the storage scheme: raw visit logs are kept 90 days and then deleted by a regular job, what they said

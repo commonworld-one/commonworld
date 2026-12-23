@@ -13,8 +13,13 @@ Owner decision 2026-12-23. Two of the jobs below delete data that cannot be brou
 | `dry-run` | compute what they would delete, write one log line, delete nothing |
 | `on` | delete |
 
-Turning it on is its own step, after the owner has seen a `dry-run` run in Workers Logs. The cleanup cron
-(`17 3 * * *` UTC, `src/index.ts`) runs both jobs and logs one line each:
+Production runs `RETENTION_MODE = "on"` (owner go-ahead 2026-12-23: the scheme is approved as a whole and nothing is
+older than the 90-day window before 2027-01-18, so the first runs only fold the long tail). Staging runs `dry-run`, so
+its cron logs what it would delete and deletes nothing.
+
+`POST /v1/admin/retention/run` (admin, same functions and the same mode as the cron) runs the three jobs by hand:
+`{"mode": "on", "compact": {...}, "visits": {...}, "backups": {...}}`. The cleanup cron (`17 3 * * *` UTC,
+`src/index.ts`) runs the same jobs and logs one line each:
 
 ```
 visit logs {"mode":"dry-run","retention_days":90,"cutoff_day":"2026-09-24","days":0,"rows":0,"rolled":0,"deleted":0}

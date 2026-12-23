@@ -142,6 +142,7 @@ export const REST_TOOLS: Record<string, RestToolSpec> = {
   'GET /v1/admin/ai-bots': { name: 'admin_ai_bots', title: 'AI crawler and agent visits' },
   'GET /v1/admin/backups': { name: 'admin_backups', title: 'D1 backups and restore checks' },
   'POST /v1/admin/backups/run': { name: 'admin_run_backup', title: 'Run a backup or restore check now', destructive: true },
+  'POST /v1/admin/retention/run': { name: 'admin_run_retention', title: 'Run the retention jobs now', destructive: true },
 };
 
 /** /v1 operations with no tool, and why. */

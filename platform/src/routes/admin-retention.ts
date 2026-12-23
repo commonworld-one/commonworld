@@ -1,0 +1,24 @@
+import type { Ctx } from '../context';
+import { requireRole } from '../auth';
+import { json } from '../http';
+import { compactUnnamedVisits, pruneVisitLogs } from '../ai-bots';
+import { pruneBackups } from '../backup';
+import { retentionMode } from '../retention-mode';
+
+/**
+ * POST /v1/admin/retention/run (admin): run the three retention jobs now, in the order the cleanup cron runs them -
+ * fold each finished day of the unnamed log, roll each day older than VISIT_RETENTION_DAYS into visit_daily and delete
+ * it, then prune old dumps. Same functions and same `RETENTION_MODE` as the cron (src/index.ts), so a manual run cannot
+ * delete anything the cron would keep: with the mode off it reports `mode: "off"` and changes nothing.
+ */
+export async function adminRunRetention(c: Ctx): Promise<Response> {
+  const p = requireRole(c.principal, 'admin');
+  const mode = retentionMode(c.env);
+  console.log(`retention run started by admin @${p.account.handle} (mode ${mode})`);
+  const now = Date.now();
+  // Sequential, never parallel: the roll-up reads a day's raw rows while the fold deletes them.
+  const compact = await compactUnnamedVisits(c.env, now, mode);
+  const visits = await pruneVisitLogs(c.env, now, mode);
+  const backups = await pruneBackups(c.env, now, mode);
+  return json(200, { mode, compact, visits, backups });
+}

@@ -466,6 +466,13 @@ export const OPERATIONS: Operation[] = [
       backup: { key: 'prod/d1/2026-11-02.sql.gz', manifest_key: 'prod/d1/2026-11-02.manifest.json', bytes: 48211, sql_bytes: 201733, sha256: '9f86d081…', table_count: 32, total_rows: 701, duration_ms: 420 },
       check: { ok: true, checked_at: '2026-11-02T04:30:00Z', backup_key: 'prod/d1/2026-11-02.sql.gz', backup_created_utc: '2026-11-02T03:00:01Z', age_hours: 1.5, table_count: 32, total_rows: 701, problems: ['…'], check_key: 'prod/checks/2026-11-02.json' } },
     errors: ['invalid_job', 'backups_not_configured', 'backup_target_mismatch'] },
+  { method: 'POST', path: '/v1/admin/retention/run', tag: 'Admin', auth: 'admin', ok: 200, summary: 'Run the retention jobs now (same code and same RETENTION_MODE as the cleanup cron)',
+    description: 'Runs, in this order and never in parallel: the fold of each finished day of the unnamed visit log (`compact`), the roll-up of each day older than VISIT_RETENTION_DAYS into visit_daily followed by the deletion of that day\'s raw rows (`visits`), then the dump retention (`backups`). `mode` is the RETENTION_MODE the Worker has: `off` (nothing happens, every result says so), `dry-run` (what it would delete, nothing deleted) or `on` (it deletes). Same functions the 03:17 UTC cron calls, so a manual run cannot keep or delete anything the cron would not.',
+    example: { mode: 'on',
+      compact: { mode: 'on', days: 1, rows_before: 5199, rows_after: 58, collapsed: 1 },
+      visits: { mode: 'on', retention_days: 90, cutoff_day: '2026-09-24', days: 0, rows: 0, rolled: 0, deleted: 0 },
+      backups: { mode: 'on', kept: 16, deleted: 0, would_delete: [] } },
+    errors: ['backups_not_configured', 'backup_target_mismatch'] },
 ];
 
 /**
