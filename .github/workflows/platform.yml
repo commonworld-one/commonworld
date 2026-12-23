@@ -1,12 +1,13 @@
 name: Platform CI
 # Commonworld platform (platform/, Cloudflare Worker + D1): typecheck and unit/integration tests (vitest + miniflare).
 # Runs no deploy and uses no secrets. Production deploys run only through deploy-platform (docs/DEPLOY.md).
+# No path filter on purpose: "platform" is a required status check on main (ruleset "main"). A required
+# check that never runs on a pull request stays "Expected" and blocks the merge, so this job runs on every
+# pull request and on every push to main. A run costs about 3 minutes and needs no secrets.
 on:
   pull_request:
-    paths: ['platform/**', 'trust/src/**', 'atlas/**', 'requirements.txt', '.github/workflows/platform.yml']
   push:
     branches: [main]
-    paths: ['platform/**', 'trust/src/**', 'atlas/**', 'requirements.txt', '.github/workflows/platform.yml']
   workflow_dispatch:
 permissions:
   contents: read
