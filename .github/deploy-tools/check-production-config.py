@@ -74,7 +74,15 @@ def check(cfg):
     for r in prod.get('ratelimits') or []:
         only(r, {'name', 'namespace_id', 'simple'}, 'env.production.ratelimits')
         need(RL_NAMESPACE.match(str(r.get('namespace_id', ''))), 'env.production.ratelimits: namespace_id outside the production range')
-    only(prod.get('observability') or {}, {'enabled', 'logs'}, 'env.production.observability')
+    ob = prod.get('observability') or {}
+    only(ob, {'enabled', 'logs', 'traces', 'issues', 'redact_query_string'}, 'env.production.observability')
+    need(isinstance(ob.get('enabled'), bool), 'env.production.observability.enabled must be a boolean')
+    if 'redact_query_string' in ob:
+        need(isinstance(ob['redact_query_string'], bool), 'env.production.observability.redact_query_string must be a boolean')
+    for name in ('logs', 'traces', 'issues'):
+        section = ob.get(name) or {}
+        only(section, {'invocation_logs', 'enabled'}, f'env.production.observability.{name}')
+        need(all(isinstance(v, bool) for v in section.values()), f'env.production.observability.{name} flags must be booleans')
     only(prod.get('limits') or {}, {'cpu_ms'}, 'env.production.limits')
     only(prod.get('triggers') or {}, {'crons'}, 'env.production.triggers')
     for k, v in (prod.get('vars') or {}).items():

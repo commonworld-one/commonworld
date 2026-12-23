@@ -61,12 +61,19 @@ crons = ["17 3 * * *", "7 * * * *", "0 3 * * *", "30 4 * * 1"]
 # Workers Paid (the account is on Paid since 2026-10-17; on Free a deploy with `[limits]` fails with code 100328).
 # Local dev / tests run without a cap.
 
-# Workers Logs: keep console.log/error output (errors, retention cron summary, CSP report summaries) but NOT the
-# automatic per-request invocation logs — those would store full URLs, and /login?t=cwl_… carries a one-time token.
+# Workers observability (owner decision 2026-12-23): invocation logs, traces and issues are on, because the 2026-12-21
+# outage was invisible - a run died with error 1102 and only the admin status knew. Full URLs would store the one-time
+# login tokens of /login?t=cwl_…, so redact_query_string keeps the query string out of them; the path, status, timing and
+# CPU time of a request are what an investigation needs.
 [observability]
 enabled = true
+redact_query_string = true
 [observability.logs]
-invocation_logs = false
+invocation_logs = true
+[observability.traces]
+enabled = true
+[observability.issues]
+enabled = true
 
 # Local development database (miniflare, stored under .wrangler/).
 [[d1_databases]]
@@ -140,8 +147,13 @@ cpu_ms = 100
 # URLs include the one-time /login?t=… tokens, so per-request logs must not store them.
 [env.staging.observability]
 enabled = true
+redact_query_string = true
 [env.staging.observability.logs]
-invocation_logs = false
+invocation_logs = true
+[env.staging.observability.traces]
+enabled = true
+[env.staging.observability.issues]
+enabled = true
 
 [[env.staging.d1_databases]]
 binding = "DB"
@@ -221,8 +233,13 @@ cpu_ms = 100
 
 [env.production.observability]
 enabled = true
+redact_query_string = true
 [env.production.observability.logs]
-invocation_logs = false
+invocation_logs = true
+[env.production.observability.traces]
+enabled = true
+[env.production.observability.issues]
+enabled = true
 
 [[env.production.d1_databases]]
 binding = "DB"

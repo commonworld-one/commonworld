@@ -103,13 +103,19 @@ describe('retention clean-up (daily_usage, idempotency_keys)', () => {
     expect(wranglerToml).toMatch(/^\[env\.production\.limits\]\ncpu_ms = 100$/m);
     expect(wranglerToml).toMatch(/^\[env\.staging\.limits\]\ncpu_ms = 100$/m);
     expect(wranglerToml).not.toMatch(/^\[limits\]$/m);
-    // Invocation logs store full request URLs, and /login?t=… carries a one-time token: off in every env. (The staging
-    // browser-agent visibility experiment had them on from 2026-10-18 and was ended early on 2026-10-19.)
+    // Invocation logs, traces and issues are on since the 2026-12-21 backup outage that nothing reported (owner
+    // decision 2026-12-23). Full request URLs would store the one-time /login?t=… token, so the query string is
+    // redacted instead: the path, status, timing and CPU time are what an investigation needs.
     for (const prefix of ['', 'env.staging.', 'env.production.']) {
       const esc = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      expect(wranglerToml).toMatch(new RegExp(`^\\[${esc}observability\\]\\nenabled = true\\n\\[${esc}observability\\.logs\\]\\ninvocation_logs = false$`, 'm'));
+      expect(wranglerToml).toMatch(new RegExp(
+        `^\\[${esc}observability\\]\\nenabled = true\\nredact_query_string = true\\n` +
+        `\\[${esc}observability\\.logs\\]\\ninvocation_logs = true\\n` +
+        `\\[${esc}observability\\.traces\\]\\nenabled = true\\n` +
+        `\\[${esc}observability\\.issues\\]\\nenabled = true$`, 'm'));
     }
-    expect(wranglerToml).not.toMatch(/^invocation_logs = true$/m);
+    expect(wranglerToml).toMatch(/^redact_query_string = true$/m);
+    expect(wranglerToml).not.toMatch(/^invocation_logs = false$/m);
   });
 
   it('wrangler.toml: staging and production proxy the Atlas to Pages; production routes are on (launch 2026-10-20), apex + www custom domains', () => {
