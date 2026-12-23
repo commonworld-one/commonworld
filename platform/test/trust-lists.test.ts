@@ -86,13 +86,27 @@ describe('refreshTrustLists', () => {
     }
   });
 
-  it('refuses a body that is not the list', () => {
-    expect(looksLikeList(metamaskBody(), 'json-array')).toBe(true);
-    expect(looksLikeList(scamsnifferBody(), 'json-array')).toBe(true);
-    expect(looksLikeList(JSON.stringify({ blacklist: [] }), 'json-array')).toBe(false);
-    expect(looksLikeList('<html>nope</html>', 'json-array')).toBe(false);
-    expect(looksLikeList(certBody(), 'lines')).toBe(true);
-    expect(looksLikeList('a.example\nb.example', 'lines')).toBe(false);
+  it('refuses a body that is not the list the engine reads', () => {
+    expect(looksLikeList(metamaskBody(), metamask)).toBe(true);
+    expect(looksLikeList(scamsnifferBody(), TRUST_LISTS.find((l) => l.id === 'scamsniffer')!)).toBe(true);
+    expect(looksLikeList(certBody(), TRUST_LISTS.find((l) => l.id === 'cert_polska')!)).toBe(true);
+    // MetaMask: the engine reads "blacklist" only, so a big whitelist must not pass as a list
+    expect(looksLikeList(JSON.stringify({ version: 2, whitelist: entries(), blacklist: [] }), metamask)).toBe(false);
+    expect(looksLikeList(JSON.stringify({ version: 2, whitelist: entries() }), metamask)).toBe(false);
+    expect(looksLikeList(JSON.stringify({ blacklist: ['not a domain', '<html>'] }), metamask)).toBe(false);
+    expect(looksLikeList('<html>nope</html>', metamask)).toBe(false);
+    expect(looksLikeList('a.example\nb.example', TRUST_LISTS.find((l) => l.id === 'cert_polska')!)).toBe(false);
+  });
+
+  it('refuses an HTML error page for the text list', async () => {
+    const cert = TRUST_LISTS.find((l) => l.id === 'cert_polska')!;
+    await seedCache(2 * 86_400_000);
+    const before = await storedText('cert_polska');
+    const html = ['<!doctype html><html><body>', ...Array.from({ length: 2000 }, (_, i) => `<p>error ${i}</p>`), '</body></html>'].join('\n');
+    const out = await refreshTrustLists(testEnv, NOW, fetchByUrl({ [cert.url]: () => html }));
+    expect(out.find((r) => r.id === 'cert_polska')!.ok).toBe(false);
+    expect(await storedText('cert_polska')).toBe(before);
+    expect(looksLikeList(html, cert)).toBe(false);
   });
 });
 
