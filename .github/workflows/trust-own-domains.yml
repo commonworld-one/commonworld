@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 10
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      STATUS_URL: ${{ vars.TRUST_STATUS_URL || 'https://staging.commonworld.one/v1/trust/status' }}
+      STATUS_URL: 'https://commonworld.one/v1/trust/status'
       ISSUE_TITLE: 'Trust: our domains flagged'
       MAX_AGE_SECONDS: '7200'
     steps:
