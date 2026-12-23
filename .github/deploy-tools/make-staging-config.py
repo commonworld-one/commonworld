@@ -133,11 +133,14 @@ def build(ref, trusted):
         out['limits'] = lim
     ob = env.get('observability')
     if ob is not None:
-        only(ob, {'enabled', 'logs'}, 'observability')
+        only(ob, {'enabled', 'logs', 'traces', 'issues', 'redact_query_string'}, 'observability')
         need(isinstance(ob.get('enabled'), bool), 'observability.enabled must be a boolean')
-        lg = ob.get('logs') or {}
-        only(lg, {'invocation_logs', 'enabled'}, 'observability.logs')
-        need(all(isinstance(v, bool) for v in lg.values()), 'observability.logs flags must be booleans')
+        if 'redact_query_string' in ob:
+            need(isinstance(ob['redact_query_string'], bool), 'observability.redact_query_string must be a boolean')
+        for name in ('logs', 'traces', 'issues'):
+            section = ob.get(name) or {}
+            only(section, {'invocation_logs', 'enabled'}, f'observability.{name}')
+            need(all(isinstance(v, bool) for v in section.values()), f'observability.{name} flags must be booleans')
         out['observability'] = ob
     return out
 

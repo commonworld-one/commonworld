@@ -2,6 +2,22 @@
 
 Newest first. Entries below the import note were written in the private development repository (branch names refer to it). One entry per pushed step on `v1/cloudflare-foundation`.
 
+## 2026-12-23 - Observability is on: invocation logs, traces and issues, with the query string redacted
+
+The 2026-12-21 outage was invisible. A backup run died with error 1102 and nothing in the Workers dashboard showed it:
+`invocation_logs` was off, so a request left no record of its path, status, duration or CPU time, and only the admin
+status endpoint knew something had stopped. Finding it took a manual `POST /v1/admin/backups/run` and a reproduced
+failure.
+
+`[observability]` now turns on `invocation_logs`, `traces` and `issues` for all three environments (top level, staging,
+production). Full URLs would store the one-time tokens of `/login?t=cwl_…`, so `redact_query_string = true` keeps the
+query string out of the logs; the path, status, timing and CPU time of a request stay, which is what an investigation
+needs.
+
+The deploy tooling accepts the wider block: `make-staging-config.py` and `check-production-config.py` allow
+`traces`, `issues` and `redact_query_string` next to `enabled` and `logs`, and check that every flag is a boolean, so a
+release still cannot point the production Worker anywhere but the trusted config.
+
 ## 2026-12-23 - Retention: 90-day visit logs with daily aggregates kept, tiered dumps, all behind one switch
 
 The owner set the storage scheme: raw visit logs are kept 90 days and then deleted by a regular job, what they said
