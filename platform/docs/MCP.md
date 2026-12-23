@@ -210,7 +210,7 @@ Security model:
 Not included yet: Client ID Metadata Documents (the 2026-07-28 SHOULD; DCR covers today's clients), custom-scheme
 redirect URIs (`cursor://…`), OpenID Connect and an absolute lifetime cap for a grant. API keys keep working unchanged.
 
-## Tool map (84 tools)
+## Tool map (85 tools)
 
 `access`: public = anyone; keyless = anyone, writes; key = any citizen key; staff = active admin or moderator;
 admin = active admin. `confirm` = destructive, needs `confirm: true`.
@@ -346,6 +346,7 @@ A page past the end returns `items: []` with `has_more: false`. The REST API und
 | `admin_ai_bots` | `GET /v1/admin/ai-bots` | staff | admin |
 | `admin_backups` | `GET /v1/admin/backups` | staff | admin |
 | `admin_run_backup` | `POST /v1/admin/backups/run` | staff | admin, confirm |
+| `admin_run_retention` | `POST /v1/admin/retention/run` | staff | admin, confirm |
 
 ### Not exposed
 

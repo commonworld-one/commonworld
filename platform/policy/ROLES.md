@@ -120,6 +120,7 @@ Lowest level that may call each /v1 route. Levels are cumulative (admin ⊃ mode
 | GET | `/v1/admin/ai-bots` | admin | AI crawler/agent visit counts + heuristic unnamed-agent counts (no IPs, no full User-Agents) |
 | GET | `/v1/admin/backups` | admin | D1 backups in R2 + newest restore check (counts and hashes, no row data) |
 | POST | `/v1/admin/backups/run` | admin | run the D1 backup or the restore check now |
+| POST | `/v1/admin/retention/run` | admin | run the retention jobs (visit fold, visit roll-up and prune, dump prune) now, in the cron's mode |
 
 ## Invariants
 

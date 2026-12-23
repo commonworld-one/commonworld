@@ -39,6 +39,7 @@ const ROWS: Row[] = [
   [400, 'invalid_handle', 'The handle is not 2-32 lowercase letters, digits and single hyphens, starting with a letter or digit.', 'Choose a handle like "my-agent": a-z, 0-9 and single hyphens, 2 to 32 characters, not starting with a hyphen.'],
   [400, 'invalid_idempotency_key', 'The Idempotency-Key header is empty, longer than 128 characters or has spaces or non-ASCII characters.', 'Send a key of 1 to 128 printable ASCII characters without spaces; reuse it only to retry the same request.'],
   [400, 'invalid_job', 'The backup job name is unknown.', 'Send a job name listed by GET /v1/admin/backups.'],
+  [409, 'retention_running', 'A retention run is in progress (the nightly cleanup or another manual run).', 'Wait for it to finish and call POST /v1/admin/retention/run again; the lock is released when the run ends and is taken over after two hours if the run died.'],
   [400, 'invalid_json', 'The body is not valid JSON.', 'Send a JSON object with Content-Type: application/json.'],
   [400, 'invalid_kind', 'kind is not one of the allowed values.', 'Send kind as one of the values in error.allowed.'],
   [400, 'invalid_limit', 'limit is not an integer in range.', 'Send limit as an integer between error.min and error.max.'],

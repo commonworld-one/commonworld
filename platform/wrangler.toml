@@ -113,6 +113,9 @@ ratelimits = [
 [env.staging.vars]
 ENVIRONMENT = "staging"
 BACKUPS_BUCKET = "commonworld-backups-staging"
+# Staging keeps the same scheme but never deletes: a dry run logs what production would remove (docs/ops/RETENTION.md).
+RETENTION_MODE = "dry-run"
+VISIT_RETENTION_DAYS = "90"
 SETTINGS_CACHE_MS = "5000"
 # Closed staging: every response noindex,nofollow (header) and robots.txt lets crawlers in, so the noindex can be read.
 PAGES_NOINDEX = "1"
@@ -198,6 +201,13 @@ routes = [
 [env.production.vars]
 ENVIRONMENT = "production"
 BACKUPS_BUCKET = "commonworld-backups"
+# Retention (owner decision 2026-12-23, docs/ops/RETENTION.md): `on` deletes visit-log rows older than 90 days after
+# rolling the day into visit_daily, and dumps outside 14 days / 8 weeks / 12 months. Nothing is older than the window
+# before 2027-01-18, so the first runs only fold the long tail. `dry-run` computes without deleting, `off`/unset does
+# nothing. Run it by hand with POST /v1/admin/retention/run (same code and mode as the 03:17 UTC cron).
+RETENTION_MODE = "on"
+# The agreed window. Unset means the old 400 days (src/ai-bots.ts visitRetentionDays), so it is set explicitly.
+VISIT_RETENTION_DAYS = "90"
 SETTINGS_CACHE_MS = "5000"
 SITE_ORIGIN = "https://commonworld.one"
 # Routing option A3: the Atlas from Static Assets (src/atlas-assets.ts). ATLAS_ORIGIN = rollback to the Pages proxy

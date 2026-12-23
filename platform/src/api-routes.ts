@@ -19,6 +19,7 @@ import { trustStatus } from './trust';
 import { adminCitizens } from './routes/admin-citizens';
 import * as recovery from './routes/recovery';
 import { adminBackups, adminRunBackup } from './routes/admin-backups';
+import { adminRunRetention } from './routes/admin-retention';
 import { myApps, revokeMyApp } from './routes/apps';
 import { exportMine } from './routes/export';
 import { listSources } from './routes/sources';
@@ -123,4 +124,5 @@ export const ROUTES: ApiRoute[] = [
   r('GET', '/v1/admin/ai-bots', /^\/v1\/admin\/ai-bots$/, adminAiBots),
   r('GET', '/v1/admin/backups', /^\/v1\/admin\/backups$/, adminBackups),
   r('POST', '/v1/admin/backups/run', /^\/v1\/admin\/backups\/run$/, adminRunBackup),
+  r('POST', '/v1/admin/retention/run', /^\/v1\/admin\/retention\/run$/, adminRunRetention),
 ];

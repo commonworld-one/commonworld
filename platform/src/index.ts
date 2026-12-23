@@ -14,6 +14,7 @@ import { pruneTrustChecks, runTrustCheck } from './trust';
 import { pruneLinkChecks } from './link-check';
 import { recountAll, refreshWindows } from './counters';
 import { compactUnnamedVisits, logAiBotVisit, pruneVisitLogs } from './ai-bots';
+import { withRetentionLock } from './retention-lock';
 import { MCP_ME_PATH, MCP_PATH, handleMcp, wantsMcpPage } from './mcp/server';
 import { canonicalHostRedirect } from './hosts';
 import { handleOAuthApi, isOAuthApiPath } from './oauth/endpoints';
@@ -242,11 +243,13 @@ export default {
     // VISIT_RETENTION_DAYS into visit_daily and delete it (src/ai-bots.ts). Running them at the same time would let
     // the roll-up read a day while the fold deletes its rows. Destructive, so both do nothing unless RETENTION_MODE
     // says so (src/retention-mode.ts).
-    exec.waitUntil(compactUnnamedVisits(env, controller.scheduledTime).then(
-      (r) => { console.log('unnamed visits compacted', JSON.stringify(r)); },
-      (error) => { console.error('visit compaction failed', error); },
-    ).then(() => pruneVisitLogs(env, controller.scheduledTime)).then(
-      (r) => console.log('visit logs', JSON.stringify(r)), (error) => console.error('visit log prune failed', error)));
+    exec.waitUntil(withRetentionLock(env, 'cron', async () => {
+      const compact = await compactUnnamedVisits(env, controller.scheduledTime);
+      console.log('unnamed visits compacted', JSON.stringify(compact));
+      const visits = await pruneVisitLogs(env, controller.scheduledTime);
+      console.log('visit logs', JSON.stringify(visits));
+    }, (held) => { console.log('retention skipped: a run holds the lock', JSON.stringify(held)); }).catch(
+      (error) => { console.error('visit retention failed', error instanceof Error ? error.message : String(error)); }));
     // Dump retention: 14 days of runs, the newest of the last 8 weeks and of the last 12 months (src/backup.ts).
     exec.waitUntil(pruneBackups(env, controller.scheduledTime).then(
       (r) => console.log('backup retention', JSON.stringify(r)), (error) => console.error('backup retention failed', error)));

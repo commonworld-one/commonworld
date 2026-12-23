@@ -118,6 +118,22 @@ describe('retention clean-up (daily_usage, idempotency_keys)', () => {
     expect(wranglerToml).not.toMatch(/^invocation_logs = false$/m);
   });
 
+  it('wrangler.toml: retention is on in production, a dry run in staging, and both keep 90 days', () => {
+    // Owner decision 2026-12-23: the scheme is approved as a whole, so production deletes; staging only logs. The window
+    // must be set explicitly - unset means the old 400 days (src/ai-bots.ts visitRetentionDays).
+    const section = (env: string): string => {
+      const start = wranglerToml.indexOf(`[env.${env}.vars]`);
+      const end = wranglerToml.indexOf('\n[', start + 1);
+      return wranglerToml.slice(start, end === -1 ? undefined : end);
+    };
+    expect(section('production')).toMatch(/^RETENTION_MODE = "on"$/m);
+    expect(section('staging')).toMatch(/^RETENTION_MODE = "dry-run"$/m);
+    for (const name of ['production', 'staging']) {
+      expect(section(name)).toMatch(/^VISIT_RETENTION_DAYS = "90"$/m);
+    }
+    expect(section('staging')).not.toMatch(/RETENTION_MODE = "on"/);
+  });
+
   it('wrangler.toml: staging and production proxy the Atlas to Pages; production routes are on (launch 2026-10-20), apex + www custom domains', () => {
     expect(wranglerToml).toMatch(/\[env\.staging\.vars\][\s\S]*?ATLAS_ORIGIN = "https:\/\/commonworld\.pages\.dev"/);
     expect(wranglerToml).toMatch(/\[env\.production\.vars\][\s\S]*?ATLAS_ORIGIN = "https:\/\/commonworld\.pages\.dev"/);

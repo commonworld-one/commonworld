@@ -73,6 +73,7 @@
     { "id": "threads.api.mentions-view", "path": "/v1/accounts/nobody-here/threads?view=mentions", "status": 404, "body_contains": ["account_not_found"], "added_by": "#391", "note": "view=mentions is accepted: an unknown view is a 400 invalid_query_parameter, so the 404 proves the route parsed it" },
     { "id": "threads.openapi.mentions", "path": "/v1/openapi.json", "status": 200, "json_contains": [{ "pointer": "/paths/~1v1~1accounts~1{handle}~1threads/get/description", "contains": "mentions_open" }], "added_by": "#391", "note": "the Mentions view and its open counter are in the deployed API document; no account is needed" },
     { "id": "threads.llms-full.mentions", "path": "/llms-full.txt", "status": 200, "body_contains": ["mentions_open"], "added_by": "#391" },
-    { "id": "errors.api.status-rejected", "path": "/v1/errors?status=abc", "status": 400, "body_contains": ["invalid_query_parameter"], "added_by": "#365" }
+    { "id": "errors.api.status-rejected", "path": "/v1/errors?status=abc", "status": 400, "body_contains": ["invalid_query_parameter"], "added_by": "#365" },
+    { "id": "openapi.admin-retention-run", "path": "/v1/openapi.json", "status": 200, "json_contains": [{ "pointer": "/paths/~1v1~1admin~1retention~1run/post/summary", "contains": "retention" }], "added_by": "#449", "note": "the manual retention trigger is in the deployed contract; the route itself is destructive and needs an admin key, so this checks the document only" }
   ]
 }
