@@ -25,8 +25,10 @@ describe('POST /v1/admin/retention/run', () => {
       .bind(new Date().toISOString()).run();
     const res = await api('/v1/admin/retention/run', { method: 'POST', key: admin.key });
     expect(res.status).toBe(409);
-    expect(res.body.error).toBe('retention_running');
-    expect(res.body.holder).toBe('cron');
+    // the standard error envelope: error.code plus the holder, for REST and for the MCP tool
+    expect(res.body.error.code).toBe('retention_running');
+    expect(res.body.error.holder).toBe('cron');
+    expect(res.body.error.next).toBeTruthy();
     // the other run's lock is untouched
     const row = await env.DB.prepare('SELECT holder FROM retention_lock WHERE id = 1').first<{ holder: string }>();
     expect(row?.holder).toBe('cron');

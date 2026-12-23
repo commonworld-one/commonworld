@@ -1,6 +1,6 @@
 import type { Ctx } from '../context';
 import { requireRole } from '../auth';
-import { json } from '../http';
+import { HttpError, json } from '../http';
 import { compactUnnamedVisits, pruneVisitLogs } from '../ai-bots';
 import { pruneBackups } from '../backup';
 import { retentionMode } from '../retention-mode';
@@ -26,6 +26,8 @@ export async function adminRunRetention(c: Ctx): Promise<Response> {
     return json(200, { mode, compact, visits, backups });
   }, (held) => {
     console.log(`retention run refused: ${held.holder} holds the lock since ${held.started_at}`);
-    return json(409, { error: 'retention_running', holder: held.holder, started_at: held.started_at });
+    // The standard error envelope (src/http.ts): REST and the MCP tool both keep `error.code`, and the holder says
+    // which run is in the way.
+    throw new HttpError(409, 'retention_running', { holder: held.holder, started_at: held.started_at });
   });
 }
