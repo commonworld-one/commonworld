@@ -140,6 +140,26 @@ describe('cachedTrustListFetch', () => {
     expect(asked).toEqual([metamaskUrl, 'https://transparencyreport.google.com/']);
   });
 
+  it('fills the cache on a miss, so the next run reads it instead of downloading', async () => {
+    let calls = 0;
+    const base: FetchLike = async () => { calls += 1; return { ok: true, status: 200, text: async () => metamaskBody() }; };
+    const fetchLike = cachedTrustListFetch(testEnv, base, () => NOW);
+    expect(await (await fetchLike(metamaskUrl, {})).text()).toBe(metamaskBody());
+    expect(calls).toBe(1);
+    expect(await storedText('metamask_phishing_detect')).toBe(metamaskBody());
+    const stored = await testEnv.BACKUPS!.get(trustListKey('metamask_phishing_detect'));
+    expect(stored!.customMetadata?.filled_by).toBe('hourly');
+    // second run: served from the cache, no second download
+    expect(await (await fetchLike(metamaskUrl, {})).text()).toBe(metamaskBody());
+    expect(calls).toBe(1);
+  });
+
+  it('does not store a body that is not the list', async () => {
+    const base: FetchLike = async () => ({ ok: true, status: 200, text: async () => '<html>502</html>' });
+    await cachedTrustListFetch(testEnv, base, () => NOW)(metamaskUrl, {});
+    expect(await storedText('metamask_phishing_detect')).toBe(null);
+  });
+
   it('downloads when the stored copy is empty or truncated', async () => {
     await testEnv.BACKUPS!.put(trustListKey('metamask_phishing_detect'), '');
     const base: FetchLike = async () => ({ ok: true, status: 200, text: async () => 'network body' });
