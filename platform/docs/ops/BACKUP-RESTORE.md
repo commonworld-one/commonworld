@@ -147,7 +147,8 @@ production bind different buckets and production's is `commonworld-backups`. The
 
 `<env>` = `prod` (production), `staging`, `local` (tests / `wrangler dev`, simulated bucket). Each env has its own bucket (table above).
 
-**Manifest** = same format as `scripts/d1-backup.sh` (`commonworld-d1-backup/1`): `created_utc`, `db`, `env`,
+**Manifest** = same format as `scripts/d1-backup.sh` (`commonworld-d1-backup/2` since 2026-12-23; format 1 dumps still
+parse and still check their per-block row count): `created_utc`, `db`, `env`,
 `source` (`worker-cron`), `last_migration`, `table_count`, `total_rows`, `tables` (rows per table), `sqlite_sequence`,
 `sql_sha256`, `sql_bytes`, `duration_ms`, `artifact` {file, key, bytes, sha256, gzip, encrypted:false}. Counts and
 hashes only. So **`scripts/d1-restore.sh` restores a Worker backup unchanged** (download both files next to each other):
@@ -244,12 +245,20 @@ What the weekly check does **not** do: load the dump into a real database (a Wor
 without an API token). That proof is `scripts/d1-restore.sh` by hand (section 2) - once on launch day, then e.g. monthly.
 Done on 2026-10-19 with a staging backup in the Worker format: PASS (section 5).
 
-**CPU cap.** `[limits] cpu_ms = 100` (staging, production) applies to cron runs too. Measured on the 2026-10-19
-staging backup (296 KB SQL, 1130 rows; Node, not the Workers runtime): the check's gunzip + 2× sha256 + full parse took
-~10-50 ms CPU, gzip ~8 ms. Fine today; as the DB grows, watch the CPU time of the cron invocations
-(dashboard → Workers → commonworld-api → Metrics / Cron Events). A run killed by the cap writes no log line of its
-own - it shows up as "newest backup older than 36 h" (`healthy: false`, the weekly check FAILs). Then raise `cpu_ms`
-or move the two jobs into a small separate Worker.
+**Memory (128 MB per isolate) is the limit that bit us.** Until 2026-12-23 the dump was built in memory: every row, then
+every INSERT line, then the joined file, then its bytes - about four copies. On 2026-12-21 the database passed the point
+where that fits (207,591 rows on 2026-12-20 was the last good dump; the weekly check had already failed on 2026-12-20)
+and the cron died with Cloudflare error 1102, which is CPU **or** memory. A manual `POST /v1/admin/backups/run` showed
+it: 503, `error code: 1102`, after ~24 s, far from any CPU limit. Both jobs now stream: the dump is written table by
+table, page by page, straight into gzip and a `crypto.DigestStream` for sha256 (only the ~3 MB compressed artifact is
+held), and the restore check parses the decompressed file as it arrives, keeping counts and no rows. Watch the row
+counts in the manifest, not the CPU: the two visit-log tables (`unnamed_agent_visits`, `ai_bot_visits`, 400-day
+retention) are about 90% of the rows and keep growing, and they are what makes the file large.
+
+**CPU cap.** `[limits] cpu_ms = 100` (staging, production) is the denial-of-wallet guard for ordinary requests; the two
+backup jobs are the one place that needs seconds of CPU. The production-size run of 2026-12-23 did not hit it (the
+invocation was killed on memory after ~24 s), but if a future change makes these jobs CPU-bound, raise `cpu_ms` for the
+Worker or give them their own Worker rather than shrinking the backup.
 
 **Retention: 35 days** (owner decision 2026-10-18) **on both buckets**: each bucket (`commonworld-backups` and
 `commonworld-backups-staging`) has the lifecycle rule `expire-35d` (all prefixes): objects deleted 35 days after upload,
