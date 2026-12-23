@@ -6,6 +6,10 @@ export interface Env {
   BACKUPS_BUCKET?: string;
   /** Secret used to HMAC API keys and IPs. Set with `wrangler secret put KEY_PEPPER` (min 32 chars). */
   KEY_PEPPER: string;
+  /** How the destructive retention jobs run: "off" (default), "dry-run" (report only) or "on" (delete). src/retention-mode.ts. */
+  RETENTION_MODE?: string;
+  /** Days the raw visit logs are kept before roll-up + deletion. Unset = 400 (the old behaviour); 90 turns the 2026-12-23 scheme on. */
+  VISIT_RETENTION_DAYS?: string;
   /** How long settings are cached inside one Worker isolate, in ms. Default 5000. */
   SETTINGS_CACHE_MS?: string;
   ENVIRONMENT?: string;

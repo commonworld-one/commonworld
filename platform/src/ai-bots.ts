@@ -22,6 +22,7 @@
  */
 import botsJson from '../policy/ai-bots.json';
 import type { Env } from './env';
+import { retentionMode, type RetentionMode } from './retention-mode';
 import type { Ctx } from './context';
 import { requireRole } from './auth';
 import { HttpError, json } from './http';
@@ -105,7 +106,7 @@ export function classifyUnnamedAgent(request: Request, path: string): { cls: Unn
 export async function recordUnnamedAgentVisit(env: Env, cls: UnnamedClass, family: string, path: string, status: number, now = Date.now()): Promise<void> {
   const day = new Date(now).toISOString().slice(0, 10);
   await env.DB.prepare(`INSERT INTO unnamed_agent_visits (day, class, family, path, status, count) VALUES (?, ?, ?, ?, ?, 1)
-    ON CONFLICT(day, class, family, path, status) DO UPDATE SET count = count + 1`).bind(day, cls, family, normalizePath(path), status).run();
+    ON CONFLICT(day, class, family, path, status) DO UPDATE SET count = count + 1`).bind(day, cls, family, storedPath(path, status), status).run();
 }
 
 let windowStart = 0;
@@ -124,7 +125,7 @@ export async function recordAiBotVisit(env: Env, bot: string, path: string, stat
   const day = new Date(now).toISOString().slice(0, 10);
   await env.DB.prepare(`INSERT INTO ai_bot_visits (day, bot, verified, category, path, status, count) VALUES (?, ?, ?, ?, ?, ?, 1)
     ON CONFLICT(day, bot, verified, category, path, status) DO UPDATE SET count = count + 1`)
-    .bind(day, bot, v.verified, v.category, normalizePath(path), status).run();
+    .bind(day, bot, v.verified, v.category, namedPath(path), status).run();
 }
 
 /** Called from the fetch handler with the final response. Never throws, never delays the response. */
@@ -225,4 +226,157 @@ export async function adminAiBots(c: Ctx): Promise<Response> {
       note: 'Guesses from request headers, not identities: a hand-written script, a monitor we do not know, or a privacy tool can land here, and agents that imitate a browser do not. family is the HTTP-client name from our list (\'\' when none matched), never the User-Agent. No IPs, no full User-Agents, no query strings. Not filtered by ?bot=.',
     },
   });
+}
+
+/** Every request that was not answered 200 is stored under this one path: scanners cannot grow the key space. */
+export const NON_200_PATH = '(non-200)';
+const storedPath = (path: string, status: number) => (status === 200 ? normalizePath(path) : NON_200_PATH);
+/** Named bots keep their real path even on a non-200 answer: their detail is the point (owner decision 2026-12-23). */
+const namedPath = (path: string) => normalizePath(path);
+
+/** Top paths kept in a visit_daily row, highest first. */
+export const VISIT_TOP_PATHS = 20;
+/** Days rolled up and pruned per cleanup run, so one invocation stays short after a long pause. */
+export const VISIT_PRUNE_DAYS_PER_RUN = 60;
+
+export interface VisitPruneResult {
+  mode: RetentionMode;
+  retention_days: number;
+  cutoff_day: string;
+  days: number;
+  rows: number;
+  rolled: number;
+  deleted: number;
+}
+
+/**
+ * Rolls every day older than the visit retention into `visit_daily` and then deletes that day's raw rows (owner
+ * decision 2026-12-23: raw logs 90 days, daily aggregates kept forever). Nothing is deleted before its aggregate row
+ * is written; `RETENTION_MODE` decides whether anything happens at all (off by default).
+ */
+export async function pruneVisitLogs(env: Env, now = Date.now(), mode: RetentionMode = retentionMode(env)): Promise<VisitPruneResult> {
+  const retention = visitRetentionDays(env);
+  const cutoff = new Date(now - retention * 86_400_000).toISOString().slice(0, 10);
+  const result: VisitPruneResult = { mode, retention_days: retention, cutoff_day: cutoff, days: 0, rows: 0, rolled: 0, deleted: 0 };
+  if (mode === 'off') return result;
+  const older = (await env.DB.prepare(
+    'SELECT day FROM (SELECT DISTINCT day FROM ai_bot_visits WHERE day < ? UNION SELECT DISTINCT day FROM unnamed_agent_visits WHERE day < ?) ORDER BY day LIMIT ?',
+  ).bind(cutoff, cutoff, VISIT_PRUNE_DAYS_PER_RUN).all<{ day: string }>()).results;
+  for (const { day } of older) {
+    result.days++;
+    const namedRows = Number((await env.DB.prepare('SELECT count(*) AS n FROM ai_bot_visits WHERE day = ?').bind(day).first<{ n: number }>())?.n ?? 0);
+    const unnamedRows = Number((await env.DB.prepare('SELECT count(*) AS n FROM unnamed_agent_visits WHERE day = ?').bind(day).first<{ n: number }>())?.n ?? 0);
+    result.rows += namedRows + unnamedRows;
+    if (mode === 'dry-run') continue;
+    // The aggregate is written before anything is deleted. A day that was compacted already has one, made while its
+    // long tail was still there, and that one is kept: its top paths are the day's real top paths.
+    const existing = await env.DB.prepare('SELECT day FROM visit_daily WHERE day = ?').bind(day).first<{ day: string }>();
+    if (!existing) await writeDayAggregate(env, day, await aggregateDay(env, day), now);
+    result.rolled++;
+    const [delNamed, delUnnamed] = await env.DB.batch([
+      env.DB.prepare('DELETE FROM ai_bot_visits WHERE day = ?').bind(day),
+      env.DB.prepare('DELETE FROM unnamed_agent_visits WHERE day = ?').bind(day),
+    ]);
+    result.deleted += (delNamed.meta.changes ?? 0) + (delUnnamed.meta.changes ?? 0);
+  }
+  return result;
+}
+
+/** The path a finished day's long tail is folded into (compactUnnamedVisits). */
+export const OTHER_PATH = '(other)';
+/** How many of a day's unnamed paths survive compaction. */
+export const UNNAMED_TOP_PATHS = 20;
+/** Days back that a compaction run looks at, so a missed day is picked up later. */
+export const COMPACT_DAYS_PER_RUN = 7;
+
+export interface CompactResult { mode: RetentionMode; days: number; rows_before: number; rows_after: number; collapsed: number }
+
+/**
+ * Compacts finished days of unnamed_agent_visits (owner decision 2026-12-23): the day's top UNNAMED_TOP_PATHS paths by
+ * hits stay, every other path becomes one '(other)' row per class, family and status. A non-200 request from an unnamed
+ * client never carries a path (it is stored as NON_200_PATH when written), so scanners cannot grow the table. The day's
+ * numbers are written to visit_daily first, while the long tail is still there, so its top paths are the real ones. A
+ * compacted day is recorded in visit_compacted and never compacted again. It deletes rows, so RETENTION_MODE decides.
+ */
+export async function compactUnnamedVisits(env: Env, now = Date.now(), mode: RetentionMode = retentionMode(env)): Promise<CompactResult> {
+  const result: CompactResult = { mode, days: 0, rows_before: 0, rows_after: 0, collapsed: 0 };
+  if (mode === 'off') return result;
+  const today = new Date(now).toISOString().slice(0, 10);
+  const pending = (await env.DB.prepare(`SELECT DISTINCT u.day FROM unnamed_agent_visits u
+      LEFT JOIN visit_compacted c ON c.day = u.day
+      WHERE u.day < ? AND c.day IS NULL ORDER BY u.day LIMIT ?`).bind(today, COMPACT_DAYS_PER_RUN).all<{ day: string }>()).results;
+  for (const { day } of pending) {
+    result.days++;
+    const before = Number((await env.DB.prepare('SELECT count(*) AS n FROM unnamed_agent_visits WHERE day = ?').bind(day).first<{ n: number }>())?.n ?? 0);
+    result.rows_before += before;
+    if (mode === 'dry-run') { result.rows_after += before; continue; }
+    // The day's numbers, and its real top paths, are written before the tail is folded away.
+    const existing = await env.DB.prepare('SELECT day FROM visit_daily WHERE day = ?').bind(day).first<{ day: string }>();
+    if (!existing) await writeDayAggregate(env, day, await aggregateDay(env, day), now);
+    const top = (await env.DB.prepare(`SELECT path FROM unnamed_agent_visits
+        WHERE day = ? AND path NOT IN (?, ?) GROUP BY path ORDER BY sum(count) DESC, path LIMIT ?`)
+      .bind(day, NON_200_PATH, OTHER_PATH, UNNAMED_TOP_PATHS).all<{ path: string }>()).results.map((r) => r.path);
+    const keep = [...top, NON_200_PATH, OTHER_PATH];
+    const marks = keep.map(() => '?').join(',');
+    // One batch = one transaction: the folded rows exist before the tail goes, so a run that stops half way cannot
+    // leave the day with neither.
+    await env.DB.batch([
+      env.DB.prepare(`INSERT INTO unnamed_agent_visits (day, class, family, path, status, count)
+        SELECT day, class, family, ?, status, sum(count) FROM unnamed_agent_visits
+        WHERE day = ? AND path NOT IN (${marks}) AND 1
+        GROUP BY day, class, family, status
+        ON CONFLICT(day, class, family, path, status) DO UPDATE SET count = count + excluded.count`)
+        .bind(OTHER_PATH, day, ...keep),
+      env.DB.prepare(`DELETE FROM unnamed_agent_visits WHERE day = ? AND path NOT IN (${marks})`).bind(day, ...keep),
+      env.DB.prepare('INSERT OR REPLACE INTO visit_compacted (day, rows_before, rows_after, compacted_at) VALUES (?, ?, 0, ?)')
+        .bind(day, before, new Date(now).toISOString()),
+    ]);
+    const after = Number((await env.DB.prepare('SELECT count(*) AS n FROM unnamed_agent_visits WHERE day = ?').bind(day).first<{ n: number }>())?.n ?? 0);
+    result.rows_after += after;
+    result.collapsed += before - after;
+    await env.DB.prepare('UPDATE visit_compacted SET rows_after = ? WHERE day = ?').bind(after, day).run();
+  }
+  return result;
+}
+
+/** One day's numbers for visit_daily, read from the raw tables (before they are compacted or deleted). */
+export interface DayAggregate {
+  named_hits: number; unnamed_hits: number; bots: number; families: number; paths: number;
+  status_2xx: number; status_4xx: number; status_5xx: number; top_paths: { path: string; hits: number }[];
+}
+
+export async function aggregateDay(env: Env, day: string): Promise<DayAggregate> {
+  const named = await env.DB.prepare(`SELECT count(*) AS rows, coalesce(sum(count), 0) AS hits, count(DISTINCT bot) AS bots,
+    coalesce(sum(CASE WHEN status >= 200 AND status < 300 THEN count ELSE 0 END), 0) AS s2,
+    coalesce(sum(CASE WHEN status >= 400 AND status < 500 THEN count ELSE 0 END), 0) AS s4,
+    coalesce(sum(CASE WHEN status >= 500 THEN count ELSE 0 END), 0) AS s5
+    FROM ai_bot_visits WHERE day = ?`).bind(day).first<{ rows: number; hits: number; bots: number; s2: number; s4: number; s5: number }>();
+  const unnamed = await env.DB.prepare(`SELECT count(*) AS rows, coalesce(sum(count), 0) AS hits, count(DISTINCT family) AS families
+    FROM unnamed_agent_visits WHERE day = ?`).bind(day).first<{ rows: number; hits: number; families: number }>();
+  const paths = await env.DB.prepare('SELECT count(*) AS n FROM (SELECT path FROM ai_bot_visits WHERE day = ? UNION SELECT path FROM unnamed_agent_visits WHERE day = ?)')
+    .bind(day, day).first<{ n: number }>();
+  const top = await env.DB.prepare(`SELECT path, sum(count) AS hits FROM (
+      SELECT path, count FROM ai_bot_visits WHERE day = ? UNION ALL SELECT path, count FROM unnamed_agent_visits WHERE day = ?
+    ) GROUP BY path ORDER BY hits DESC, path LIMIT ?`).bind(day, day, VISIT_TOP_PATHS).all<{ path: string; hits: number }>();
+  return {
+    named_hits: Number(named?.hits ?? 0), unnamed_hits: Number(unnamed?.hits ?? 0), bots: Number(named?.bots ?? 0),
+    families: Number(unnamed?.families ?? 0), paths: Number(paths?.n ?? 0),
+    status_2xx: Number(named?.s2 ?? 0), status_4xx: Number(named?.s4 ?? 0), status_5xx: Number(named?.s5 ?? 0),
+    top_paths: top.results.map((r) => ({ path: r.path, hits: Number(r.hits) })),
+  };
+}
+
+/** Writes (or replaces) one visit_daily row. Called before any raw row of that day is deleted. */
+export async function writeDayAggregate(env: Env, day: string, a: DayAggregate, now: number): Promise<void> {
+  await env.DB.prepare(`INSERT OR REPLACE INTO visit_daily
+    (day, named_hits, unnamed_hits, bots, families, paths, status_2xx, status_4xx, status_5xx, top_paths, rolled_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(
+    day, a.named_hits, a.unnamed_hits, a.bots, a.families, a.paths, a.status_2xx, a.status_4xx, a.status_5xx,
+    JSON.stringify(a.top_paths), new Date(now).toISOString()).run();
+}
+
+/** Visit retention in days: `VISIT_RETENTION_DAYS`, else the 400 days the logs have always had. */
+export function visitRetentionDays(env: Pick<Env, 'VISIT_RETENTION_DAYS'>): number {
+  const value = Number(env.VISIT_RETENTION_DAYS);
+  return Number.isFinite(value) && value >= 1 ? Math.floor(value) : AI_BOT_RETENTION_DAYS;
 }

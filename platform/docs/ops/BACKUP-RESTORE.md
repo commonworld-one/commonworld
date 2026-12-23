@@ -260,11 +260,11 @@ backup jobs are the one place that needs seconds of CPU. The production-size run
 invocation was killed on memory after ~24 s), but if a future change makes these jobs CPU-bound, raise `cpu_ms` for the
 Worker or give them their own Worker rather than shrinking the backup.
 
-**Retention: 35 days** (owner decision 2026-10-18) **on both buckets**: each bucket (`commonworld-backups` and
-`commonworld-backups-staging`) has the lifecycle rule `expire-35d` (all prefixes): objects deleted 35 days after upload,
-unfinished multipart uploads aborted by the bucket's multipart rule. Privacy says backups are kept "for up
-to 35 days" (plus D1 Time Travel 30 days). Not age-encrypted any more: the bucket is private (no r2.dev URL, no custom
-domain) and R2 encrypts every object at rest.
+**Retention of the dumps is set in code** (`pruneBackups`, `src/backup.ts`, owner decision 2026-12-23): every run of
+the last 14 days, the newest run of each of the last 8 weeks, the newest of each of the last 12 months, pruned by the
+cleanup cron and gated by `RETENTION_MODE` (off by default). The bucket's own lifecycle rule (35 days) is only a
+backstop and has to be raised to about 400 days before monthly dumps can survive a year: see `docs/ops/RETENTION.md`,
+which also covers the visit logs.
 
 ---
 
