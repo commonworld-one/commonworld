@@ -2445,11 +2445,15 @@ def safety_doc(site):
         srcs = [{k: x[k] for k in ('name', 'verdict', 'checked_at', 'evidence_url', 'detail', 'stale', 'error') if x.get(k) is not None}
                 for x in r.get('sources') or []]
         hosts[h] = {'status': r.get('status') or 'no_data', 'checked_at': r.get('checked_at'), 'entries': ents, 'sources': srcs}
+        if r.get('trust_hold'):
+            hosts[h]['trust_hold'] = r['trust_hold']
     cnt = Counter(r['status'] for r in hosts.values())
+    holds = [{'host': x['host'], 'entries': [e for e in x.get('entries') or [] if e in live], 'reason': x.get('reason')}
+             for x in rep_.get('trust_hold') or [] if x.get('host') in hosts]
     return {'name': 'Commonworld Atlas link safety report', 'url': site.abs(SAFETY_PATH),
             'source': TRUST_ENGINE, 'standard': TRUST_URL,
             'sources': [{k: x.get(k) for k in ('id', 'name', 'covers', 'url')} for x in rep_.get('sources') or []],
-            'rule': 'Policy: any single provider flag requires a removal decision for linked entries, subject to curator holds. '
+            'rule': 'Policy: any single provider flag requires a removal decision for linked entries, subject to curator holds; a flag on our own domain removes nothing and is held for the maintainer. '
                     'clean = at least one source answered and none flags it; no_data = no source could answer.',
             'method': f'The {TRUST_ENGINE} records provider results with their own dates, errors and stale markers. Missing or no_data is not clean. '
                       'Scheduled checks are policy, not proof that every domain was checked in this report. A stored decision affects a built release; '
@@ -2458,6 +2462,7 @@ def safety_doc(site):
             'policy': site.abs(f'{site.base}/about/#link-safety'), 'decisions': site.abs(DECISIONS_JSON), 'licence': site.cfg.get('data_licence') or 'not yet specified',
             'run_at': rep_.get('run_at'),
             'summary': {'hosts': len(hosts), 'clean': cnt['clean'], 'flagged': cnt['flagged'], 'no_data': cnt['no_data'], 'removed_entries': len(site.removed)},
+            'trust_hold': holds,
             'hosts': hosts}
 
 

@@ -7,6 +7,9 @@ name: Atlas link safety
 # atlas/data/removed.json (actor hark, reason, evidence link). The workflow then rebuilds and runs the full build check;
 # only when it passes does it commit the data, the GitHub mirror (atlas/public) and the report. If the check fails, it
 # commits only the report and the issue says a curator step is needed. Hosts in atlas/data/trust-hold.json are reported, not removed.
+# A flag on our own domain (commonworld.one and every host under it) removes nothing and does not fail the run: the entries
+# are held and the issue carries the host, the entries and the source to the maintainer (atlas/site/catalogue_safety.py
+# OWN_DOMAIN; the publication gate reads the same definition, so a held own domain does not block a release either).
 # Any flag opens or updates the issue "Link safety: flagged domains"; it is closed when a later run is clear.
 on:
   schedule:
@@ -57,6 +60,7 @@ jobs:
           if [ "$code" -gt 1 ]; then echo "::error::check crashed (exit $code)"; exit "$code"; fi
           echo "flagged=$([ "$code" -eq 1 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           echo "removed=$(python -c "import json;print(len(json.load(open('$RUNNER_TEMP/actions.json'))['removed']))")" >> "$GITHUB_OUTPUT"
+          echo "own_hold=$(python -c "import json;print(len(json.load(open('$RUNNER_TEMP/actions.json'))['own_hold']))")" >> "$GITHUB_OUTPUT"
           { echo '## Link safety'; echo; echo '```'; cat "$RUNNER_TEMP/out.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Rebuild and check after a removal
         id: rebuild
@@ -112,18 +116,24 @@ jobs:
         run: |
           num=$(gh issue list --state open --search "\"$ISSUE_TITLE\" in:title" --json number,title \
                 --jq "[.[] | select(.title == env.ISSUE_TITLE)][0].number // empty")
-          if [ "${{ steps.check.outputs.flagged }}" = "true" ]; then
+          if [ "${{ steps.check.outputs.flagged }}" = "true" ] || [ "${{ steps.check.outputs.own_hold }}" != "0" ]; then
             REBUILD_OK="${{ steps.rebuild.outputs.ok }}" python - > "$RUNNER_TEMP/body.md" <<'PY'
           import json, os
           a = json.load(open(os.path.join(os.environ['RUNNER_TEMP'], 'actions.json')))
           print(f"The trust engine flagged {len(a['flagged'])} domain(s) linked from the Atlas (run {a['run_at']}). "
-                "Rule: any single source flag removes the entry ([TRUST.md](https://github.com/commonworld-one/commonworld/blob/main/TRUST.md)).\n")
+                "Rule: any single source flag removes the entry ([TRUST.md](https://github.com/commonworld-one/commonworld/blob/main/TRUST.md)), "
+                "except a flag on our own domain, which is held for the maintainer and removes nothing.\n")
+          own = {x['host'] for x in a.get('own_hold') or []}
+          if own:
+              print(f"**Decision needed:** the flag is on our own domain ({', '.join(sorted(own))}). Nothing was removed and the run "
+                    "did not fail; the entries stay published until the maintainer decides.\n")
           print('| domain | what the sources said | entries | action |\n|---|---|---|---|')
           removed = {}
           for x in a['removed']: removed.setdefault(x['host'], []).append(x['slug'])
           ok = os.environ.get('REBUILD_OK') == 'true'
           for h, f in a['flagged'].items():
-              if h in a['held']: act = 'held for curator review (atlas/data/trust-hold.json)'
+              if h in own: act = 'held: our own domain, entries kept, decision needed (nothing removed)'
+              elif h in a['held']: act = 'held for curator review (atlas/data/trust-hold.json)'
               elif h in removed: act = ('removed: ' if ok else 'removal NOT committed (build check failed), curator step needed: ') + ', '.join(removed[h])
               else: act = 'already removed'
               ev = ' '.join(f'<{u}>' for u in f['evidence'])
@@ -141,6 +151,8 @@ jobs:
             gh issue close "$num" --comment "No flagged domains in the run of $(date -u +%F). Closing."
           fi
       - name: Fail when a domain was flagged (GitHub sends the failure email)
+        # Only a third-party flag fails the run. A flag on our own domain is a hold: it opens or updates the issue and
+        # keeps the run green, so the deploy is not blocked while the maintainer decides.
         if: steps.check.outputs.flagged == 'true'
         run: |
           echo "::error::flagged domains linked from the Atlas; see the issue \"$ISSUE_TITLE\""

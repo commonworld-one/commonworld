@@ -319,9 +319,12 @@ Provider answers retain their checked-at dates, errors, no-data and stale marker
   a decision in `atlas/data/removed.json` (actor `hark`, which source said what, evidence link) and drops the card from the
   snapshot and the census tags. The workflow then rebuilds and runs `check.py`; only when the check passes does it commit
   the data, the GitHub mirror (`atlas/public/`) and the report. If the check fails, it commits only the report and the issue
-  says a curator step is needed. Domains listed in `atlas/data/trust-hold.json` are reported, not removed.
-- **Issue and alert.** Any flag opens or updates the issue "Link safety: flagged domains" and fails the run (GitHub sends
-  the failure email); a later clear run closes the issue.
+  says a curator step is needed. Domains listed in `atlas/data/trust-hold.json` are reported, not removed. A flag on our
+  own domain (`commonworld.one` and its hosts) removes nothing either: the entries are held, the host is marked
+  `trust_hold` in the report and the decision goes to the maintainer.
+- **Issue and alert.** Any flag opens or updates the issue "Link safety: flagged domains". A third-party flag also fails the
+  run (GitHub sends the failure email); a flag on our own domain only opens the issue and keeps the run green, so a release
+  is not blocked while the maintainer decides. A later clear run closes the issue.
 - **Published.** The build turns the report into `/atlas/safety.json` and gives each record `link_safety` {status, checked_at}
   for its official URL; both are left out of the GitHub mirror because they change daily. Decisions are published at
   `/atlas/decisions/` (also `index.md` and `/atlas/decisions.json`).
