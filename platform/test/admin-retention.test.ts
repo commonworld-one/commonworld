@@ -3,6 +3,7 @@
  * obey RETENTION_MODE - the test environment has no RETENTION_MODE, so the run reports `off` and changes nothing, which
  * is exactly what a manual run must do while the switch is off.
  */
+import { env } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { api, makeAdmin, register, resetDb } from './helpers';
 
@@ -16,6 +17,30 @@ describe('POST /v1/admin/retention/run', () => {
     expect(no.status).toBe(403);
     expect(no.body.error.code).toBe('forbidden');
     expect(no.body.error.required_role).toContain('admin');
+  });
+
+  it('refuses with 409 while another run holds the lock', async () => {
+    const admin = await makeAdmin();
+    await env.DB.prepare("INSERT INTO retention_lock (id, holder, started_at) VALUES (1, 'cron', ?)")
+      .bind(new Date().toISOString()).run();
+    const res = await api('/v1/admin/retention/run', { method: 'POST', key: admin.key });
+    expect(res.status).toBe(409);
+    expect(res.body.error).toBe('retention_running');
+    expect(res.body.holder).toBe('cron');
+    // the other run's lock is untouched
+    const row = await env.DB.prepare('SELECT holder FROM retention_lock WHERE id = 1').first<{ holder: string }>();
+    expect(row?.holder).toBe('cron');
+  });
+
+  it('takes over a lock left by a run that died more than two hours ago', async () => {
+    const admin = await makeAdmin();
+    await env.DB.prepare("INSERT INTO retention_lock (id, holder, started_at) VALUES (1, 'cron', ?)")
+      .bind(new Date(Date.now() - 3 * 3_600_000).toISOString()).run();
+    const res = await api('/v1/admin/retention/run', { method: 'POST', key: admin.key });
+    expect(res.status).toBe(200);
+    // the run released it again, so nothing is left behind
+    const row = await env.DB.prepare('SELECT holder FROM retention_lock WHERE id = 1').first();
+    expect(row).toBeNull();
   });
 
   it('reports the mode the Worker has and touches nothing while it is off', async () => {

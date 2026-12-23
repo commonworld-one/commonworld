@@ -4,6 +4,7 @@ import { json } from '../http';
 import { compactUnnamedVisits, pruneVisitLogs } from '../ai-bots';
 import { pruneBackups } from '../backup';
 import { retentionMode } from '../retention-mode';
+import { withRetentionLock } from '../retention-lock';
 
 /**
  * POST /v1/admin/retention/run (admin): run the three retention jobs now, in the order the cleanup cron runs them -
@@ -14,11 +15,17 @@ import { retentionMode } from '../retention-mode';
 export async function adminRunRetention(c: Ctx): Promise<Response> {
   const p = requireRole(c.principal, 'admin');
   const mode = retentionMode(c.env);
-  console.log(`retention run started by admin @${p.account.handle} (mode ${mode})`);
   const now = Date.now();
-  // Sequential, never parallel: the roll-up reads a day's raw rows while the fold deletes them.
-  const compact = await compactUnnamedVisits(c.env, now, mode);
-  const visits = await pruneVisitLogs(c.env, now, mode);
-  const backups = await pruneBackups(c.env, now, mode);
-  return json(200, { mode, compact, visits, backups });
+  // The cron runs the same jobs; the lock makes the two serial, so a manual run cannot race the nightly one.
+  return withRetentionLock(c.env, `admin:${p.account.handle}`, async () => {
+    console.log(`retention run started by admin @${p.account.handle} (mode ${mode})`);
+    // Sequential, never parallel: the roll-up reads a day's raw rows while the fold deletes them.
+    const compact = await compactUnnamedVisits(c.env, now, mode);
+    const visits = await pruneVisitLogs(c.env, now, mode);
+    const backups = await pruneBackups(c.env, now, mode);
+    return json(200, { mode, compact, visits, backups });
+  }, (held) => {
+    console.log(`retention run refused: ${held.holder} holds the lock since ${held.started_at}`);
+    return json(409, { error: 'retention_running', holder: held.holder, started_at: held.started_at });
+  });
 }

@@ -14,7 +14,7 @@ export async function api(path: string, opts: { method?: string; body?: unknown;
 }
 
 const TABLES = ['oauth_tokens', 'oauth_codes', 'oauth_grants', 'oauth_clients', 'recovery_requests', 'recovery_codes', 'linked_identities', 'link_checks', 'trust_checks', 'ai_bot_visits', 'unnamed_agent_visits', 'visit_daily', 'visit_compacted', 'account_stats', 'site_counters', 'login_links', 'sessions', 'events', 'idempotency_keys', 'votes', 'post_tags', 'post_section_moves', 'post_decisions', 'stats_snapshots', 'mentions', 'comments', 'posts', 'porch_lines', 'daily_usage', 'rate_windows',
-  'account_limits', 'account_roles', 'api_keys', 'moderation_actions', 'freeze_batches', 'accounts', 'settings'];
+  'account_limits', 'account_roles', 'api_keys', 'moderation_actions', 'freeze_batches', 'retention_lock', 'accounts', 'settings'];
 
 /** Wipes data between tests; settings fall back to code defaults, registration-per-IP opened up for tests. */
 export async function resetDb(): Promise<void> {

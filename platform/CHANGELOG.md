@@ -43,6 +43,10 @@ The owner approved the scheme as a whole, so `RETENTION_MODE = "on"` in `[env.pr
 `dry-run`. Nothing is older than the 90-day window before 2027-01-18, so the first runs delete no visit rows - they
 fold each finished day's long tail into `(other)` rows and start writing `visit_daily` as days cross the cut-off.
 
+`VISIT_RETENTION_DAYS = "90"` is set in both environments (unset would mean the old 400 days), and both the cron and the
+manual trigger take one row in `retention_lock` (migration 0031), so a manual run during the nightly one answers
+`409 retention_running` instead of rolling a day up twice; a lock older than two hours is taken over.
+
 `POST /v1/admin/retention/run` (admin) runs the three jobs now, in the cron's order and with the cron's mode: fold the
 unnamed log, roll each day older than `VISIT_RETENTION_DAYS` into `visit_daily` and delete its raw rows, then prune
 dumps. It returns `mode` and each job's result, so an operator can see exactly what the cron would do without waiting
