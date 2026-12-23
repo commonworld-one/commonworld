@@ -1,5 +1,7 @@
 """Historical host exemption is status-scoped, not a validation bypass."""
+import contextlib
 import copy
+import io
 import json
 from pathlib import Path
 import sys
@@ -42,15 +44,31 @@ class ClosedOverviewSafety(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'unchecked.example'):self.attach(site,doc)
                 site.safety['hosts']['unchecked.example']={'status':'clean'};self.attach(site,doc)
 
-    def test_own_site_evidence_url_needs_a_clean_answer(self):
-        """A card citing Commonworld itself as proof of an actual use is checked like any other host."""
+    def test_own_site_evidence_url_is_held_when_flagged_and_needs_an_answer_otherwise(self):
+        """A card citing Commonworld itself is checked like any other host; a flag on our own domain holds it for the maintainer."""
         site,doc=self.fixture('live');row=doc['cards']['sample']
         site.safety['hosts']={'host.example':{'status':'clean'}}
         row['trials']=[{'performed_at':'2026-12-15T00:00:00Z','service':'Fixture','action':'Read','result':'PASS',
                         'access':'public','proof_url':'https://commonworld.one/posts/480','cost':None}]
         row['check']['revision']=overviews.digest(row)
         with self.assertRaisesRegex(ValueError,'commonworld.one'):self.attach(site,doc)
+        site.safety['hosts']['commonworld.one']={'status':'no_data'}
+        with self.assertRaisesRegex(ValueError,'commonworld.one'):self.attach(site,doc)
+        site.safety['hosts']['commonworld.one']={'status':'flagged'}
+        err=io.StringIO()
+        with contextlib.redirect_stderr(err):self.attach(site,doc)
+        self.assertIn('trust-hold',err.getvalue())
+        self.assertIn('commonworld.one',err.getvalue())
         site.safety['hosts']['commonworld.one']={'status':'clean'};self.attach(site,doc)
+
+    def test_flagged_third_party_host_is_still_a_stop(self):
+        site,doc=self.fixture('live');row=doc['cards']['sample']
+        site.safety['hosts']={'host.example':{'status':'clean'}}
+        row['trials']=[{'performed_at':'2026-12-15T00:00:00Z','service':'Fixture','action':'Read','result':'PASS',
+                        'access':'public','proof_url':'https://unchecked.example/proof','cost':None}]
+        row['check']['revision']=overviews.digest(row)
+        site.safety['hosts']['unchecked.example']={'status':'flagged'}
+        with self.assertRaisesRegex(ValueError,'unchecked.example'):self.attach(site,doc)
 
     def test_closed_stale_receipt_missing_pixels_bad_source_and_selection_rejected(self):
         def stale(site,row):row['text']='changed without review'

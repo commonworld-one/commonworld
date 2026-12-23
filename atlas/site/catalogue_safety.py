@@ -1,6 +1,19 @@
 """Catalogue safety projections. Source records and review bindings stay immutable."""
 from urllib.parse import urlsplit
 
+# Our own domain. A flag on it never removes an entry and never stops a build: the daily
+# check holds the linked entries and puts the decision to the maintainer, while a flag on
+# any other domain keeps the automatic rule. Both sides read this one definition, the same
+# way they read required_hosts (atlas/CURATION.md#link-safety).
+OWN_DOMAIN = 'commonworld.one'
+OWN_HOSTS = frozenset({OWN_DOMAIN, 'www.' + OWN_DOMAIN})
+
+
+def is_own_host(h):
+    """True for our own domain and every host under it (www., staging., ...)."""
+    h = (h or '').strip().lower().removeprefix('www.').rstrip('.')
+    return h == OWN_DOMAIN or h.endswith('.' + OWN_DOMAIN)
+
 
 def host(url):
     """The key a safety answer is stored under: lower case, no leading www., no trailing dot."""

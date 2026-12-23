@@ -26,9 +26,14 @@
    keys-and-books.json, evidence-levels.json, and replications.json, in the snapshot's directory; the old records stay in git history for a
    restore), so the rebuild check does not fail on curation of a card that is no longer published. The slug keeps a noindex stub page (build.py). Hosts listed in
    atlas/data/trust-hold.json `hold` are reported but not removed (a curator is looking at them).
+   Our own domain (catalogue_safety.OWN_DOMAIN and every host under it) is never removed: a flag on it holds the
+   entries, marks them in the report (`trust_hold`) and in --actions-out (`own_hold`), and the decision goes to the
+   maintainer. Any other domain keeps the automatic rule unchanged.
    --actions-out writes what was removed (for the issue text).
 
-Exit code 1 when a published host is flagged (removed or held), 0 otherwise, 2 when the engine could not run.
+Exit code 1 when a published host is flagged, 0 otherwise, 2 when the engine could not run. A flag on our own domain is a
+hold, not a failure: it keeps the run green so a release is not blocked, and the decision is carried by the report and the
+issue instead (atlas/CURATION.md#link-safety).
 """
 import argparse, json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -36,7 +41,11 @@ from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+SITE = os.path.normpath(os.path.join(HERE, '..', 'site'))
+if SITE not in sys.path:
+    sys.path.append(SITE)
 import safebrowsing_check as sb  # noqa: E402  (host extraction is shared with the older single-source check)
+import catalogue_safety  # noqa: E402  (our own domain: one definition, shared with the publication gate)
 
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 DATA = os.path.join(ROOT, 'atlas', 'data')
@@ -107,9 +116,8 @@ def catalogue_hosts(catalogue, snap, files):
     Everything older (compat-export claims/qa/notes/..., curation files, reachability reads) stays as history and never
     decides an exclusion here. `files` is kept for the call signature of the legacy path."""
     directory = Path(catalogue)
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'site'))
-    from catalogue_safety import current_links, required_hosts
     from current_catalogue import project_snapshot, new_overviews
+    current_links, required_hosts = catalogue_safety.current_links, catalogue_safety.required_hosts
     snap = project_snapshot(snap, directory)
     out = {}
     official = {c['slug']: c.get('canonical_url') for c in snap['platforms']}
@@ -235,8 +243,13 @@ def build_report(linked, removed_hosts, eng, prev_doc):
     }
 
 
+def own_hold(report):
+    """Flagged hosts of our own domain: never removed automatically, always a decision for the maintainer."""
+    return [h for h in report['flagged'] if catalogue_safety.is_own_host(h)]
+
+
 def apply_removals(report, snap_path, removed_path, tags_path, hold, today, curation=(), preserve_inputs=False):
-    """Remove every entry linking to a flagged, not-held host. Returns the list of actions."""
+    """Remove every entry linking to a flagged, not-held host. Our own domain is never removed. Returns the actions."""
     snap = json.load(open(snap_path, encoding='utf-8'))
     removed_doc = json.load(open(removed_path, encoding='utf-8'))
     tags = json.load(open(tags_path, encoding='utf-8')) if tags_path and os.path.exists(tags_path) else None
@@ -249,7 +262,7 @@ def apply_removals(report, snap_path, removed_path, tags_path, hold, today, cura
     closed = {c['slug'] for c in projected.get('platforms', []) if c.get('status') == 'closed'}
     actions = []
     for h in report['flagged']:
-        if h in hold:
+        if h in hold or catalogue_safety.is_own_host(h):
             continue
         r = report['hosts'][h]
         ev = next((s['evidence_url'] for s in r['sources'] if s['verdict'] == 'flagged'), None) or report['standard']
@@ -322,13 +335,25 @@ def main(argv=None):
     report = build_report(linked, removed_hosts, eng, prev_doc)
     hold = set((json.load(open(a.hold)).get('hold') or []) if os.path.exists(a.hold) else [])
     flagged_before = list(report['flagged'])
+    own_flagged = own_hold(report)
     actions = apply_removals(report, snap_path, a.removed, a.tags, hold, report['run_at'][:10], curation, preserve_inputs=bool(a.catalogue_dir)) if a.apply else []
+    # A flag on our own domain is not a removal and not a failed run: it is held, marked in the report and
+    # carried to the maintainer with the host, the entries and the source that flagged it (CURATION.md#link-safety).
+    report['trust_hold'] = [{'host': h, 'entries': report['hosts'][h].get('entries') or [],
+                             'flagged_by': report['hosts'][h].get('flagged_by') or [],
+                             'reason': flag_reason(report['hosts'][h], report['sources']),
+                             'evidence': [s['evidence_url'] for s in report['hosts'][h].get('sources') or [] if s.get('verdict') == 'flagged'],
+                             'action': 'held: our own domain, entries kept, decision needed'}
+                            for h in own_flagged if h in report['hosts']]
+    for h in own_flagged:
+        if h in report['hosts']:
+            report['hosts'][h]['trust_hold'] = 'our own domain: kept in the catalogue until the maintainer decides'
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, 'w', encoding='utf-8') as f:
         f.write(json.dumps(report, ensure_ascii=False, indent=1) + '\n')
     if a.actions_out:
         held = [h for h in flagged_before if h in hold]
-        json.dump({'run_at': report['run_at'], 'removed': actions, 'held': held,
+        json.dump({'run_at': report['run_at'], 'removed': actions, 'held': held, 'own_hold': report['trust_hold'],
                    'flagged': {h: {'reason': flag_reason(r, report['sources']), 'entries': r.get('entries', []),
                                    'evidence': [s['evidence_url'] for s in r['sources'] if s['verdict'] == 'flagged']}
                                for h, r in ((h, (report['hosts'].get(h) or report['removed_hosts'].get(h))) for h in flagged_before)}},
@@ -343,8 +368,14 @@ def main(argv=None):
     if flagged_before:
         for h in flagged_before:
             r = report['hosts'].get(h) or report['removed_hosts'].get(h)
-            print(f"FLAGGED {h}: {flag_reason(r, report['sources'])}" + (' [held for curator review]' if h in hold else ''))
-        return 1
+            tag = (' [trust-hold: our own domain, entries kept, decision needed]' if h in own_flagged
+                   else ' [held for curator review]' if h in hold else '')
+            print(f"FLAGGED {h}: {flag_reason(r, report['sources'])}" + tag)
+        for x in report['trust_hold']:
+            print(f"TRUST-HOLD {x['host']}: entries {', '.join(x['entries']) or '-'}; {x['reason']}; decision needed, nothing removed")
+        # Our own domain never fails the run: the hold is the stop, and the report and the issue carry it.
+        if any(h not in own_flagged for h in flagged_before):
+            return 1
     return 0
 
 

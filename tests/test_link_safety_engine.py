@@ -107,6 +107,80 @@ class Apply(unittest.TestCase):
         self.assertEqual(len(json.loads(self.snap.read_text())['platforms']), 3)
 
 
+class OwnDomainTrustHold(unittest.TestCase):
+    """A flag on our own domain is a hold, not a removal and not a failed run; any other domain keeps the rule."""
+    def setUp(self):
+        self.td = tempfile.TemporaryDirectory()
+        d = self.d = Path(self.td.name)
+        (d / 'cat').mkdir()
+        (d / 'cat' / 'snapshot.json').write_text(json.dumps({'count': 2, 'platforms': [
+            {'slug': 'ours', 'canonical_url': 'https://ours.example/'},
+            {'slug': 'other', 'canonical_url': 'https://other.example/'}]}))
+        (d / 'cat' / 'overviews.json').write_text(json.dumps({'cards': {'ours': {
+            'sources': ['https://docs.example/'],
+            'trials': [{'performed_at': '2026-12-15T00:00:00Z', 'service': 'Fixture', 'action': 'Read', 'result': 'PASS',
+                        'access': 'public', 'proof_url': 'https://commonworld.one/posts/480', 'cost': None}]}}}))
+        (d / 'cat' / 'limitations.json').write_text(json.dumps({'cards': {'other': {'sources': ['https://other.example/']}}}))
+        (d / 'removed.json').write_text(json.dumps({'removed': [], 'decisions': []}))
+        (d / 'hold.json').write_text(json.dumps({'hold': []}))
+
+    def tearDown(self):
+        self.td.cleanup()
+
+    def run_tool(self, flagged):
+        hosts = ('ours.example', 'other.example', 'docs.example', 'commonworld.one')
+        (self.d / 'eng.json').write_text(json.dumps(engine(
+            {h: [src('google_safe_browsing', 'flagged' if h in flagged else 'clean'), src('scamsniffer', 'clean')] for h in hosts})))
+        return ls.main(['--catalogue-dir', str(self.d / 'cat'), '--curation-dir', str(self.d),
+                        '--removed', str(self.d / 'removed.json'), '--hold', str(self.d / 'hold.json'),
+                        '--tags', str(self.d / 'absent.json'), '--out', str(self.d / 'ls.json'),
+                        '--report-in', str(self.d / 'eng.json'), '--actions-out', str(self.d / 'act.json'), '--apply'])
+
+    def test_own_domain_flag_keeps_the_entries_and_does_not_fail_the_run(self):
+        self.assertEqual(self.run_tool({'commonworld.one'}), 0, 'a flag on our own domain must not turn the run red')
+        self.assertEqual(json.loads((self.d / 'removed.json').read_text())['removed'], [], 'nothing is removed')
+        self.assertEqual(json.loads((self.d / 'cat' / 'snapshot.json').read_text())['count'], 2)
+        rep = json.loads((self.d / 'ls.json').read_text())
+        self.assertEqual([x['host'] for x in rep['trust_hold']], ['commonworld.one'])
+        hold = rep['trust_hold'][0]
+        self.assertEqual(hold['entries'], ['ours'])
+        self.assertEqual(hold['flagged_by'], ['google_safe_browsing'])
+        self.assertEqual(hold['evidence'], ['https://evidence.example/google_safe_browsing'])
+        self.assertIn('Google Safe Browsing flagged the domain', hold['reason'])
+        self.assertEqual(rep['hosts']['commonworld.one']['status'], 'flagged')
+        self.assertIn('our own domain', rep['hosts']['commonworld.one']['trust_hold'])
+        self.assertIn('commonworld.one', rep['flagged'], 'the flag stays visible in the report')
+        act = json.loads((self.d / 'act.json').read_text())
+        self.assertEqual(act['removed'], [])
+        self.assertEqual([x['host'] for x in act['own_hold']], ['commonworld.one'])
+
+    def test_third_party_flag_still_removes_and_our_own_flag_only_holds(self):
+        self.assertEqual(self.run_tool({'commonworld.one', 'other.example'}), 1, 'a third-party flag still fails the run')
+        self.assertEqual([r['slug'] for r in json.loads((self.d / 'removed.json').read_text())['removed']], ['other'])
+        rep = json.loads((self.d / 'ls.json').read_text())
+        self.assertEqual([x['host'] for x in rep['trust_hold']], ['commonworld.one'])
+        self.assertEqual(rep['hosts']['commonworld.one']['entries'], ['ours'])
+        act = json.loads((self.d / 'act.json').read_text())
+        self.assertEqual([a['slug'] for a in act['removed']], ['other'])
+        self.assertEqual([x['host'] for x in act['own_hold']], ['commonworld.one'])
+
+    def test_a_host_under_our_domain_is_held_too(self):
+        (self.d / 'cat' / 'overviews.json').write_text(json.dumps({'cards': {'ours': {
+            'sources': ['https://docs.example/'],
+            'trials': [{'performed_at': '2026-12-15T00:00:00Z', 'service': 'Fixture', 'action': 'Read', 'result': 'PASS',
+                        'access': 'public', 'proof_url': 'https://staging.commonworld.one/posts/480', 'cost': None}]}}}))
+        (self.d / 'eng.json').write_text(json.dumps(engine({
+            'ours.example': [src('google_safe_browsing', 'clean')], 'other.example': [src('google_safe_browsing', 'clean')],
+            'docs.example': [src('google_safe_browsing', 'clean')], 'staging.commonworld.one': [src('google_safe_browsing', 'flagged')]})))
+        code = ls.main(['--catalogue-dir', str(self.d / 'cat'), '--curation-dir', str(self.d),
+                        '--removed', str(self.d / 'removed.json'), '--hold', str(self.d / 'hold.json'),
+                        '--tags', str(self.d / 'absent.json'), '--out', str(self.d / 'ls.json'),
+                        '--report-in', str(self.d / 'eng.json'), '--actions-out', str(self.d / 'act.json'), '--apply'])
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads((self.d / 'removed.json').read_text())['removed'], [])
+        self.assertEqual([x['host'] for x in json.loads((self.d / 'ls.json').read_text())['trust_hold']], ['staging.commonworld.one'])
+
+
 class CardsV2Curation(unittest.TestCase):
     """Cards v2 curation records (first task, keys and books, evidence levels) are slug-keyed and live next to the snapshot."""
     def setUp(self):

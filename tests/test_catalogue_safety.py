@@ -170,6 +170,12 @@ class CatalogueSafety(unittest.TestCase):
             self.assertEqual(prev['status'],'flagged')
             self.assertTrue(prev['sources'][0]['stale'])
 
+    def test_own_domain_covers_our_hosts_and_nothing_else(self):
+        for h in ('commonworld.one','www.commonworld.one','staging.commonworld.one','raise.commonworld.one'):
+            self.assertTrue(cs.is_own_host(h),h)
+        for h in ('commonworld.one.example','notcommonworld.one','example.com','',None):
+            self.assertFalse(cs.is_own_host(h),h)
+
     def test_workflow_keeps_security_and_uses_catalogue_without_preflight_stop(self):
         text=(ROOT/'.github/workflows/link-safety.yml').read_text()
         self.assertIn('schedule:',text);self.assertIn("cron: '17 4 * * *'",text)
@@ -177,6 +183,9 @@ class CatalogueSafety(unittest.TestCase):
         self.assertIn('catalogue_build.py --mode accepted',text)
         self.assertNotIn('legacy-guard',text)
         self.assertIn('atlas/data/removed.json atlas/data/link-safety.json atlas/public',text)
+        # a flag on our own domain is a hold: the run reports it and stays green
+        self.assertIn('own_hold',text)
+        self.assertIn("steps.check.outputs.own_hold",text)
 
 
 if __name__=='__main__':unittest.main()

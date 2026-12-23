@@ -12,6 +12,7 @@ import ipaddress
 import math
 import json
 import re
+import sys
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
 
@@ -170,6 +171,7 @@ def attach(site, doc, allow_drafts=False, expected=None):
         if expected is None or set(expected) != set(doc['cards']):
             raise ValueError('accepted build requires an explicit batch selection matching the overview IDs exactly')
         hosts = (site.safety or {}).get('hosts', {})
+        held = []
         for slug, r in doc['cards'].items():
             c = next(c for c in site.cards if c['slug'] == slug)
             # Closed records retain validated history, never a current outbound
@@ -182,8 +184,20 @@ def attach(site, doc, allow_drafts=False, expected=None):
             # (atlas/tools/link_safety.py), so a host this gate requires is always a
             # host the report has asked the trust engine about.
             for host in catalogue_safety.required_hosts(r, c.get('canonical_url')):
-                if (hosts.get(host) or {}).get('status') != 'clean':
-                    raise ValueError(slug + ': source domain lacks a clean safety result: ' + host)
+                status = (hosts.get(host) or {}).get('status')
+                if status == 'clean':
+                    continue
+                # A flag on our own domain is a decision for the maintainer, not a
+                # removal and not a stopped build: the daily check holds the entries
+                # (atlas/tools/link_safety.py) and publishes the flag in the report.
+                # Every other host keeps the hard gate.
+                if status == 'flagged' and catalogue_safety.is_own_host(host):
+                    held.append(slug + ': ' + host)
+                    continue
+                raise ValueError(slug + ': source domain lacks a clean safety result: ' + host)
+        if held:
+            print('link safety trust-hold: our own domain is flagged, the entries stay published until the maintainer decides: '
+                  + ', '.join(sorted(held)), file=sys.stderr)
     site.catalogue_mode = True
     site.overviews = doc['cards']
     site.overview_preview = allow_drafts

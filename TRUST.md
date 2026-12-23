@@ -65,6 +65,12 @@ When any one source flags a domain:
 5. **Removed domains are re-checked every day.** When a flag clears and a fresh check comes back clean, the entry can
    return through a restore decision. A return is never automatic.
 
+**Our own domain is held, not hidden.** A flag on `commonworld.one` or any host under it removes nothing and stops no
+build: the Atlas entries that link to it stay published, the host is marked `trust_hold` in
+[`/atlas/safety.json`](https://commonworld.one/atlas/safety.json) with the entries and the source that flagged it, the
+issue carries the same three facts, and the decision is the maintainer's. The rule above applies unchanged to every
+other domain.
+
 We would rather hide a safe link for a day than send someone to an unsafe one.
 
 ## Who can act

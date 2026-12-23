@@ -25,10 +25,13 @@ from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.normpath(os.path.join(HERE, '..', 'data'))
+SITE = os.path.normpath(os.path.join(HERE, '..', 'site'))
+if SITE not in sys.path:
+    sys.path.append(SITE)
+from catalogue_safety import OWN_HOSTS  # noqa: E402  (our own hosts: one definition, shared with the publication gate)
 ENDPOINT = 'https://transparencyreport.google.com/transparencyreport/api/v3/safebrowsing/status?site='
 SOURCE = 'Google Safe Browsing'
 SOURCE_URL = 'https://transparencyreport.google.com/safe-browsing/search'
-OWN_HOSTS = {'commonworld.one', 'www.commonworld.one'}
 UA = 'CommonworldAtlas-LinkSafety/1.0 (+https://github.com/commonworld-one/commonworld)'
 FLAG_NAMES = {2: 'malware', 3: 'unwanted_software', 4: 'social_engineering', 5: 'flag_5', 6: 'flag_6'}  # positions in the sb.ssr row
 

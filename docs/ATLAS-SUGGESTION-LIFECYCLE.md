@@ -200,8 +200,9 @@ Action, on branch atlas-<slug>:
    removes every entry linking any flagged domain, including unrelated cards,
    and is reserved to the daily workflow with its own rebuild, check, commit and
    issue handling [RULE: link_safety.py docstring; link-safety.yml].
-   Exit codes: 0 = no published host flagged; 1 = a host flagged (STOP, see
-   below); 2 = the engine could not run.
+   Exit codes: 0 = no published host flagged, or the only flag is on our own domain
+   (that is a hold, not a failure: the entries stay and the maintainer decides);
+   1 = a third-party host flagged (STOP, see below); 2 = the engine could not run.
 4. Build: `python atlas/site/build.py` (regenerates atlas/site/dist/ AND the
    committed mirror atlas/public/). Commit the regenerated mirror in the same
    PR: AGENTS.md hard rule 3 ("atlas/public/ is generated... rebuild, commit the
@@ -549,7 +550,8 @@ Rollback and failure reference (consult from any step; not a step after the repl
   [RULE: docs/DEPLOY.md, "Rollback"].
 - Flagged link found at any time: report it. Removal is the daily link-safety
   workflow's job: any single source flag removes every entry linking that domain,
-  with a public decision in atlas/data/removed.json
+  with a public decision in atlas/data/removed.json, except a flag on our own
+  domain, which removes nothing and goes to the maintainer as a decision
   [RULE: https://github.com/commonworld-one/commonworld/blob/main/atlas/CURATION.md,
    "Link safety"].
 
