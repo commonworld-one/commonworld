@@ -322,6 +322,11 @@ jobs:
           node-version: '22'
           package-manager-cache: false
       - name: Smoke test (staging)
+        # Cloudflare Access guards staging (docs/DEPLOY.md, "Cloudflare Access on staging"): the checks reach it with the
+        # Zero Trust service token. These two secrets are the only ones these jobs may read (tests/test_deploy_tools.py).
+        env:
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
         run: |
           set -u
           host=https://staging.commonworld.one
@@ -349,6 +354,9 @@ jobs:
         # platform/smoke/routes.json of the deployed commit, read-only GETs (docs/DEPLOY.md, "Route smoke list after
         # every deploy"). Runs before the deployed sha is recorded: a failing entry leaves no staging-deployed-<sha>
         # artifact, so production refuses this commit until the route is fixed (or the entry, if the entry is wrong).
+        env:
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
         run: |
           set -euo pipefail
           if [ ! -f platform/smoke/routes.json ]; then
@@ -386,6 +394,10 @@ jobs:
       CW_E2E_EXPECT_NOINDEX: '1'
       CW_E2E_ALLOW_REGISTER: '0'
       SHA: ${{ needs.verify.outputs.sha }}
+      # Cloudflare Access on staging: the service token headers go on every request and page load. The only secrets these
+      # jobs may read (tests/test_deploy_tools.py).
+      CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+      CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
     defaults:
       run:
         working-directory: platform

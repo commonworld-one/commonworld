@@ -228,13 +228,37 @@ class StagingWorkflow(unittest.TestCase):
             self.assertIn('--ignore-scripts', b, n)
             self.assertIn('ref: ${{ github.sha }}', b, n)
 
-    def test_ref_code_jobs_have_no_secrets_or_environment(self):
-        jobs = self.jobs()
+    # The only secrets the jobs that run the deployed commit's code may read: the Cloudflare Access service token, which
+    # opens staging and nothing else (docs/DEPLOY.md, "Cloudflare Access on staging"). Anything else is a violation.
+    REF_CODE_ALLOWED_SECRETS = ('${{ secrets.CF_ACCESS_CLIENT_ID }}', '${{ secrets.CF_ACCESS_CLIENT_SECRET }}')
+
+    def secret_violations(self, jobs):
+        found = []
         for n in ('resolve', 'build', 'verify', 'e2e'):
-            self.assertNotIn('${{ secrets.', jobs[n], n)
+            body = jobs[n]
+            for allowed in self.REF_CODE_ALLOWED_SECRETS:
+                body = body.replace(allowed, '')
+            for line in body.split('\n'):
+                if '${{ secrets.' in line:
+                    found.append((n, line.strip()))
+        return found
+
+    def test_ref_code_jobs_get_only_the_access_secrets(self):
+        jobs = self.jobs()
+        self.assertEqual(self.secret_violations(jobs), [])
+        for n in ('resolve', 'build', 'verify', 'e2e'):
             self.assertNotIn('\n    environment:', jobs[n], n)
         self.assertIn('${{ secrets.CW_PRIVATE_TERMS }}', jobs['private-scan'])
         self.assertNotIn('inputs.ref', jobs['private-scan'].replace('ref: ${{ github.sha }}', ''))
+
+    def test_any_other_secret_in_a_ref_code_job_is_a_violation(self):
+        # the guard still bites: one extra secret in a job that runs ref code fails it, and the Access pair alone does not
+        jobs = dict(self.jobs())
+        jobs['verify'] = jobs['verify'] + '\n        env:\n          LEAK: ${{ secrets.SOMETHING_ELSE }}\n'
+        self.assertEqual([v[0] for v in self.secret_violations(jobs)], ['verify'])
+        jobs = dict(self.jobs())
+        jobs['e2e'] = jobs['e2e'] + '\n      CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}\n'
+        self.assertEqual(self.secret_violations(jobs), [])
 
     def test_gate_job_names_and_artifact_are_kept(self):
         self.assertEqual(self.text.count('name: Deploy to staging\n'), 1)

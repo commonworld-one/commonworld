@@ -102,17 +102,15 @@ scripts support them already:
 - the *Smoke test (staging)*, *Route smoke list (staging)* and *Read the status* steps send them when the environment
   provides them.
 
-**Not wired to GitHub secrets yet, and deliberately so.** `tests/test_deploy_tools.py` requires the `resolve`, `build`,
-`verify` and `e2e` jobs of `deploy-staging.yml` to contain no `secrets.` and no `environment:`: they run code from the
-commit being deployed, so a secret there could be read by any pull request. With Access on staging, that policy and the
-deploy checks conflict - the checks cannot pass without a credential. Two ways out, both a decision for the owner:
+The deploy checks read the two repository secrets `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` (*Smoke test
+(staging)*, *Route smoke list (staging)* and the e2e job of `deploy-staging.yml`; the *Read the status* step of
+`trust-own-domains.yml`). Those jobs run code from the commit being deployed, so the repository keeps a guard on them:
+`tests/test_deploy_tools.py` allows exactly these two secrets there and fails on any other `secrets.` expression or an
+`environment:` block. The token opens staging and nothing else; if it is ever rotated, replace the two secrets and the
+next deploy picks them up.
 
-1. a second, unlisted hostname for the same Worker (`staging-<something>.commonworld.one`) that is not behind Access and
-   is used only by the deploy checks, with the public staging host closed; or
-2. put the token into those jobs and relax the guard, accepting that a pull request can read a credential that only
-   opens staging.
-
-Until one is chosen, staging stays without Access.
+`/health` has its own Access application with a **Bypass** policy, so the uptime monitors check staging without a
+credential. Nothing else is bypassed.
 
 A missing or expired token shows up as a failed smoke/e2e/heartbeat run, not as a broken site: Access answers the
 request itself before the Worker sees it.
