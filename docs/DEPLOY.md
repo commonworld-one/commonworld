@@ -89,7 +89,7 @@ section describes the state the repository expects. Two policies on the applicat
 
 | Policy | Action | Who |
 |---|---|---|
-| Owners | Allow | `riga.balticzone@gmail.com`, `nerd27dk@commonworld.one` (one-time PIN by email) |
+| Owners | Allow | the owner's two personal addresses, kept in the Cloudflare dashboard and deliberately not in this repository (one-time PIN by email) |
 | Automation | Service Auth | the Access service token `staging-automation` |
 
 Everything that talks to staging from a machine sends the service token as two headers: `CF-Access-Client-Id` and

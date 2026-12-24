@@ -11,6 +11,7 @@
  * CW_E2E_ALLOW_REGISTER    "1" = specs may register throwaway citizens (handles start with "e2e-"). Default: on for
  *                          local targets only.
  */
+import { accessHeaders } from './access-headers';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -42,11 +43,7 @@ export function writeState(s: State): void {
  * `extraHTTPHeaders` from the config does not reach this fetch; without them /health answers with the Access login page
  * and setup throws before any spec runs. Empty when the variables are unset (production, local).
  */
-const accessId = (process.env.CF_ACCESS_CLIENT_ID ?? '').trim();
-const accessSecret = (process.env.CF_ACCESS_CLIENT_SECRET ?? '').trim();
-export const ACCESS_HEADERS: Record<string, string> = accessId && accessSecret
-  ? { 'CF-Access-Client-Id': accessId, 'CF-Access-Client-Secret': accessSecret }
-  : {};
+export const ACCESS_HEADERS: Record<string, string> = accessHeaders(process.env);
 
 /** Minimal fetch wrapper used by global setup (outside Playwright's request fixture). */
 export async function call(method: string, p: string, opts: { key?: string; body?: unknown; headers?: Record<string, string> } = {}) {
