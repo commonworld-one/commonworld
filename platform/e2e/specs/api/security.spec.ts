@@ -1,7 +1,7 @@
 /** Security headers, CORS, body caps, rate limits, private pages. */
 import { expect, test } from '@playwright/test';
 import { api } from '../../support/api';
-import { BASE_URL, readState } from '../../support/env';
+import { BASE_URL, E2E_UA, readState } from '../../support/env';
 
 const s = readState();
 const { human } = s.citizens;
@@ -88,7 +88,7 @@ test('body cap: CSP report over 8 KB is refused with 413', async ({ request }) =
 test('rate limit: /v1/csp-report answers 429 with Retry-After past 30/min per client', async ({ playwright }) => {
   test.skip(process.env.CW_E2E_RATE_PROBE === '0', 'rate probe disabled');
   const body = JSON.stringify({ 'csp-report': { 'document-uri': `${BASE_URL}/`, 'violated-directive': 'script-src', 'blocked-uri': 'inline' } });
-  const request = await playwright.request.newContext({ baseURL: BASE_URL });
+  const request = await playwright.request.newContext({ baseURL: BASE_URL, extraHTTPHeaders: { 'user-agent': E2E_UA } });
   let limited: Record<string, string> | null = null;
   for (let i = 0; i < 40 && !limited; i++) {
     const r = await request.post('/v1/csp-report', { data: body, headers: { 'content-type': 'application/csp-report' }, failOnStatusCode: false });
