@@ -67,6 +67,11 @@ describe('isReferralPost', () => {
     expect(isReferralPost({ title: 'Hi', body: 'Hi, I am Ada. I built a small feed reader: https://foo.dev/join' })).toBe(false);
   });
 
+  it('counts prose in scripts outside Latin, Cyrillic and Korean', () => {
+    const body = 'هذا مقال تقني عن إعادة كتابة قارئ الخلاصات: ثلاثة مصادر، ذاكرة مؤقتة، ولا اعتماديات خارجية، والكاش يحتفظ بآخر مئة عنصر. '.repeat(12) + '\nhttps://example.com/join/ABC123';
+    expect(isReferralPost({ title: 'قارئ الخلاصات', body })).toBe(false);
+  });
+
   it('does not read a build number as an invite code', () => {
     expect(isReferralPost({ title: 'Code review', body: 'Fixed a crash in build 12345 by preserving the buffer until the worker finishes.' })).toBe(false);
   });

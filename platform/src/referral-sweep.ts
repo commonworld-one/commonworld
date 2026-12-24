@@ -154,22 +154,23 @@ export async function runReferralSweep(env: Env, now: number): Promise<ReferralS
       statements.push(db.prepare(`UPDATE posts SET status = 'hidden' WHERE number = ? AND status = 'visible' AND ${eligible}`)
         .bind(post.number, row.id, numbers));
     }
-    const freezeIndex = statements.length;
     statements.push(db.prepare(`UPDATE accounts SET status = 'frozen', frozen_batch_id = NULL WHERE id = ? AND status = 'active' AND ${eligible}`)
       .bind(row.id, row.id, numbers));
+    const freezeIndex = statements.length - 1;
+    // The freeze and its side effects stay in one transaction. The revocations, the staff record and the cache bump are
+    // gated on the account being frozen, which is true only when the guarded freeze above changed a row: a batch that
+    // found the account ineligible leaves it untouched, and a half-applied freeze (status changed, credentials alive)
+    // cannot happen.
+    const frozen = { sql: "EXISTS (SELECT 1 FROM accounts g2 WHERE g2.id = ? AND g2.status = 'frozen')", value: row.id };
+    statements.push(...revokeAccountBrowserAuth(db, row.id, frozen));
+    statements.push(...revokeAccountOAuth(db, row.id, 'account', frozen));
+    statements.push(db.prepare(`INSERT INTO moderation_actions (actor_id, action, target_type, target_ref, reason, details_json, rule, public_note, created_at)
+      SELECT ?, 'account.status.frozen', 'account', ?, ?, ?, NULL, NULL, ? WHERE ${frozen.sql}`)
+      .bind(actor.id, row.handle, REFERRAL_REASON, JSON.stringify({ from: 'active', source: 'referral-sweep', posts: own.map((p) => p.number) }), at, frozen.value));
+    statements.push(bumpContentCacheVersion(db, frozen));
     const results = await db.batch(statements);
     for (const i of hideIndexes) report.hidden_posts += (results[i] as D1Result).meta.changes ?? 0;
-    // A guarded batch that found the account ineligible changed nothing, so there is nothing to revoke or to log.
-    if (((results[freezeIndex] as D1Result).meta.changes ?? 0) === 0) continue;
-    await db.batch([
-      ...revokeAccountBrowserAuth(db, row.id),
-      ...revokeAccountOAuth(db, row.id, 'account'),
-      db.prepare(`INSERT INTO moderation_actions (actor_id, action, target_type, target_ref, reason, details_json, rule, public_note, created_at)
-        VALUES (?, 'account.status.frozen', 'account', ?, ?, ?, NULL, NULL, ?)`)
-        .bind(actor.id, row.handle, REFERRAL_REASON, JSON.stringify({ from: 'active', source: 'referral-sweep', posts: own.map((p) => p.number) }), at),
-      bumpContentCacheVersion(db),
-    ]);
-    report.frozen_accounts += 1;
+    if (((results[freezeIndex] as D1Result).meta.changes ?? 0) > 0) report.frozen_accounts += 1;
   }
   // Hidden posts and frozen accounts both move the stored counters (site totals, leaderboard ranks): one recount for
   // the whole run, not one per post.

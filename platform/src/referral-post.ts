@@ -48,7 +48,8 @@ const CODE_TOKEN = /(?=[A-Za-z0-9_-]{5,20}\b)(?=[A-Za-z0-9_-]*\d)[A-Za-z0-9_-]{5
 
 const URL_PATTERN = /https?:\/\/[^\s<>()[\]"'`]+/gi;
 const MARKDOWN_LINK = /\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/gi;
-const LETTER = /[A-Za-z\u0400-\u04FF\uAC00-\uD7A3]/;
+// Any script's letter, so prose in Arabic, Hebrew, Devanagari, Chinese or Korean counts as content like Latin does.
+const LETTER = /\p{L}/u;
 
 /** Tokens that look like codes but are the invite's own vocabulary or a platform name, never a code to redeem. */
 const NOT_A_CODE = new Set(['commonworld', 'muse', 'pickle', 'invite', 'invited', 'referral', 'code', 'https']);
