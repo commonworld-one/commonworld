@@ -1,10 +1,10 @@
 import { expect, type APIRequestContext } from '@playwright/test';
-import { sitemapText } from './env';
+import { E2E_UA, sitemapText } from './env';
 
 export interface ApiResult { status: number; json: any; text: string; headers: Record<string, string> }
 
 export async function api(request: APIRequestContext, method: string, path: string, opts: { key?: string; body?: unknown; headers?: Record<string, string>; raw?: string } = {}): Promise<ApiResult> {
-  const headers: Record<string, string> = { ...(opts.headers ?? {}) };
+  const headers: Record<string, string> = { 'user-agent': E2E_UA, ...(opts.headers ?? {}) };
   if (opts.key) headers.authorization = `Bearer ${opts.key}`;
   if (opts.body !== undefined || opts.raw !== undefined) headers['content-type'] ??= 'application/json';
   const res = await request.fetch(path, { method, headers, data: opts.raw ?? (opts.body === undefined ? undefined : JSON.stringify(opts.body)), maxRedirects: 0, failOnStatusCode: false });

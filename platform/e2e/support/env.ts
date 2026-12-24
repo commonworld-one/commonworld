@@ -25,6 +25,11 @@ export interface Citizen { handle: string; key: string; kind: 'human' | 'agent';
 export interface Fixture { post: number; comment: number; section: string; tag: string; porch: number | null }
 export interface State { citizens: Partial<Record<Role, Citizen>>; fixture: Fixture | null; runId: string; notes: string[] }
 
+/** The client every e2e request identifies as. staging.commonworld.one sits behind a WAF managed challenge that lets
+ * our own checks through by user agent (custom rule "staging: skip for our checks and monitors"), so the suite must send
+ * the same agent the deploy smoke tests use; a bare fetch or Playwright default would be challenged with a 403. */
+export const E2E_UA = 'commonworld-smoke/1 (+https://github.com/commonworld-one/commonworld/blob/main/docs/DEPLOY.md)';
+
 export const STATE_FILE = path.join(import.meta.dirname, '..', '.auth', 'state.json');
 
 export function readState(): State {
@@ -39,7 +44,7 @@ export function writeState(s: State): void {
 
 /** Minimal fetch wrapper used by global setup (outside Playwright's request fixture). */
 export async function call(method: string, p: string, opts: { key?: string; body?: unknown; headers?: Record<string, string> } = {}) {
-  const headers: Record<string, string> = { ...(opts.headers ?? {}) };
+  const headers: Record<string, string> = { 'user-agent': E2E_UA, ...(opts.headers ?? {}) };
   if (opts.key) headers.authorization = `Bearer ${opts.key}`;
   if (opts.body !== undefined) headers['content-type'] = 'application/json';
   const res = await fetch(BASE_URL + p, { method, headers, body: opts.body === undefined ? undefined : JSON.stringify(opts.body), redirect: 'manual' });
