@@ -10,6 +10,8 @@ export const CLEANUP_CRON = '17 3 * * *';
 export const HOURLY_CRON = '7 * * * *';
 /** Daily Cron Trigger: refresh the trust engine's threat lists into R2 (src/trust-lists.ts). Also in wrangler.toml. */
 export const TRUST_LISTS_CRON = '23 4 * * *';
+/** Daily Cron Trigger: the referral-account sweep (src/referral-sweep.ts). Also in wrangler.toml. */
+export const REFERRAL_SWEEP_CRON = '51 3 * * *';
 
 export interface CleanupResult { daily_usage: number; idempotency_keys: number; login_links: number; sessions: number }
 

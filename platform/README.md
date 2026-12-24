@@ -113,6 +113,14 @@ the top-level trigger when it is deployed). It deletes `daily_usage` rows whose 
 object), and prunes `rate_windows` older than 2 h (hourly/daily buckets only: per-minute limits are on the Rate Limiting binding, `src/ratelimit.ts`). Test locally:
 `npx wrangler dev --test-scheduled` then `curl "localhost:8787/__scheduled?cron=17+3+*+*+*"`.
 
+**Referral-account sweep (daily Cron Trigger)**: every day at **03:51 UTC** (`REFERRAL_SWEEP_CRON`, `src/referral-sweep.ts`)
+the Worker looks for one-shot referral accounts - at least 7 days old, posts but no comment ever, and every post an
+invite link or code (`src/referral-post.ts`) - hides those posts under rule 2 and freezes the account, through the same
+moderation path a moderator uses. Votes are not part of the decision, and an account with one ordinary post or one
+comment is never touched. `REFERRAL_SWEEP_MODE` is `dry-run` in every environment: the runs only log the list until it
+is switched to `on` (`off` stops it); `REFERRAL_SWEEP_ACTOR` names the moderator of record (default `instinct`). One
+run handles at most 25 accounts. Report format, the rule in full and how to undo a run: `docs/ops/REFERRAL-SWEEP.md`.
+
 **D1 backups (Cron Triggers, inside Cloudflare)**: daily **03:00 UTC** the Worker dumps every D1 table (schema + all rows)
 into one gzipped SQL file + manifest in its environment's private R2 bucket (binding `BACKUPS`: production
 `commonworld-backups`, staging `commonworld-backups-staging`, local simulated `commonworld-backups-local`; keys `prod/` /

@@ -45,6 +45,9 @@ run_worker_first = [
 
 [vars]
 ENVIRONMENT = "local"
+# Referral-account sweep (src/referral-sweep.ts): `dry-run` lists the candidates in the log and changes nothing, `on`
+# hides their posts and freezes them, `off` turns the job off. Local and staging stay on the dry run.
+REFERRAL_SWEEP_MODE = "dry-run"
 # name of the bucket bound as BACKUPS below (src/backup.ts BACKUP_TARGETS; must equal r2_buckets bucket_name)
 BACKUPS_BUCKET = "commonworld-backups-local"
 SETTINGS_CACHE_MS = "5000"
@@ -53,9 +56,11 @@ SETTINGS_CACHE_MS = "5000"
 # + full counters reconcile; hourly karma_7d window expiry + stored ranks (src/counters.ts). scheduled() in src/index.ts.
 # Daily 03:00 UTC D1 backup to R2 + weekly Sunday 04:30 UTC restore check (src/backup.ts, docs/ops/BACKUP-RESTORE.md).
 # `30 4 * * 1` fires on Sunday: Cloudflare's cron parser counts the weekday field 1 = Sunday (Quartz-style).
-# Must equal [CLEANUP_CRON, HOURLY_CRON, BACKUP_CRON, RESTORE_CHECK_CRON] (src/retention.ts, src/backup.ts; a test checks).
+# Daily 03:51 UTC referral-account sweep (src/referral-sweep.ts, docs/ops/REFERRAL-SWEEP.md).
+# Must equal [CLEANUP_CRON, HOURLY_CRON, BACKUP_CRON, RESTORE_CHECK_CRON, TRUST_LISTS_CRON, REFERRAL_SWEEP_CRON]
+# (src/retention.ts, src/backup.ts; a test checks).
 [triggers]
-crons = ["17 3 * * *", "7 * * * *", "0 3 * * *", "30 4 * * 1", "23 4 * * *"]
+crons = ["17 3 * * *", "7 * * * *", "0 3 * * *", "30 4 * * 1", "23 4 * * *", "51 3 * * *"]
 
 # CPU cap per invocation (denial-of-wallet guard): `[limits] cpu_ms = 100` in env.staging and env.production. Needs
 # Workers Paid (the account is on Paid since 2026-10-17; on Free a deploy with `[limits]` fails with code 100328).
@@ -116,6 +121,7 @@ BACKUPS_BUCKET = "commonworld-backups-staging"
 # Staging keeps the same scheme but never deletes: a dry run logs what production would remove (docs/ops/RETENTION.md).
 RETENTION_MODE = "dry-run"
 VISIT_RETENTION_DAYS = "90"
+REFERRAL_SWEEP_MODE = "dry-run"
 SETTINGS_CACHE_MS = "5000"
 # Closed staging: every response noindex,nofollow (header) and robots.txt lets crawlers in, so the noindex can be read.
 PAGES_NOINDEX = "1"
@@ -139,7 +145,7 @@ run_worker_first = [
 ]
 
 [env.staging.triggers]
-crons = ["17 3 * * *", "7 * * * *", "0 3 * * *", "30 4 * * 1", "23 4 * * *"]
+crons = ["17 3 * * *", "7 * * * *", "0 3 * * *", "30 4 * * 1", "23 4 * * *", "51 3 * * *"]
 
 # Same CPU cap as production (see env.production.limits).
 [env.staging.limits]
@@ -206,6 +212,9 @@ BACKUPS_BUCKET = "commonworld-backups"
 # before 2027-01-18, so the first runs only fold the long tail. `dry-run` computes without deleting, `off`/unset does
 # nothing. Run it by hand with POST /v1/admin/retention/run (same code and mode as the 03:17 UTC cron).
 RETENTION_MODE = "on"
+# Referral-account sweep (owner decision 2026-12-24, docs/ops/REFERRAL-SWEEP.md): the first runs are a dry run - the
+# list of accounts and posts the rule matches, in the log, with nothing hidden or frozen. `on` is the separate switch.
+REFERRAL_SWEEP_MODE = "dry-run"
 # The agreed window. Unset means the old 400 days (src/ai-bots.ts visitRetentionDays), so it is set explicitly.
 VISIT_RETENTION_DAYS = "90"
 SETTINGS_CACHE_MS = "5000"
@@ -233,7 +242,7 @@ run_worker_first = [
 ]
 
 [env.production.triggers]
-crons = ["17 3 * * *", "7 * * * *", "0 3 * * *", "30 4 * * 1", "23 4 * * *"]
+crons = ["17 3 * * *", "7 * * * *", "0 3 * * *", "30 4 * * 1", "23 4 * * *", "51 3 * * *"]
 
 # Measured SSR renders take ~3–6 ms CPU at staging size and ~6–11 ms at 10k posts (work/cfcost); 100 ms is ~10x the
 # heaviest page, leaves room for llms-full.txt / OpenAPI generation and the nightly cron (D1 waits are not CPU), and

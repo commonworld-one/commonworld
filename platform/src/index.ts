@@ -7,7 +7,7 @@ import { ROUTES, type PublicCache } from './api-routes';
 import { handlePage } from './pages/router';
 import { versionedCacheKey } from './cache-version';
 import { logCacheOutcome } from './cache-stats';
-import { CLEANUP_CRON, HOURLY_CRON, TRUST_LISTS_CRON, pruneOldRecords } from './retention';
+import { CLEANUP_CRON, HOURLY_CRON, REFERRAL_SWEEP_CRON, TRUST_LISTS_CRON, pruneOldRecords } from './retention';
 import { collectStatsIfDue } from './stats-snapshot';
 import { BACKUP_CRON, RESTORE_CHECK_CRON, logBackup, logCheck, pruneBackups, runBackup, runRestoreCheck } from './backup';
 import { pruneTrustChecks, runTrustCheck } from './trust';
@@ -22,6 +22,7 @@ import { handleOAuthApi, isOAuthApiPath } from './oauth/endpoints';
 import { oauthProblem, oauthRouteError } from './oauth/scopes';
 import { resourceMetadataUrl, siteOrigin } from './oauth/config';
 import { pruneOAuth } from './oauth/store';
+import { runReferralSweep } from './referral-sweep';
 
 async function handle(request: Request, env: Env, exec: ExecutionContext): Promise<Response> {
   const url = new URL(request.url);
@@ -231,6 +232,14 @@ export default {
       exec.waitUntil(refreshTrustLists(env, controller.scheduledTime).then(
         (r) => console.log('trust lists refreshed', JSON.stringify(r)),
         (error) => console.error('trust lists refresh failed', error instanceof Error ? error.message : String(error))));
+      return;
+    }
+    // One-shot referral accounts (src/referral-sweep.ts): the report goes to the log; `dry-run` lists the candidates
+    // and changes nothing, so the first runs only say what the rule would have done.
+    if (controller.cron === REFERRAL_SWEEP_CRON) {
+      exec.waitUntil(runReferralSweep(env, controller.scheduledTime).then(
+        (r) => console.log('referral sweep', JSON.stringify(r)),
+        (error) => console.error('referral sweep failed', error instanceof Error ? error.message : String(error))));
       return;
     }
     if (controller.cron === BACKUP_CRON) {

@@ -10,6 +10,10 @@ export interface Env {
   RETENTION_MODE?: string;
   /** Days the raw visit logs are kept before roll-up + deletion. Unset = 400 (the old behaviour); 90 turns the 2026-12-23 scheme on. */
   VISIT_RETENTION_DAYS?: string;
+  /** How the daily referral-account sweep runs: "dry-run" (default: list the candidates, change nothing), "on" (hide the posts and freeze the accounts) or "off". src/referral-sweep.ts. */
+  REFERRAL_SWEEP_MODE?: string;
+  /** Handle that appears as the moderator of the sweep's hides: an active account with the admin or moderator role. Default "instinct". */
+  REFERRAL_SWEEP_ACTOR?: string;
   /** How long settings are cached inside one Worker isolate, in ms. Default 5000. */
   SETTINGS_CACHE_MS?: string;
   ENVIRONMENT?: string;
