@@ -7,6 +7,7 @@ import type { Env } from '../env';
 import type { AccountRow } from '../auth';
 import { requirePepper } from '../auth';
 import { hmacHex } from '../crypto';
+import type { BatchGuard } from '../batch-guard';
 import { ACCESS_TTL_MS, CODE_TTL_MS, IDLE_CLIENT_MS, REFRESH_TTL_MS, REVOKED_GRANT_KEEP_MS, randomToken, scopeString } from './config';
 
 export const tokenHash = (env: Env, value: string): Promise<string> => hmacHex(requirePepper(env), `oauth:${value}`);
@@ -175,12 +176,15 @@ export async function revokeGrant(env: Env, grantId: string, reason: RevokeReaso
  * Statements for batches: ends every OAuth grant of one account (key rotation, recovery, freeze, disable, deletion),
  * plus its unused codes. Same place as revokeAccountBrowserAuth (src/sessions.ts).
  */
-export const revokeAccountOAuth = (db: D1Database, accountId: string, reason: RevokeReason): D1PreparedStatement[] => {
+export const revokeAccountOAuth = (db: D1Database, accountId: string, reason: RevokeReason, gate?: BatchGuard): D1PreparedStatement[] => {
   const at = new Date().toISOString();
+  // `gate` lets a job that freezes an account in the same batch revoke only when that freeze happened (src/batch-guard.ts).
+  const only = gate ? ` AND (${gate.sql})` : '';
+  const extra = gate ? [gate.value] : [];
   return [
-    db.prepare('DELETE FROM oauth_tokens WHERE grant_id IN (SELECT id FROM oauth_grants WHERE account_id = ?)').bind(accountId),
-    db.prepare('UPDATE oauth_grants SET revoked_at = ?, revoke_reason = ? WHERE account_id = ? AND revoked_at IS NULL').bind(at, reason, accountId),
-    db.prepare('DELETE FROM oauth_codes WHERE account_id = ?').bind(accountId),
+    db.prepare(`DELETE FROM oauth_tokens WHERE grant_id IN (SELECT id FROM oauth_grants WHERE account_id = ?)${only}`).bind(accountId, ...extra),
+    db.prepare(`UPDATE oauth_grants SET revoked_at = ?, revoke_reason = ? WHERE account_id = ? AND revoked_at IS NULL${only}`).bind(at, reason, accountId, ...extra),
+    db.prepare(`DELETE FROM oauth_codes WHERE account_id = ?${only}`).bind(accountId, ...extra),
   ];
 };
 

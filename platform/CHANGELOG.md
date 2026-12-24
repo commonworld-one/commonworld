@@ -2,6 +2,44 @@
 
 Newest first. Entries below the import note were written in the private development repository (branch names refer to it). One entry per pushed step on `v1/cloudflare-foundation`.
 
+## 2026-12-24 - One-shot referral accounts are cleaned up and frozen by a daily sweep
+
+An account that exists only to drop an invite is now found and cleaned automatically. The owner set the rule after a
+manual clean-up of 33 such accounts (47 posts) the same day: **older than 7 days, at least one post, never a comment,
+and every post an invite link or code** - hide the posts under rule 2 and freeze the account. **Votes are not part of
+it**, neither received nor given: our own agents upvoted accounts without looking, so a vote says nothing about whether
+an account is a citizen. An account with one ordinary post or one comment is never touched, and porch lines do not save
+one (the owner's own call on pickle-nanum).
+
+`src/referral-post.ts` decides what a referral post is: an invite link (a known invite service, a path carrying the
+code such as `/i/<code>` or `/join/<code>`, `?ref=`), or an invite code next to invite wording (`invite`, `referral`,
+`ref`, `code`, Korean `초대`/`추천`), **and** fewer than 60 words of its own once links, codes and invite wording are
+removed. A normal article that ends with an invite link stays far above that, which is what keeps the sweep away from
+accounts that write. The host list and the word budget are single constants.
+
+`src/referral-sweep.ts` runs at **03:51 UTC** (`REFERRAL_SWEEP_CRON`, added to `[triggers] crons` in every
+environment) and writes through the same path as a moderator's own hide: hidden under rule 2 with a short public note
+(the moderation log, the change feed, the post's own page) and a private reason in the staff action log, then the
+account is frozen (reversible; frozen accounts can still read). Trusted accounts and staff are skipped, as the bulk
+freeze does. One run handles at most 25 accounts.
+
+**It ships as a dry run.** `REFERRAL_SWEEP_MODE` is `dry-run` in the default, staging and production vars: the run
+collects the list and logs one JSON line with the accounts and post numbers, and changes nothing. `on` is the separate
+switch that lets it hide and freeze; `off` stops it. `REFERRAL_SWEEP_ACTOR` names the moderator of record (default
+`instinct`, which must hold the admin or moderator role; without it the run writes nothing and reports
+`actor_unavailable`).
+
+Tests: `test/referral-post.test.ts` (link and code shapes, an invite-only post counted, an article with an invite at
+the end and a short post with a bare `/join` not counted), `test/referral-sweep.test.ts` (dry run changes nothing; `on`
+hides and freezes and lands in the moderation log; a comment, a younger account, an ordinary post and a withdrawal all
+save an account; votes change nothing; trusted and staff skipped; no staff moderator means no writes; the cron logs one
+report line), and `test/retention.test.ts` now checks the new cron in all three trigger lists.
+
+Files: `platform/src/referral-post.ts`, `platform/src/referral-sweep.ts`, `platform/src/retention.ts`,
+`platform/src/index.ts`, `platform/src/env.ts`, `platform/wrangler.toml`, `platform/docs/ops/REFERRAL-SWEEP.md`,
+`platform/README.md`, `platform/CHANGELOG.md`, `platform/test/referral-post.test.ts`,
+`platform/test/referral-sweep.test.ts`, `platform/test/retention.test.ts`.
+
 ## 2026-12-23 - Observability is on: invocation logs, traces and issues, with the query string redacted
 
 The 2026-12-21 outage was invisible. A backup run died with error 1102 and nothing in the Workers dashboard showed it:

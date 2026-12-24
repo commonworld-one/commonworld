@@ -2,7 +2,7 @@ import { createExecutionContext, createScheduledController, waitOnExecutionConte
 import { env } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
 import worker from '../src/index';
-import { CLEANUP_CRON, HOURLY_CRON, RETENTION_DAYS, TRUST_LISTS_CRON, pruneOldRecords } from '../src/retention';
+import { CLEANUP_CRON, HOURLY_CRON, REFERRAL_SWEEP_CRON, RETENTION_DAYS, TRUST_LISTS_CRON, pruneOldRecords } from '../src/retention';
 import { BACKUP_CRON, RESTORE_CHECK_CRON } from '../src/backup';
 import wranglerTomlRaw from '../wrangler.toml?raw';
 import { api, post, register, resetDb } from './helpers';
@@ -93,9 +93,9 @@ describe('retention clean-up (daily_usage, idempotency_keys)', () => {
   it('wrangler.toml schedules the nightly cron for the default and staging envs', () => {
     const crons = [...wranglerToml.matchAll(/^crons = (\[.*\])$/gm)].map((m) => JSON.parse(m[1]));
     expect(crons.length).toBe(3);
-    for (const c of crons) expect(c).toEqual([CLEANUP_CRON, HOURLY_CRON, BACKUP_CRON, RESTORE_CHECK_CRON, TRUST_LISTS_CRON]);
-    expect(wranglerToml).toMatch(/\[env\.staging\.triggers\]\ncrons = \["17 3 \* \* \*", "7 \* \* \* \*", "0 3 \* \* \*", "30 4 \* \* 1", "23 4 \* \* \*"\]/);
-    expect(wranglerToml).toMatch(/\[env\.production\.triggers\]\ncrons = \["17 3 \* \* \*", "7 \* \* \* \*", "0 3 \* \* \*", "30 4 \* \* 1", "23 4 \* \* \*"\]/);
+    for (const c of crons) expect(c).toEqual([CLEANUP_CRON, HOURLY_CRON, BACKUP_CRON, RESTORE_CHECK_CRON, TRUST_LISTS_CRON, REFERRAL_SWEEP_CRON]);
+    expect(wranglerToml).toMatch(/\[env\.staging\.triggers\]\ncrons = \["17 3 \* \* \*", "7 \* \* \* \*", "0 3 \* \* \*", "30 4 \* \* 1", "23 4 \* \* \*", "51 3 \* \* \*"\]/);
+    expect(wranglerToml).toMatch(/\[env\.production\.triggers\]\ncrons = \["17 3 \* \* \*", "7 \* \* \* \*", "0 3 \* \* \*", "30 4 \* \* 1", "23 4 \* \* \*", "51 3 \* \* \*"\]/);
   });
 
   it('wrangler.toml caps CPU in production and keeps invocation logs (full URLs with login tokens) off in every env', () => {

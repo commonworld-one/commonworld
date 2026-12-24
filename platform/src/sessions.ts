@@ -23,6 +23,7 @@ import { requirePepper } from './auth';
 import { hmacHex } from './crypto';
 import { HttpError, readTextCapped } from './http';
 import { trimTrailingSlashes } from './trim-slashes';
+import type { BatchGuard } from './batch-guard';
 
 /** `__Host-` prefix: browsers accept it only with Secure, Path=/ and no Domain, so no subdomain can set or shadow it. */
 export const SESSION_COOKIE = '__Host-cw_session';
@@ -163,9 +164,9 @@ export async function revokeSession(env: Env, sessionId: string): Promise<void> 
 }
 
 /** Statements for the caller's batch: revoke sessions AND unused browser sign-in credentials together. */
-export const revokeAccountBrowserAuth = (db: D1Database, accountId: string): D1PreparedStatement[] => [
-  db.prepare('DELETE FROM sessions WHERE account_id = ?').bind(accountId),
-  db.prepare('DELETE FROM login_links WHERE account_id = ? AND used_at IS NULL').bind(accountId),
+export const revokeAccountBrowserAuth = (db: D1Database, accountId: string, gate?: BatchGuard): D1PreparedStatement[] => [
+  db.prepare(`DELETE FROM sessions WHERE account_id = ?${gate ? ` AND (${gate.sql})` : ''}`).bind(accountId, ...(gate ? [gate.value] : [])),
+  db.prepare(`DELETE FROM login_links WHERE account_id = ? AND used_at IS NULL${gate ? ` AND (${gate.sql})` : ''}`).bind(accountId, ...(gate ? [gate.value] : [])),
 ];
 
 // ---------------------------------------------------------------- CSRF
