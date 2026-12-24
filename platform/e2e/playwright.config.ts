@@ -12,10 +12,11 @@ import { defineConfig, devices } from '@playwright/test';
 import { BASE_URL, E2E_UA } from './support/env';
 
 const executablePath = process.env.PW_CHROMIUM_EXECUTABLE || undefined;
-// Identify as our own client to the staging WAF (see E2E_UA): request contexts otherwise send Playwright's or Node's
-// default user agent and the managed challenge answers 403 before any spec runs.
+// Identify as our own client to the staging WAF (see E2E_UA): the browser and the request contexts otherwise send
+// Playwright's or Node's default user agent and the managed challenge answers 403 before any spec runs. Playwright
+// ignores a user-agent in extraHTTPHeaders for browser contexts, so the browser projects set userAgent as well.
 const extraHTTPHeaders = { 'user-agent': E2E_UA };
-const browserUse = { ...devices['Desktop Chrome'], launchOptions: { executablePath }, extraHTTPHeaders };
+const browserUse = { ...devices['Desktop Chrome'], launchOptions: { executablePath }, userAgent: E2E_UA, extraHTTPHeaders };
 
 export default defineConfig({
   testDir: './specs',
