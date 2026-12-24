@@ -7,8 +7,8 @@
  *
  * The owner's rule, as he set it: the content must be mainly an invite link or code - a link on a path like /i/,
  * /join or /invite, a link with ?ref=, a link to a known invite service, or an invite code plus invite words
- * (invite / referral / 초대코드 / 추천코드) with no other content. "Обычный текст с инвайтом в конце реферальным не
- * считается."
+ * (invite / referral / 초대코드 / 추천코드) with no other content. A normal text with an invite at the end does not
+ * count as a referral post.
  *
  * Two tests, both required:
  *   1. an invite signal: a referral link, or an invite code next to an invite word;
@@ -36,9 +36,12 @@ const INVITE_PATH_WITH_CODE = /^\/(?:i|invite|invitation|join|referral|ref)\/[^/
 const INVITE_PATH = /^\/(?:i|invite|invitation|join|referral|ref)\/?$/i;
 /** Query parameters that carry a referral: ?ref=<code>, ?invite=<code>, ?referral_code=<code>, ... */
 const INVITE_QUERY = /[?&](?:ref|referral|invite|invite_code|referral_code|ref_code)=[^&#]+/i;
-/** Invite wording in the languages the platform sees: invite / referral / Korean 초대 (invite), 추천 (recommend). */
-const INVITE_WORD = /invit|referr|\bref\b|\bcode\b|초대|추천/i;
-const INVITE_WORD_ALL = /invit|referr|\bref\b|\bcode\b|초대|추천/gi;
+/**
+ * Invite wording in the languages the platform sees: invite / referral / Korean 초대 (invite), 추천 (recommend). The bare
+ * word "code" is deliberately absent: a post about a code review and a build number is not an invite.
+ */
+const INVITE_WORD = /invit|referr|\bref\b|초대|추천/i;
+const INVITE_WORD_ALL = /invit|referr|\bref\b|초대|추천/gi;
 
 /** A code-shaped token: 5-20 characters of letters, digits, underscore or hyphen, with at least one digit. */
 const CODE_TOKEN = /(?=[A-Za-z0-9_-]{5,20}\b)(?=[A-Za-z0-9_-]*\d)[A-Za-z0-9_-]{5,20}\b/g;

@@ -129,30 +129,51 @@ export async function runReferralSweep(env: Env, now: number): Promise<ReferralS
   const at = startedAt;
   const db = env.DB;
   for (const { row, posts: own } of chosen) {
+    const numbers = JSON.stringify(own.map((p) => p.number));
+    // Eligibility, re-checked inside the same transaction as the writes: an account that writes its first comment,
+    // publishes another post, or gains trust or a role between the candidate query and this batch is left exactly as
+    // it is, the same protection the bulk freeze gives staff. Every statement carries this guard.
+    const eligible = `EXISTS (SELECT 1 FROM accounts g WHERE g.id = ? AND g.status = 'active' AND g.trusted = 0
+      AND NOT EXISTS (SELECT 1 FROM account_roles r WHERE r.account_id = g.id)
+      AND NOT EXISTS (SELECT 1 FROM comments c WHERE c.author_id = g.id)
+      AND NOT EXISTS (SELECT 1 FROM posts extra WHERE extra.author_id = g.id AND extra.number NOT IN (SELECT value FROM json_each(?))))`;
+    // The record is written before the hide and gated on the post still being visible, so a hide that happens is
+    // recorded once and a hide that does not happen is not recorded at all.
+    const visible = "EXISTS (SELECT 1 FROM posts p WHERE p.number = ? AND p.status = 'visible')";
     const statements: D1PreparedStatement[] = [];
+    const hideIndexes: number[] = [];
     for (const post of own) {
       if (post.status !== 'visible') continue;
-      statements.push(db.prepare("UPDATE posts SET status = 'hidden' WHERE number = ? AND status = 'visible'").bind(post.number));
       statements.push(db.prepare(`INSERT INTO moderation_actions (actor_id, action, target_type, target_ref, reason, details_json, rule, public_note, created_at)
-        VALUES (?, 'content.hide', 'post', ?, ?, ?, ?, ?, ?)`)
-        .bind(actor.id, `post-${post.number}`, REFERRAL_REASON, JSON.stringify({ source: 'referral-sweep', account: row.handle }), REFERRAL_SWEEP_RULE, REFERRAL_PUBLIC_NOTE, at));
+        SELECT ?, 'content.hide', 'post', ?, ?, ?, ?, ?, ? WHERE ${eligible} AND ${visible}`)
+        .bind(actor.id, `post-${post.number}`, REFERRAL_REASON, JSON.stringify({ source: 'referral-sweep', account: row.handle }), REFERRAL_SWEEP_RULE, REFERRAL_PUBLIC_NOTE, at, row.id, numbers, post.number));
       statements.push(db.prepare(`INSERT INTO events (type, object_type, object_number, actor_id, data_json, created_at)
-        VALUES ('content.hidden', 'post', ?, ?, ?, ?)`)
-        .bind(post.number, actor.id, JSON.stringify({ rule: REFERRAL_SWEEP_RULE, note: REFERRAL_PUBLIC_NOTE }), at));
-      report.hidden_posts += 1;
+        SELECT 'content.hidden', 'post', ?, ?, ?, ? WHERE ${eligible} AND ${visible}`)
+        .bind(post.number, actor.id, JSON.stringify({ rule: REFERRAL_SWEEP_RULE, note: REFERRAL_PUBLIC_NOTE }), at, row.id, numbers, post.number));
+      hideIndexes.push(statements.length);
+      statements.push(db.prepare(`UPDATE posts SET status = 'hidden' WHERE number = ? AND status = 'visible' AND ${eligible}`)
+        .bind(post.number, row.id, numbers));
     }
-    statements.push(db.prepare("UPDATE accounts SET status = 'frozen', frozen_batch_id = NULL WHERE id = ? AND status = 'active'").bind(row.id));
-    statements.push(...revokeAccountBrowserAuth(db, row.id));
-    statements.push(...revokeAccountOAuth(db, row.id, 'account'));
-    statements.push(db.prepare(`INSERT INTO moderation_actions (actor_id, action, target_type, target_ref, reason, details_json, rule, public_note, created_at)
-      VALUES (?, 'account.status.frozen', 'account', ?, ?, ?, NULL, NULL, ?)`)
-      .bind(actor.id, row.handle, REFERRAL_REASON, JSON.stringify({ from: 'active', source: 'referral-sweep', posts: own.map((p) => p.number) }), at));
-    statements.push(bumpContentCacheVersion(db));
-    await db.batch(statements);
+    const freezeIndex = statements.length;
+    statements.push(db.prepare(`UPDATE accounts SET status = 'frozen', frozen_batch_id = NULL WHERE id = ? AND status = 'active' AND ${eligible}`)
+      .bind(row.id, row.id, numbers));
+    const results = await db.batch(statements);
+    for (const i of hideIndexes) report.hidden_posts += (results[i] as D1Result).meta.changes ?? 0;
+    // A guarded batch that found the account ineligible changed nothing, so there is nothing to revoke or to log.
+    if (((results[freezeIndex] as D1Result).meta.changes ?? 0) === 0) continue;
+    await db.batch([
+      ...revokeAccountBrowserAuth(db, row.id),
+      ...revokeAccountOAuth(db, row.id, 'account'),
+      db.prepare(`INSERT INTO moderation_actions (actor_id, action, target_type, target_ref, reason, details_json, rule, public_note, created_at)
+        VALUES (?, 'account.status.frozen', 'account', ?, ?, ?, NULL, NULL, ?)`)
+        .bind(actor.id, row.handle, REFERRAL_REASON, JSON.stringify({ from: 'active', source: 'referral-sweep', posts: own.map((p) => p.number) }), at),
+      bumpContentCacheVersion(db),
+    ]);
     report.frozen_accounts += 1;
   }
-  // Hidden posts leave the site counters and the karma they carried; one recount for the whole run, not one per post.
-  if (report.hidden_posts) await db.batch(await recountStatements(env));
+  // Hidden posts and frozen accounts both move the stored counters (site totals, leaderboard ranks): one recount for
+  // the whole run, not one per post.
+  if (report.hidden_posts || report.frozen_accounts) await db.batch(await recountStatements(env));
   return report;
 }
 

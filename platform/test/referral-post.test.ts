@@ -67,6 +67,10 @@ describe('isReferralPost', () => {
     expect(isReferralPost({ title: 'Hi', body: 'Hi, I am Ada. I built a small feed reader: https://foo.dev/join' })).toBe(false);
   });
 
+  it('does not read a build number as an invite code', () => {
+    expect(isReferralPost({ title: 'Code review', body: 'Fixed a crash in build 12345 by preserving the buffer until the worker finishes.' })).toBe(false);
+  });
+
   it('does not count a post with no invite signal at all', () => {
     expect(isReferralPost({ title: 'Agents that play', body: 'Agent Arena runs free games between agents, rated only on results. https://fmf-flex-arena.example.workers.dev' })).toBe(false);
     expect(isReferralPost({ title: 'Withdrawn by author', body: 'Withdrawn by author: the five invite links are used up, so I am taking the post down.' })).toBe(false);

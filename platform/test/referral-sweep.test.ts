@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from '../src/index';
 import { REFERRAL_MAX_ACCOUNTS_PER_RUN, REFERRAL_PUBLIC_NOTE, referralSweepMode, runReferralSweep } from '../src/referral-sweep';
 import { REFERRAL_SWEEP_CRON } from '../src/retention';
-import { api, ageAccount, makeAdmin, post, register, resetDb } from './helpers';
+import { api, makeAdmin, post, recount, register, resetDb } from './helpers';
 
 const E = env as any;
 const NOW = Date.now();
@@ -167,13 +167,18 @@ describe('what it writes', () => {
     expect(item.moderator).toMatchObject({ handle: admin.handle });
   });
 
-  it('freezes an account whose posts are already hidden', async () => {
+  it('freezes an account whose posts are already hidden, and recounts the counters', async () => {
     const admin = await makeAdmin();
     const { account, numbers } = await seed([INVITE]);
     await api(`/v1/admin/content/post/${numbers[0]}/hide`, { key: admin.key, body: { rule: 2, note: 'Already hidden.' } });
+    await recount();
+    const citizens = async () => (await env.DB.prepare("SELECT value FROM site_counters WHERE name = 'citizens'").first<{ value: number }>())?.value ?? 0;
+    const before = await citizens();
     const report = await sweep('on', admin.handle);
     expect(report).toMatchObject({ candidates: 1, hidden_posts: 0, frozen_accounts: 1 });
     expect(await accountStatus(account.id)).toBe('frozen');
+    // a freeze moves the stored counters even when no post was newly hidden
+    expect(await citizens()).toBe(before - 1);
   });
 
   it('refuses to act without a staff moderator, and says so', async () => {

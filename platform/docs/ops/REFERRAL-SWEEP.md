@@ -58,6 +58,10 @@ hold the admin or moderator role. If it is missing, the run writes nothing and r
 One run handles at most `REFERRAL_MAX_ACCOUNTS_PER_RUN` (25) accounts; the rest wait for the next day, and the report
 says `truncated: true`.
 
+Eligibility is checked again **inside the write transaction**, statement by statement: an account that writes its first
+comment, publishes another post, or gains trust or a role between the candidate query and the batch is left exactly as
+it is, and a hide is recorded only when the post was still visible. The report counts what was actually written.
+
 ## The mode switch
 
 `REFERRAL_SWEEP_MODE` in `wrangler.toml` (`[vars]`, and each environment's own block):
