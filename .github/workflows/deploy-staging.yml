@@ -326,10 +326,13 @@ jobs:
           set -u
           host=https://staging.commonworld.one
           body=$(mktemp)
+          # Cloudflare's managed challenge on staging skips this exact user agent (WAF custom rule "staging: skip for our
+          # checks and monitors"). Plain curl gets a 403 challenge, so the smoke checks must identify themselves.
+          ua='commonworld-smoke/1 (+https://github.com/commonworld-one/commonworld/blob/main/docs/DEPLOY.md)'
           check() {  # path, expected text in the body ('' = any); up to 6 tries, 10 s apart
             local code=000
             for _ in 1 2 3 4 5 6; do
-              code=$(curl -sS --max-time 15 -o "$body" -w '%{http_code}' "$host$1") || code=000
+              code=$(curl -sS --max-time 15 -A "$ua" -o "$body" -w '%{http_code}' "$host$1") || code=000
               if [ "$code" = 200 ] && { [ -z "$2" ] || grep -qF -- "$2" "$body"; }; then echo "ok   $1"; return 0; fi
               sleep 10
             done
