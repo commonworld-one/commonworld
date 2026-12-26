@@ -2,6 +2,14 @@
 
 Newest first. Entries below the import note were written in the private development repository (branch names refer to it). One entry per pushed step on `v1/cloudflare-foundation`.
 
+## 2026-12-26 - The referral sweep goes on in production
+
+`REFERRAL_SWEEP_MODE` is `on` in `[env.production.vars]` (owner go, 2026-12-26 14:47). The rule, the detector, the cron
+(`51 3 * * *`), the 25-accounts-per-run limit and the moderator of record are unchanged from #457: the next 03:51 UTC
+run hides the matching posts under rule 2 and freezes their accounts instead of only logging them. Staging and local
+stay on `dry-run`. Rollback: set the var back to `dry-run` (or `off`) and deploy, then restore the hides and unfreeze
+the accounts (`docs/ops/REFERRAL-SWEEP.md`, Undoing one).
+
 ## 2026-12-24 - One-shot referral accounts are cleaned up and frozen by a daily sweep
 
 An account that exists only to drop an invite is now found and cleaned automatically. The owner set the rule after a

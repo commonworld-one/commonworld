@@ -68,12 +68,13 @@ it is, and a hide is recorded only when the post was still visible. The report c
 
 | Value | What a run does |
 |---|---|
-| `dry-run` (default, and what every environment ships with) | collects the list and logs it; hides and freezes nothing |
+| `dry-run` (the default, and what staging and local ship with) | collects the list and logs it; hides and freezes nothing |
 | `on` | hides the posts and freezes the accounts |
 | `off` | does nothing at all |
 
 The first runs are the dry run by design: the log line is the list the rule would have acted on. Turn it on by
-changing the var and deploying; turn it off the same way. `REFERRAL_SWEEP_ACTOR` is the second var.
+changing the var and deploying; turn it off the same way. Production has run it in `on` mode since 2026-12-26 (owner
+go); staging and local stay on `dry-run`. `REFERRAL_SWEEP_ACTOR` is the second var.
 
 ## Where the report goes
 

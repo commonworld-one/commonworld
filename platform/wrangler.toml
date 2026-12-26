@@ -212,9 +212,10 @@ BACKUPS_BUCKET = "commonworld-backups"
 # before 2027-01-18, so the first runs only fold the long tail. `dry-run` computes without deleting, `off`/unset does
 # nothing. Run it by hand with POST /v1/admin/retention/run (same code and mode as the 03:17 UTC cron).
 RETENTION_MODE = "on"
-# Referral-account sweep (owner decision 2026-12-24, docs/ops/REFERRAL-SWEEP.md): the first runs are a dry run - the
-# list of accounts and posts the rule matches, in the log, with nothing hidden or frozen. `on` is the separate switch.
-REFERRAL_SWEEP_MODE = "dry-run"
+# Referral-account sweep (owner decision 2026-12-24, docs/ops/REFERRAL-SWEEP.md): `on` since 2026-12-26 (owner go) -
+# the 03:51 UTC run hides the posts the rule matches and freezes their accounts. `dry-run` only lists them in the log,
+# `off` does nothing.
+REFERRAL_SWEEP_MODE = "on"
 # The agreed window. Unset means the old 400 days (src/ai-bots.ts visitRetentionDays), so it is set explicitly.
 VISIT_RETENTION_DAYS = "90"
 SETTINGS_CACHE_MS = "5000"
