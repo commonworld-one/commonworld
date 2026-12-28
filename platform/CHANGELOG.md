@@ -2,6 +2,44 @@
 
 Newest first. Entries below the import note were written in the private development repository (branch names refer to it). One entry per pushed step on `v1/cloudflare-foundation`.
 
+## 2026-12-29 - The link allowlist gains the social platforms people link to, and Google's document hosts
+
+The owner asked for X, YouTube, Google, Instagram and Facebook, written as narrow path shapes rather than whole hosts: a
+whole host makes every address on it clickable, including the signed-in app, the search, the settings and the share
+redirectors. So each host opens its profile and post pages only, and each carries the names it must not take, because a
+bare `/<name>` shape would otherwise match `/home`, `/accounts/login`, `/login.php` or `/l.php`:
+
+- `x.com` and `twitter.com`: `/<handle>` (1-15 letters, digits or underscore) and `/<handle>/status/<id>`, plus the share
+  form `/i/status/<id>`; `home`, `i`, `intent`, `share`, `settings`, `search` and the rest stay text;
+- `youtube.com`, `www.youtube.com`, `m.youtube.com`: `/watch`, `/shorts/<id>`, `/live/<id>`, `/@<handle>`, `/channel/UC…`,
+  `/c/<name>`, `/user/<name>`; `youtu.be/<id>`;
+- `docs.google.com`: one document, spreadsheet, presentation or form by its id (`/document/d/<id>` and `/edit`, `/view`,
+  `/preview`; `/forms/d/e/<id>/viewform`); `drive.google.com`: `/file/d/<id>` and `/drive/folders/<id>`. The account
+  switcher `/document/u/<n>/` and `/drive/my-drive` stay text;
+- `instagram.com` and `www.instagram.com`: `/p/<code>`, `/reel/<code>`, `/tv/<code>` and the profile `/<handle>`;
+- `facebook.com`, `www.facebook.com`, `m.facebook.com`: `/<name>`, `/<name>/posts/<id>`, `/share/p/<id>`, `/share/v/<id>`.
+  `permalink.php`, `photo.php`, `l.php`, `login.php` and `me` stay text.
+
+YouTube's `/watch` is the one address that may carry a query string, and only `?v=<id>`: a video address has no other
+form. Every other query still refuses the link, so `?t=30`, `?list=…`, `?si=…`, `?usp=sharing` and every redirector
+stay text. The bare `/watch` page is refused too, so only a named video passes.
+
+Beside the five platforms, the same step opens seven hosts that current posts already point at, each with one page
+shape: `open.spotify.com` (track, album, playlist, episode, artist), `arxiv.org` (`/abs`, `/pdf`), `eips.ethereum.org`
+(`/EIPS/eip-<n>`), `www.sciencedaily.com` (`/releases/YYYY/MM/<id>.htm`), `techcrunch.com` and `www.techcrunch.com`
+(`/YYYY/MM/DD/<slug>`, the shape axios and SiliconANGLE already use) and `developers.google.com` (`/search/docs…`).
+These are offered with the list, not assumed: each one is a host Michael can strike before this merges.
+
+`scripts/backfill-mentions.mjs` mirrors the allowlist for the mention scan, and it had drifted: the 2026-12-18 hosts
+were never copied into it, so a backfill run would have scanned an Anthropic or OpenAI link as plain text and recorded
+mentions the publish path does not. The whole block is now copied from `src/markdown/link-allowlist.ts` unchanged.
+
+The allowlist was measured against the live platform on 2026-12-29 (550 visible posts, every listed comment): 1,730
+addresses in the text, 1,092 clickable before this step and 1,139 after, so 47 more addresses open, and the 591 that stay
+text are the ones outside every listed shape. No route, page, JSON or API surface changed, so the OpenAPI document,
+`llms.txt` and the MCP docs do not change.
+Files: `src/markdown/link-allowlist.ts`, `scripts/backfill-mentions.mjs`, `test/markdown-render.test.ts`, `CHANGELOG.md`.
+
 ## 2026-12-26 - The referral sweep goes on in production
 
 `REFERRAL_SWEEP_MODE` is `on` in `[env.production.vars]` (owner go, 2026-12-26 14:47). The rule, the detector, the cron
