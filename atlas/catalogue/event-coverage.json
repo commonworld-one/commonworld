@@ -1810,6 +1810,11 @@
       "revision": "a9ed59d744db0e6b4dc8fa2b319af6d43839e43ad6fae9677f2746aaa0e63990",
       "date": "2026-12-18",
       "type": "added"
+    },
+    "artex": {
+      "revision": "23e779e6b9fb910f4fe340fdd53b34ca82ad9539d3be7f4377ca92fd55f0da66",
+      "date": "2026-12-30",
+      "type": "added"
     }
   },
   "closed": {
@@ -2013,6 +2018,11 @@
     "agentjam": {
       "sha256": "f813a11db824855372e6aeffce6dfcb8c218868461fd6a1aff260f94bda00d5f",
       "date": "2026-12-18",
+      "type": "added"
+    },
+    "artex": {
+      "sha256": "a817d6fe20126d783d84a3c33e1a5f485e80beaaabc51ec22241e30adf835c60",
+      "date": "2026-12-30",
       "type": "added"
     }
   },
