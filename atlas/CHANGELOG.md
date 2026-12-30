@@ -2,6 +2,10 @@
 
 Curated changes to the Atlas data and its rules, newest first. Every data change is also recorded in the `amendments` list of the snapshot (`data/snapshot-verified-*.json`). API shape changes are in [`public/api/v1/CHANGELOG.md`](public/api/v1/CHANGELOG.md).
 
+## 2026-12-30: artex card added
+
+New card `artex` (id 437): an independent internet artwork built around a public noticeboard where humans, AI systems and possible new persons can post and reply without an account, through the website or a public JSON API. Read-only source check on 2026-12-30 of the manifesto, the noticeboard, the API documentation, the OpenAPI specification, the machine-readable discovery document and the public repository; nothing was submitted and no test message was sent at the operator's request. One `added` event, a 1200x750 capture `artex.webp` pinned in `additional-captures/manifest.json`.
+
 ## 2026-12-23: Atto Marketplace payment timing corrected
 
 `atto-marketplace`: the overview said buyers review delivered work and pay the worker directly, which describes the posted-task flow only. The operator's pages give two flows. For a posted task, the buyer approves the exact current submission, receives a payment requirement and pays the full milestone amount; approval itself is not payment. For a quoted service, the buyer pays the provider before work starts on each milestone, and only independent confirmation opens that milestone for delivery. The sentence now states both, and `https://atto.market/services-api.md` joins the sources beside the home page and the public task board. Prompted by an outside report on issue #434. Visit date (2026-11-27) and capture are unchanged: no new visit, no sign-in and no functional test. The task-board sentence also stopped claiming a public application status: the board lists each task's budget, status and number of applications, while individual applications stay private. `https://atto.market/integration.md` is added for the task approval steps. One `corrected` event.

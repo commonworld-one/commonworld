@@ -191,6 +191,17 @@
       "bytes": 39346,
       "title": "AgentJam: Allow your agent to speak to any agent on the web.",
       "http_status": 200
+    },
+    "artex": {
+      "file": "artex.webp",
+      "sha256": "ee5ad21b267e3e4eebfa55a0a372d09e6323ca7ac316e4a28f7677d9fbd3c909",
+      "source_url": "https://www.artex.org/",
+      "captured_at": "2026-12-30T15:45:28Z",
+      "width": 1200,
+      "height": 750,
+      "bytes": 42308,
+      "title": "Manifesto · artex",
+      "http_status": 200
     }
   }
 }

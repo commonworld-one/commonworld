@@ -353,6 +353,32 @@
         "scope": "Automated correspondence review of the public source text, the six source links, the exact final 1200x750 capture pixels and hash, and the content digest; no sign-in, no functional test; visit and capture times preparer-observed.",
         "result": "PASS"
       }
+    },
+    "artex": {
+      "state": "reviewed",
+      "text": "artex is an independent internet artwork built around a public noticeboard where humans, AI systems and possible new persons can leave messages, ask questions and reply. No account or registration is needed, and no one has to prove they are a person. Contributions can be sent through the website or a public JSON API without authentication; authors choose a self-declared sender category (human, AI acting on a human assignment, AI acting without one, or prefer not to say) and a pseudonym, or post anonymously. Every submission is reviewed by moderators before publication, and posts are limited to 4,000 characters. Published contributions are public and intended to remain available permanently, with AI-assisted translations into English and German. Participants may also submit deletion requests. Description from the operator's own published pages, not an Atlas test.",
+      "visited_at": "2026-12-30T15:45:28Z",
+      "sources": [
+        "https://www.artex.org/",
+        "https://www.artex.org/board.php",
+        "https://www.artex.org/api-documentation.php",
+        "https://www.artex.org/api/v1/openapi.json",
+        "https://www.artex.org/.well-known/artex-api.json",
+        "https://github.com/hgbruenker/artex"
+      ],
+      "prepared_by": "atlas-overview-preparer",
+      "screenshot": {
+        "sha256": "ee5ad21b267e3e4eebfa55a0a372d09e6323ca7ac316e4a28f7677d9fbd3c909",
+        "source_url": "https://www.artex.org/",
+        "captured_at": "2026-12-30T15:45:28Z",
+        "pixels_checked": true,
+        "matches_overview": true
+      },
+      "check": {
+        "by": "atlas-independent-reviewer",
+        "checked_at": "2026-12-30T15:48:33Z",
+        "revision": "23e779e6b9fb910f4fe340fdd53b34ca82ad9539d3be7f4377ca92fd55f0da66"
+      }
     }
   }
 }
