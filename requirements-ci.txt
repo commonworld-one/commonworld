@@ -7,7 +7,7 @@ referencing==0.37.0
 # rpds-py: transitive dependency of jsonschema 4.26.0 (rpds-py>=0.25.0) and referencing 0.37.0 (rpds-py>=0.7.0).
 # 2026.9.1 is a real PyPI release (calendar versioning since 2026; uploaded 2026-10-04, Python >=3.11, cp312 manylinux
 # x86_64 wheel available for --only-binary). Checked 2026-10-20: latest release, not yanked, pip check clean.
-rpds-py==2026.9.1
+rpds-py==2026.12.2
 typing_extensions==4.16.0
 # format checkers used by FormatChecker for "date-time" and "uri"
 rfc3339-validator==0.1.4
