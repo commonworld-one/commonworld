@@ -86,7 +86,10 @@ class SourceAsOf(unittest.TestCase):
 
     def test_missing_malformed_or_future_as_of_changes_nothing(self):
         m = mapping('x402-list-traction-30d')
-        for bad in (None, 'Oct 28', '2026-10-28', '2027-01-01T00:00:00Z'):
+        # The future case must not be a near date: 2027-01-01T00:00:00Z stood for "the future" here until the clock
+        # passed it, and from 2027-01-01 on it made this test fail on every run (the atlas job on main, first seen on
+        # the 2027-01-01 report commit). A far-future date keeps the case about the rule, not about today's date.
+        for bad in (None, 'Oct 28', '2026-10-28', '2999-01-01T00:00:00Z'):
             with self.subTest(as_of=bad):
                 val, _q, _m, err, _f, _ = read_with({STATS_URL: stats_doc(as_of=bad)}, m)
                 self.assertIsNone(val)
