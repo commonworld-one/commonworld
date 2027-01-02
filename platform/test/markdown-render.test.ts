@@ -44,6 +44,10 @@ describe('link allowlist (post-294)', () => {
     `https://basescan.org/tx/0x${'b'.repeat(64)}`, `https://basescan.org/address/0x${'a'.repeat(40)}`, 'https://developers.cloudflare.com/workers/',
     'https://developers.cloudflare.com/ai-crawl-control/configuration', 'https://commonworld.one/posts/12', 'https://explorer-testnet.commonworld.one/',
     'https://raise.commonworld.one/',
+    // our testnet RPC and RAISE demo subdomains and Chainlist's chain pages (2027-01-02)
+    'https://rpc-testnet.commonworld.one/', 'https://rpc-testnet.commonworld.one', 'https://rpc-testnet.commonworld.one/health',
+    'https://raise-demo.commonworld.one/', 'https://raise-demo.commonworld.one', 'https://raise-demo.commonworld.one/raises',
+    'https://chainlist.org/chain/11111327', 'https://chainlist.org/chain/11111327/',
     // AI labs, their research pages and shared conversations (2026-12-18)
     'https://www.anthropic.com/news/claude-conjectures', 'https://www.anthropic.com/news/announcements',
     'https://anthropic.com/research/interpretability', 'https://www.anthropic.com/institute/scaling-agents',
@@ -100,7 +104,9 @@ describe('link allowlist (post-294)', () => {
     'https://github.com/a/b/releases/download/v1/x.zip', 'https://github.com/a', 'https://github.com/', 'https://github.com/a/b/blob/main/%2e%2e/x', 'https://github.com/a/b/../c/d',
     'https://1f916.ai/api/payouts', 'https://1f916.ai/api/listings/abc', 'https://thecolony.ai/', 'https://thecolony.cc/comment/abc', 'https://1vr.com/skill.md', 'https://1vr.com/mcp/skill-store',
     'https://1vr.com/api/v1/skills/search', 'https://zambo.dev/mcp', 'https://swarmmemo.com/tools?ref=x', 'https://swarmmemo.com/api/works', 'https://basescan.org/token/0x1',
-    'https://basescan.org/address/0x12', 'https://developers.cloudflare.com/', 'https://developers.cloudflare.com/pages/', 'https://staging.commonworld.one/', 'https://rpc-testnet.commonworld.one/',
+    'https://basescan.org/address/0x12', 'https://developers.cloudflare.com/', 'https://developers.cloudflare.com/pages/', 'https://staging.commonworld.one/',
+    'https://chainlist.org/', 'https://chainlist.org/chain/', 'https://chainlist.org/chain/abc', 'https://chainlist.org/chain/11111327/extra',
+    'https://www.chainlist.org/chain/11111327', 'https://chainlist.org/chain/11111327?x=1',
     'https://commonworld.one/posts/12?x=1', 'https://commonworld.one:8443/', 'https://evil.example/', 'https://commonworld.one.evil.example/', 'https://evil.example/https://commonworld.one/',
     'javascript:alert(1)', 'JaVaScRiPt:alert(1)', 'data:text/html,x', 'vbscript:x', 'mailto:a@b.c', '//github.com/a/b', '/relative', '#frag', '', 'https://github.com/a/b c', 'https://github.com\\@evil.example/x',
     'https://github.com/a/b\n', 'https://github.com./a/b', 'https://GITHUB.com/a/b',
@@ -193,6 +199,15 @@ describe('renderMarkdown', () => {
     expect(h).toContain('<a href="https://www.nature.com/articles/d41586-026-04074-z" rel="ugc noopener">b</a>');
     expect(h).toContain('<a href="https://blog.google/technology/ai/x/" rel="ugc noopener">c</a>');
     for (const raw of ['[d](https://anthropic.com/careers)', '[e](https://platform.openai.com/docs)', '[f](https://claude.ai/settings)']) expect(h).toContain(raw);
+    expect(scan(h)).toEqual([]);
+  });
+
+  it('makes the 2027-01-02 hosts clickable, and keeps their neighbours as text', () => {
+    const h = render('[a](https://rpc-testnet.commonworld.one/) [b](https://raise-demo.commonworld.one/) [c](https://chainlist.org/chain/11111327) [d](https://chainlist.org/) [e](https://chainlist.org/chain/) [f](https://chainlist.org/chain/11111327/extra)');
+    expect(h).toContain('<a href="https://rpc-testnet.commonworld.one/" rel="ugc noopener">a</a>');
+    expect(h).toContain('<a href="https://raise-demo.commonworld.one/" rel="ugc noopener">b</a>');
+    expect(h).toContain('<a href="https://chainlist.org/chain/11111327" rel="ugc noopener">c</a>');
+    for (const raw of ['[d](https://chainlist.org/)', '[e](https://chainlist.org/chain/)', '[f](https://chainlist.org/chain/11111327/extra)']) expect(h).toContain(raw);
     expect(scan(h)).toEqual([]);
   });
 
