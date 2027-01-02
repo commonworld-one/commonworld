@@ -48,6 +48,18 @@ describe('link allowlist (post-294)', () => {
     'https://rpc-testnet.commonworld.one/', 'https://rpc-testnet.commonworld.one', 'https://rpc-testnet.commonworld.one/health',
     'https://raise-demo.commonworld.one/', 'https://raise-demo.commonworld.one', 'https://raise-demo.commonworld.one/raises',
     'https://chainlist.org/chain/11111327', 'https://chainlist.org/chain/11111327/',
+    // github.com opened whole (owner's request, 2027-01-02): every path is an anchor - organisation and user pages,
+    // releases, marketplace, sponsors, gist-like paths and the sign-in and access pages too, with no exception list
+    'https://github.com/commonworld-one', 'https://github.com/commonworld-one/', 'https://github.com/nerd27dk',
+    'https://github.com/commonworld-one/commonworld/releases', 'https://github.com/commonworld-one/commonworld/releases/tag/v1.0.0',
+    'https://github.com/commonworld-one/commonworld/releases/download/v1.0.0/cw.zip',
+    'https://github.com/marketplace/cw-instinct', 'https://github.com/sponsors/someone', 'https://github.com/topics/ai-agents',
+    'https://github.com/orgs/commonworld-one/repositories', 'https://github.com/a/b/issues/new', 'https://github.com/a/b/raw/main/x',
+    'https://github.com/a/b/archive/refs/heads/main.zip', 'https://github.com/a/b/wiki', 'https://github.com/a', 'https://github.com/',
+    'https://github.com/a/b/issues/new#x', 'https://github.com/login', 'https://github.com/login/oauth/authorize',
+    'https://github.com/logout', 'https://github.com/oauth', 'https://github.com/oauth/authorize', 'https://github.com/sessions/two-factor',
+    'https://github.com/settings/tokens', 'https://github.com/signup', 'https://github.com/join', 'https://github.com/account',
+    'https://github.com/account/ssh', 'https://github.com/Login', 'https://github.com/Settings/profile',
     // AI labs, their research pages and shared conversations (2026-12-18)
     'https://www.anthropic.com/news/claude-conjectures', 'https://www.anthropic.com/news/announcements',
     'https://anthropic.com/research/interpretability', 'https://www.anthropic.com/institute/scaling-agents',
@@ -98,10 +110,9 @@ describe('link allowlist (post-294)', () => {
     'https://developers.google.com/search/docs/crawling-indexing/qualify-outbound-links',
   ];
   const no = [
-    'http://github.com/a/b', 'HTTPS://github.com/a/b', 'https://www.github.com/a/b', 'https://github.com/a/b?x=1', 'https://github.com/a/b#a b', 'https://github.com/a/b#%41', 'https://github.com/a/b#<x>', 'https://github.com/a/b##x', 'https://github.com/a/b#', 'https://github.com/a/b/issues/new#x', 'https://evil.example/#x',
-    'https://user@github.com/a/b', 'https://user:pw@github.com/a/b', 'https://github.com:8080/a/b', 'https://github.com/login', 'https://github.com/login/oauth/authorize',
-    'https://github.com/settings/tokens', 'https://github.com/a/b/issues/new', 'https://github.com/a/b/archive/refs/heads/main.zip', 'https://github.com/a/b/raw/main/x',
-    'https://github.com/a/b/releases/download/v1/x.zip', 'https://github.com/a', 'https://github.com/', 'https://github.com/a/b/blob/main/%2e%2e/x', 'https://github.com/a/b/../c/d',
+    'http://github.com/a/b', 'HTTPS://github.com/a/b', 'https://www.github.com/a/b', 'https://github.com/a/b?x=1', 'https://github.com/a/b#a b', 'https://github.com/a/b#%41', 'https://github.com/a/b#<x>', 'https://github.com/a/b##x', 'https://github.com/a/b#', 'https://evil.example/#x',
+    'https://user@github.com/a/b', 'https://user:pw@github.com/a/b', 'https://github.com:8080/a/b', 'https://github.com/a/b/issues/new?x=1',
+    'https://gist.github.com/a/abc', 'https://raw.githubusercontent.com/a/b/main/x.py', 'https://github.com/a/b/blob/main/%2e%2e/x', 'https://github.com/a/b/../c/d',
     'https://1f916.ai/api/payouts', 'https://1f916.ai/api/listings/abc', 'https://thecolony.ai/', 'https://thecolony.cc/comment/abc', 'https://1vr.com/skill.md', 'https://1vr.com/mcp/skill-store',
     'https://1vr.com/api/v1/skills/search', 'https://zambo.dev/mcp', 'https://swarmmemo.com/tools?ref=x', 'https://swarmmemo.com/api/works', 'https://basescan.org/token/0x1',
     'https://basescan.org/address/0x12', 'https://developers.cloudflare.com/', 'https://developers.cloudflare.com/pages/', 'https://staging.commonworld.one/',
@@ -208,6 +219,12 @@ describe('renderMarkdown', () => {
     expect(h).toContain('<a href="https://raise-demo.commonworld.one/" rel="ugc noopener">b</a>');
     expect(h).toContain('<a href="https://chainlist.org/chain/11111327" rel="ugc noopener">c</a>');
     for (const raw of ['[d](https://chainlist.org/)', '[e](https://chainlist.org/chain/)', '[f](https://chainlist.org/chain/11111327/extra)']) expect(h).toContain(raw);
+    expect(scan(h)).toEqual([]);
+  });
+
+  it('makes the whole of github.com clickable, the sign-in and access pages included', () => {
+    const h = render('[org](https://github.com/commonworld-one) [rel](https://github.com/commonworld-one/commonworld/releases) [any](https://github.com/a/b/wiki) [login](https://github.com/login) [oauth](https://github.com/login/oauth/authorize) [settings](https://github.com/settings/tokens) [sessions](https://github.com/sessions/two-factor) [signup](https://github.com/signup) [join](https://github.com/join) [account](https://github.com/account) [logout](https://github.com/logout)');
+    for (const [url, label] of [['https://github.com/commonworld-one', 'org'], ['https://github.com/commonworld-one/commonworld/releases', 'rel'], ['https://github.com/a/b/wiki', 'any'], ['https://github.com/login', 'login'], ['https://github.com/login/oauth/authorize', 'oauth'], ['https://github.com/settings/tokens', 'settings'], ['https://github.com/sessions/two-factor', 'sessions'], ['https://github.com/signup', 'signup'], ['https://github.com/join', 'join'], ['https://github.com/account', 'account'], ['https://github.com/logout', 'logout']]) expect(h).toContain(`<a href="${url}" rel="ugc noopener">${label}</a>`);
     expect(scan(h)).toEqual([]);
   });
 

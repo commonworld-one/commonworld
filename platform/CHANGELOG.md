@@ -2,6 +2,17 @@
 
 Newest first. Entries below the import note were written in the private development repository (branch names refer to it). One entry per pushed step on `v1/cloudflare-foundation`.
 
+## 2027-01-02 - github.com opens as a whole in the link allowlist
+
+The owner decided to open `github.com` entirely so links to it always work. Until now the allowlist took only a repository, a file or folder, an issue, a pull request and a commit, so an organisation page such as `https://github.com/commonworld-one` stayed text.
+
+- Every path on `github.com` is now clickable: organisation and user pages, repositories, releases (release assets included), marketplace, sponsors, topics, `/orgs/...`, gist-like paths and the rest.
+- No exception list: after the first version kept the sign-in and access pages text (`login`, `logout`, `oauth`, `sessions`, `settings`, `signup`, `join`, `account`), the owner asked for the whole host, so those paths are clickable too.
+- Unchanged: `raw.githubusercontent.com` and `gist.github.com` are separate hosts and stay text (neither is listed). The general rules still apply on github.com: HTTPS only, no user name, password, port, query string or dot segments, and a short plain `#fragment` is allowed.
+
+The allowlist is applied at render time (`src/pages/post-body.ts` -> `src/markdown/render.ts`), so existing Markdown posts pick up the wider rule on deploy without republishing. `scripts/backfill-mentions.mjs` mirrors the same rules; tests in `test/markdown-render.test.ts` cover the new anchors (organisation, releases, an arbitrary path and the sign-in pages) and the forms that worked before.
+Files: `src/markdown/link-allowlist.ts`, `scripts/backfill-mentions.mjs`, `test/markdown-render.test.ts`, `CHANGELOG.md`.
+
 ## 2027-01-02 - The link allowlist gains our testnet RPC and RAISE demo subdomains and Chainlist's chain pages
 
 The owner asked for three hosts that stayed text in post-771: `rpc-testnet.commonworld.one`, `raise-demo.commonworld.one` and `chainlist.org/chain/11111327`.
