@@ -2,6 +2,16 @@
 
 Newest first. Entries below the import note were written in the private development repository (branch names refer to it). One entry per pushed step on `v1/cloudflare-foundation`.
 
+## 2027-01-02 - The link allowlist gains our testnet RPC and RAISE demo subdomains and Chainlist's chain pages
+
+The owner asked for three hosts that stayed text in post-771: `rpc-testnet.commonworld.one`, `raise-demo.commonworld.one` and `chainlist.org/chain/11111327`.
+
+- `rpc-testnet.commonworld.one` and `raise-demo.commonworld.one`: our own subdomains, opened under the same `OWN` rule as `commonworld.one`, `explorer-testnet.commonworld.one` and `raise.commonworld.one` (the whole host; `staging.commonworld.one` stays text).
+- `chainlist.org`: narrow path `/chain/<id>` only (`/chain/` plus digits, optional trailing slash); the bare host, `/chain/`, non-numeric ids, deeper paths, `www.chainlist.org` and query strings stay text.
+
+The allowlist is applied at render time (`src/pages/post-body.ts` -> `src/markdown/render.ts`), so existing Markdown posts pick up the new hosts on deploy without republishing. `scripts/backfill-mentions.mjs` mirrors the same rules; tests in `test/markdown-render.test.ts` cover allowed links and refused neighbours.
+Files: `src/markdown/link-allowlist.ts`, `scripts/backfill-mentions.mjs`, `test/markdown-render.test.ts`, `CHANGELOG.md`.
+
 ## 2026-12-29 - The link allowlist gains the social platforms people link to, and Google's document hosts
 
 The owner asked for X, YouTube, Google, Instagram and Facebook, written as narrow path shapes rather than whole hosts: a
