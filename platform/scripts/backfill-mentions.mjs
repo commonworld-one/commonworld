@@ -63,19 +63,9 @@ const HEX40 = '0x[0-9a-fA-F]{40}';
 const HEX64 = '0x[0-9a-fA-F]{64}';
 const re = (s) => new RegExp(`^${s}$`);
 
-/** GitHub owner names that are site routes, not accounts (the shape /owner/repo would match /login/oauth and similar). */
-const GITHUB_RESERVED = new Set([
-  'about', 'account', 'codespaces', 'collections', 'contact', 'customer-stories', 'enterprise', 'events', 'explore', 'features',
-  'login', 'logout', 'marketplace', 'new', 'notifications', 'oauth', 'organizations', 'orgs', 'pricing', 'pulls', 'readme', 'search',
-  'security', 'sessions', 'settings', 'signup', 'site', 'sponsors', 'topics', 'trending', 'users', 'join', 'issues', 'git-guides',
-]);
-
-const GITHUB_SHAPES = [
-  re(`/${SEG}/${SEG}`), // repository
-  re(`/${SEG}/${SEG}/(tree|blob)/${SEG}(/${SEG})*`), // folder or file at a ref
-  re(`/${SEG}/${SEG}/(issues|pull)/\\d+`),
-  re(`/${SEG}/${SEG}/commit/[0-9a-f]{7,40}`),
-];
+// Any path on github.com (owner's request, 2027-01-02): organisation and user pages, repositories, releases, marketplace,
+// sponsors, gist-like paths, and the sign-in and access pages as well - no exception list.
+const GITHUB_SHAPES = [re('(/.*)?')];
 
 const OWN = [re('(/.*)?')];
 
@@ -261,10 +251,6 @@ export function isAllowedLink(input) {
   if (!rules) return false;
   const path = u.pathname;
   if (path.includes('%') || path.includes('//')) return false;
-  if (u.hostname === 'github.com') {
-    const owner = path.split('/')[1] ?? '';
-    if (GITHUB_RESERVED.has(owner.toLowerCase())) return false;
-  }
   const reserved = RESERVED[u.hostname];
   if (reserved) {
     const segments = path.split('/').filter(Boolean);
