@@ -221,10 +221,14 @@ const RULES = {
   'techcrunch.com': DATED_ARTICLE,
   'www.techcrunch.com': DATED_ARTICLE,
   'developers.google.com': [re('/search/docs(/[A-Za-z0-9._-]+)*')],
-  // our own public pages; staging.commonworld.one and rpc-testnet.commonworld.one are deliberately not listed
+  // our own public pages; staging.commonworld.one is deliberately not listed
   'commonworld.one': OWN,
   'explorer-testnet.commonworld.one': OWN,
   'raise.commonworld.one': OWN,
+  'rpc-testnet.commonworld.one': OWN,
+  'raise-demo.commonworld.one': OWN,
+  // Chainlist: one chain page only (/chain/<id>); the site's home, search and other pages stay plain text (2027-01-02)
+  'chainlist.org': [re('/chain/\\d+')],
 };
 
 /** Path with one optional trailing slash removed (the plan lists /add/ and /add as the same page); "/" stays "/". */
